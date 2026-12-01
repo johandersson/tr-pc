@@ -14,6 +14,8 @@ ThinkingRock. See [LICENSE](LICENSE).
 
 ### New features
 
+- Open note file and web links with Windows default applications when running under WSL;
+  report launcher failures instead of silently ignoring them.
 - Fixed prematurely truncated Windows tab titles when tab close buttons are disabled.
 - **Inbox and Areas of Focus terminology.** Renamed Thoughts to Inbox and
   Topics to Areas of Focus across menus, windows, capture, processing, imports,

@@ -286,7 +286,7 @@ public final class NotesEditorPanel extends JPanel {
             // determine file URL
             String url;
             try {
-                url = file.toURL().toExternalForm();
+                url = file.toURI().toURL().toExternalForm();
             } catch (MalformedURLException ex) {
                 LOG.severe(ex.getMessage());
                 requestFocusInWindow();

@@ -36,6 +36,11 @@ public class Open {
      */
     public static void openFile(File file) {
         if (file == null) return;
+
+        if (WslOpen.isWsl()) {
+            WslOpen.openFile(file);
+            return;
+        }
         
         // TODO: test that the file is a file and is readable.
         
@@ -84,6 +89,11 @@ public class Open {
      */
     public static void openTextFile(File file) {
         if (file == null) return;
+
+        if (WslOpen.isWsl()) {
+            WslOpen.openFile(file);
+            return;
+        }
         
         // TODO: test that the file is a file and is readable.
         
@@ -108,6 +118,11 @@ public class Open {
      */
     public static void open(URL url) {
         if (url == null) return;
+
+        if (WslOpen.isWsl()) {
+            WslOpen.openUrl(url);
+            return;
+        }
 
         String urlString = url.toExternalForm();
 

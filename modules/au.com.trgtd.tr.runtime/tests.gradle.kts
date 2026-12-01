@@ -6,5 +6,7 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.netbeans.api.openide.dialogs)
+    implementation(libs.netbeans.api.openide.util)
     implementation(libs.netbeans.api.openide.util.ui)
 }
