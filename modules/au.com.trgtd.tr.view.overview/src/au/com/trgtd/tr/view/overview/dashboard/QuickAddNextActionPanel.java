@@ -44,7 +44,7 @@ public final class QuickAddNextActionPanel extends JPanel {
     private static final Pattern CONTEXT_MARKER = Pattern.compile("(?<!\\S)@");
     private static final Pattern SCHEDULE_MARKER = Pattern.compile(
             "(?<!\\S)-(today|tomorrow|\\d{4}-\\S*)(?!\\S)", Pattern.CASE_INSENSITIVE);
-    private final JTextArea editor = new JTextArea(4, 0);
+    private final JTextArea editor = new JTextArea(6, 0);
     private final JTextArea status = new JTextArea(3, 0);
     private final Runnable afterSave;
 

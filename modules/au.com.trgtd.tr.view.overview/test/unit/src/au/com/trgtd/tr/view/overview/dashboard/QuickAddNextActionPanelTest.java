@@ -4,6 +4,7 @@
  */
 package au.com.trgtd.tr.view.overview.dashboard;
 
+import au.com.trgtd.tr.view.overview.OverviewTopComponent;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.GraphicsEnvironment;
@@ -25,6 +26,7 @@ import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTextArea;
+import javax.swing.JViewport;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import org.junit.Test;
@@ -315,6 +317,29 @@ public class QuickAddNextActionPanelTest {
             assertEquals(1, data.getRootActions().size());
             assertEquals(2, data.getThoughtManager().size());
             assertEquals(1, refreshes[0]);
+        });
+    }
+
+    @Test
+    public void initialCaptureShowsSixLinesInDashboardColumn() throws Exception {
+        withData(data -> {
+            OverviewTopComponent overview = OverviewTopComponent.getDefault();
+            find(overview, DashboardPanel.class).get(0).refresh();
+            JSplitPane column = find(overview, JSplitPane.class).stream()
+                    .filter(split -> split.getBottomComponent() instanceof QuickAddNextActionPanel)
+                    .findFirst().orElseThrow();
+            QuickAddNextActionPanel panel = (QuickAddNextActionPanel) column.getBottomComponent();
+            column.setSize(480, 700);
+            layout(column);
+            JTextArea editor = editor(panel);
+            int lineHeight = editor.getFontMetrics(editor.getFont()).getHeight();
+            int visibleHeight = ((JViewport) editor.getParent()).getExtentSize().height;
+            assertTrue("Initial capture should show at least six lines",
+                    visibleHeight >= 6 * lineHeight);
+            column.setDividerLocation(column.getTopComponent().getHeight() - 50);
+            layout(column);
+            assertTrue("Dragging the divider should still enlarge capture",
+                    ((JViewport) editor.getParent()).getExtentSize().height > visibleHeight);
         });
     }
 

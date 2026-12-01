@@ -14,6 +14,7 @@ ThinkingRock. See [LICENSE](LICENSE).
 
 ### New features
 
+- Fixed prematurely truncated Windows tab titles when tab close buttons are disabled.
 - **Inbox and Areas of Focus terminology.** Renamed Thoughts to Inbox and
   Topics to Areas of Focus across menus, windows, capture, processing, imports,
   reports and help. Import Thoughts is now Import Inbox Items. Existing data
@@ -34,6 +35,7 @@ ThinkingRock. See [LICENSE](LICENSE).
   Dashboard refreshes
   leave unfinished drafts intact. Quick Add also requests native window focus
   when startup focus is not yet available, fixing initial capture focus on Windows.
+  The input area now initially shows more lines.
 - **Multiline Inbox entry.** Add Inbox Items accepts one inbox item per nonblank
   line, with the selected area of focus and notes applied to each. Editing an
   existing inbox item still edits one record.

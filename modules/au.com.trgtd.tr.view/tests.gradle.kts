@@ -19,4 +19,5 @@ dependencies {
     api(libs.apache.commons.text)
 
     implementation(project(":au.com.trgtd.tr.runtime"))
+    implementation(libs.netbeans.api.swing.tabcontrol)
 }

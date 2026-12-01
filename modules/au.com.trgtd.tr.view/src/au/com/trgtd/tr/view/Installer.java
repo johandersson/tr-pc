@@ -19,14 +19,28 @@ package au.com.trgtd.tr.view;
 
 import au.com.trgtd.tr.view.ui.ColoredString;
 import au.com.trgtd.tr.view.ui.ColoredStringEditor;
+import java.awt.Toolkit;
 import java.beans.PropertyEditorManager;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import org.openide.modules.ModuleInstall;
+import org.openide.windows.WindowManager;
 
 public class Installer extends ModuleInstall {
 
     @Override
     public void restored() {
         PropertyEditorManager.registerEditor(ColoredString.class, ColoredStringEditor.class);
+        WindowManager.getDefault().invokeWhenUIReady(() -> {
+            WindowsEditorTabDisplayerUI.installForOpenWindows();
+            UIManager.addPropertyChangeListener(event -> {
+                if ("lookAndFeel".equals(event.getPropertyName())) {
+                    SwingUtilities.invokeLater(WindowsEditorTabDisplayerUI::installForOpenWindows);
+                }
+            });
+            Toolkit.getDefaultToolkit().addPropertyChangeListener("win.xpstyle.themeActive",
+                    event -> SwingUtilities.invokeLater(WindowsEditorTabDisplayerUI::installForOpenWindows));
+        });
     }
 
 }

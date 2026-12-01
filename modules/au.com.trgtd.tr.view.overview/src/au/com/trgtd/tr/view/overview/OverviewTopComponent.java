@@ -81,6 +81,8 @@ public final class OverviewTopComponent extends Window {
         dashboardScroll.setBorder(BorderFactory.createEmptyBorder());
         dashboardScroll.getVerticalScrollBar().setUnitIncrement(16);
         dashboardScroll.setMinimumSize(new Dimension(0, 0));
+        // Let the split pane reserve the capture area's preferred height first.
+        dashboardScroll.setPreferredSize(new Dimension(dashboardScroll.getPreferredSize().width, 0));
         quickAdd = new QuickAddNextActionPanel(dashboard::refresh);
         JSplitPane dashboardColumn = new JSplitPane(JSplitPane.VERTICAL_SPLIT,
                 dashboardScroll, quickAdd);
