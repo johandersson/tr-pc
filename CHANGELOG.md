@@ -14,18 +14,29 @@ ThinkingRock. See [LICENSE](LICENSE).
 
 ### New features
 
+- **Inbox and Areas of Focus terminology.** Renamed Thoughts to Inbox and
+  Topics to Areas of Focus across menus, windows, capture, processing, imports,
+  reports and help. Import Thoughts is now Import Inbox Items. Existing data
+  files, import/export formats, integrations and saved settings remain compatible;
+  internal identifiers and XML names are unchanged.
 - **Quick Add Next Action on the dashboard.** An embedded lower-right panel
-  creates single Do ASAP actions with Add or Ctrl+S, not inbox thoughts.
+  captures one entry per line with Add or Ctrl+S. Lines without a context
+  become unprocessed inbox items; lines with a context become actions.
   Put an existing context anywhere in the text (for example,
   `Buy groceries @Errands`); context names are case-insensitive and can contain
   spaces. Add `-today`, `-tomorrow` or `-YYYY-MM-DD` anywhere outside the context
   name to create a Scheduled action instead, using the default scheduled time.
   For example, `Foo @Home -today`. Invalid or conflicting dates keep the draft
   and show inline feedback. Without a date marker, capture still creates a
-  Do ASAP action. Without a context, the action uses None. Unknown or conflicting
-  contexts show an inline message and keep the draft. Dashboard refreshes
+  Do ASAP action when a context is provided. All lines are validated before
+  adding anything; invalid input identifies the line and keeps the whole draft.
+  Blank lines are ignored, and inbox items retain date text for later processing.
+  Dashboard refreshes
   leave unfinished drafts intact. Quick Add also requests native window focus
   when startup focus is not yet available, fixing initial capture focus on Windows.
+- **Multiline Inbox entry.** Add Inbox Items accepts one inbox item per nonblank
+  line, with the selected area of focus and notes applied to each. Editing an
+  existing inbox item still edits one record.
 - Project choosers now search current and future project names, including
   collapsed sub-projects, and adapt their initial size to project titles,
   the owner window and available screen space.
@@ -59,8 +70,8 @@ ThinkingRock. See [LICENSE](LICENSE).
 
 ### Improvements
 
-- Dashboard action and project rows show a small rounded square in their topic's
-  background color, with the topic name on hover. No square is shown for None,
+- Dashboard action and project rows show a small rounded square in their area's
+  background color, with the area of focus name on hover. No square is shown for None,
   the default white background or a transparent color.
 - Dashboard Today now appears before Missed scheduled. Mouse-wheel scrolling
   over the dashboard listing is forwarded to its scrollbar without moving
@@ -102,6 +113,12 @@ ThinkingRock. See [LICENSE](LICENSE).
 
 ### Bug fixes
 
+- Save failures now show a non-modal warning, and a failed exit-save keeps
+  the application open unless quitting without saving is explicitly confirmed.
+- Update bundled Windows and Linux Java runtimes to Temurin 27.0.1.1+4,
+  including the November 2026 security update.
+- Include the extended JDK management module in self-contained packages so
+  NetBeans startup diagnostics can read physical memory without an exception.
 - Linux startup maximizes and validates the main window after the window system
   is ready, rather than requiring a manual resize to reveal its contents.
 - Dashboard attention links now scroll the target section toward the top of

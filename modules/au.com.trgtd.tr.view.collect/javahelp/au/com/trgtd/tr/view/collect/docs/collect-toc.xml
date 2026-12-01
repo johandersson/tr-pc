@@ -3,7 +3,7 @@
 <toc version="2.0">
     <tocitem text="ThinkingRock Application">
         <tocitem text="03. Collect">
-            <tocitem text="Collect Thoughts" target="tr.view.collect"/>
+            <tocitem text="Inbox" target="tr.view.collect"/>
         </tocitem>
     </tocitem>
 </toc>

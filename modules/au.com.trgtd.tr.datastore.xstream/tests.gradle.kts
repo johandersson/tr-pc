@@ -15,4 +15,5 @@ dependencies {
     implementation(project(":au.com.trgtd.tr.runtime"))
 
     implementation(libs.xstream)
+    implementation(libs.netbeans.api.openide.awt)
 }

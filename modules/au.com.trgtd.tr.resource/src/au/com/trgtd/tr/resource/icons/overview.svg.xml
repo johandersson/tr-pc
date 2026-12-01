@@ -37,9 +37,9 @@
             </tspan>
         </text>
         <text id="topics-text" class="topics-text" xml:space="preserve">
-            <tspan x="553.5" y="67.5">Define
+            <tspan x="553.5" y="67.5">Areas of
             </tspan>
-            <tspan x="553.5" y="81.5">Topics
+            <tspan x="553.5" y="81.5">Focus
             </tspan>
         </text>
         
@@ -129,13 +129,13 @@
         <text id="process-text" class="process-text" xml:space="preserve">
             <tspan x="432.50" y="291.50"> Process
             </tspan>
-            <tspan x="432.50" y="305.50">Thoughts
+            <tspan x="432.50" y="305.50"> Inbox
             </tspan>
         </text>
         <text id="collect-text" class="collect-text" xml:space="preserve">
             <tspan x="432.50" y="159.50">  Collect
             </tspan>
-            <tspan x="432.50" y="173.50">Thoughts
+            <tspan x="432.50" y="173.50"> Inbox
             </tspan>
         </text>
         <g>

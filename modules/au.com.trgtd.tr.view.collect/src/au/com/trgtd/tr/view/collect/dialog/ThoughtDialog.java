@@ -24,6 +24,8 @@ import java.awt.event.ActionEvent;
 import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.awt.event.InputEvent;
+import java.util.Arrays;
+import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -120,6 +122,7 @@ public class ThoughtDialog extends JDialog {
 
     private void setMode(Mode mode) {
         this.mode = mode;
+        thoughtPanel.setBatchEntry(mode == Mode.CREATE);
         if (mode == Mode.CREATE) {
             setTitle(NbBundle.getMessage(getClass(), "create"));
             okButton.setText(NbBundle.getMessage(getClass(), "add"));
@@ -127,13 +130,6 @@ public class ThoughtDialog extends JDialog {
             setTitle(NbBundle.getMessage(getClass(), "modify"));
             okButton.setText(NbBundle.getMessage(getClass(), "ok"));
         }
-    }
-    
-    private boolean isValid(Thought thought) {
-        if (thought.getDescription().trim().length() == 0) {
-            return false;
-        }
-        return true;
     }
     
     /* Handle OK. */
@@ -148,22 +144,30 @@ public class ThoughtDialog extends JDialog {
     private void save(boolean closeAfterSave) {
         requestFocusInWindow();
         
-        thought.setDescription(thoughtPanel.getDescr());
-        thought.setTopic(thoughtPanel.getTopic());
-        thought.setNotes(thoughtPanel.getNotes());
-        if (!isValid(thought)) {
+        String description = thoughtPanel.getDescr();
+        List<String> descriptions = Arrays.stream(description.split("\\R"))
+                .map(String::strip).filter(line -> !line.isEmpty()).toList();
+        if (descriptions.isEmpty()) {
             Toolkit.getDefaultToolkit().beep();
             return;
         }
         if (mode == Mode.MODIFY) {
+            thought.setDescription(description);
+            thought.setTopic(thoughtPanel.getTopic());
+            thought.setNotes(thoughtPanel.getNotes());
             close();
         } else { // (mode == Mode.CREATE)
-            data.getThoughtManager().add(thought);
+            for (String line : descriptions) {
+                thought.setDescription(line);
+                thought.setTopic(thoughtPanel.getTopic());
+                thought.setNotes(thoughtPanel.getNotes());
+                data.getThoughtManager().add(thought);
+                thought = new Thought(data.getNextID());
+            }
             if (closeAfterSave) {
                 close();
                 return;
             }
-            thought = new Thought(data.getNextID());
             thoughtPanel.setDescr(thought.getDescription());
             //Next line is commented so that topic defaults to last one used.
             //thoughtPanel.setTopic(thought.getTopic());

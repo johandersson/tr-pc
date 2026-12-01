@@ -20,6 +20,10 @@ package au.com.trgtd.tr.datastore.xstream;
 import au.com.trgtd.tr.datastore.DataStore;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.StaxDriver;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import au.com.trgtd.tr.prefs.data.DataPrefs;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.Test;
 import tr.model.Data;
 import tr.model.action.Action;
@@ -75,6 +79,39 @@ public class XStreamDataStoreTest {
             XStreamDataStore.instance().load();
         } finally {
             XStreamPrefs.setPath(originalPath);
+        }
+    }
+
+    @Test
+    public void failedWriteKeepsChangesAndRetryPersistsThem() throws Exception {
+        DataStore store = XStreamDataStore.instance();
+        Data originalData = store.getData();
+        String originalPath = XStreamPrefs.getPath();
+        String originalRecoveryPath = DataPrefs.getRecoveryPath();
+        Path directory = Files.createTempDirectory("save-failure");
+        Path parent = directory.resolve("missing");
+        Path file = parent.resolve("data.trx");
+        try {
+            DataPrefs.setRecoveryPath("");
+            store.setPath(file.toString());
+            store.setData(new Data());
+            store.setChanged(true);
+            assertThrows(Exception.class, store::store);
+            assertTrue("A failed write must remain dirty", store.hasChanged());
+
+            Files.createDirectory(parent);
+            store.store();
+            assertFalse(store.hasChanged());
+            assertTrue(Files.size(file) > 0);
+            assertEquals("data", DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                    .parse(file.toFile()).getDocumentElement().getTagName());
+        } finally {
+            store.setData(originalData);
+            XStreamPrefs.setPath(originalPath);
+            DataPrefs.setRecoveryPath(originalRecoveryPath);
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(parent);
+            Files.deleteIfExists(directory);
         }
     }
 }

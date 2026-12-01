@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.Date;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -34,8 +35,9 @@ import tr.model.action.Action;
 import tr.model.action.ActionStateASAP;
 import tr.model.action.ActionStateScheduled;
 import tr.model.context.Context;
+import tr.model.thought.Thought;
 
-/** Embedded capture for single actions, independent of dashboard refreshes. */
+/** Embedded capture for actions and thoughts, independent of dashboard refreshes. */
 public final class QuickAddNextActionPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -103,7 +105,41 @@ public final class QuickAddNextActionPanel extends JPanel {
             showMessage(msg("quickadd.no.data"));
             return;
         }
-        String text = editor.getText().strip();
+        String[] lines = editor.getText().split("\\R", -1);
+        List<Capture> captures = new ArrayList<>();
+        LocalDate today = LocalDate.now();
+        for (int i = 0; i < lines.length; i++) {
+            String text = lines[i].strip();
+            if (text.isEmpty()) {
+                continue;
+            }
+            Capture capture = parse(text, data, today, lines.length > 1 ? i + 1 : 0);
+            if (capture == null) {
+                return;
+            }
+            captures.add(capture);
+        }
+        if (captures.isEmpty()) {
+            showMessage(msg("quickadd.empty"));
+            return;
+        }
+        for (int i = 0; i < captures.size(); i++) {
+            if (!add(data, captures.get(i))) {
+                if (i > 0) {
+                    editor.setText(String.join("\n", captures.subList(i, captures.size())
+                            .stream().map(Capture::original).toList()));
+                    afterSave.run();
+                }
+                showMessage(msg("quickadd.failed"));
+                return;
+            }
+        }
+        editor.setText("");
+        showMessage(msg("quickadd.saved", captures.size()));
+        afterSave.run();
+    }
+
+    private Capture parse(String text, Data data, LocalDate today, int line) {
         Context selected = Context.getDefault();
         List<Context> contexts = data.getContextManager().list();
         StringBuilder description = new StringBuilder();
@@ -135,12 +171,12 @@ public final class QuickAddNextActionPanel extends JPanel {
                 while (end < text.length() && !Character.isWhitespace(text.charAt(end))) {
                     end++;
                 }
-                showMessage(msg("quickadd.unknown.context", text.substring(markers.start(), end)));
-                return;
+                showLineError(line, msg("quickadd.unknown.context", text.substring(markers.start(), end)));
+                return null;
             }
             if (hasContext && !selected.equals(matched)) {
-                showMessage(msg("quickadd.multiple.contexts"));
-                return;
+                showLineError(line, msg("quickadd.multiple.contexts"));
+                return null;
             }
             selected = matched;
             hasContext = true;
@@ -150,7 +186,6 @@ public final class QuickAddNextActionPanel extends JPanel {
         description.append(text, copiedUntil, text.length());
         Matcher schedules = SCHEDULE_MARKER.matcher(description);
         LocalDate scheduledDate = null;
-        LocalDate today = LocalDate.now();
         while (schedules.find()) {
             String marker = schedules.group(1);
             LocalDate date;
@@ -159,39 +194,49 @@ public final class QuickAddNextActionPanel extends JPanel {
                         : marker.equalsIgnoreCase("tomorrow") ? today.plusDays(1)
                         : LocalDate.parse(marker);
             } catch (DateTimeParseException ex) {
-                showMessage(msg("quickadd.invalid.date", schedules.group()));
-                return;
+                showLineError(line, msg("quickadd.invalid.date", schedules.group()));
+                return null;
             }
             if (scheduledDate != null && !scheduledDate.equals(date)) {
-                showMessage(msg("quickadd.multiple.dates"));
-                return;
+                showLineError(line, msg("quickadd.multiple.dates"));
+                return null;
             }
             scheduledDate = date;
         }
         String title = schedules.replaceAll("").strip().replaceAll("\\s+", " ");
         if (title.isEmpty()) {
-            showMessage(msg("quickadd.empty"));
-            return;
+            showLineError(line, msg("quickadd.empty"));
+            return null;
+        }
+        return new Capture(text, title, hasContext ? selected : null, scheduledDate);
+    }
+
+    private boolean add(Data data, Capture capture) {
+        if (capture.context() == null) {
+            Thought thought = new Thought(data.getNextID());
+            thought.setDescription(capture.original());
+            return data.getThoughtManager().add(thought);
         }
         Action action = new Action(data);
-        action.setDescription(title);
-        action.setContext(selected);
-        if (scheduledDate == null) {
+        action.setDescription(capture.description());
+        action.setContext(capture.context());
+        if (capture.scheduledDate() == null) {
             action.setState(new ActionStateASAP());
         } else {
             ActionStateScheduled scheduled = new ActionStateScheduled();
-            scheduled.setDate(Date.from(scheduledDate
+            scheduled.setDate(Date.from(capture.scheduledDate()
                     .atTime(scheduled.getSchdHour(), scheduled.getSchdMinute())
                     .atZone(ZoneId.systemDefault()).toInstant()));
             action.setState(scheduled);
         }
-        if (!data.getRootActions().add(action)) {
-            showMessage(msg("quickadd.failed"));
-            return;
-        }
-        editor.setText("");
-        showMessage(msg("quickadd.saved"));
-        afterSave.run();
+        return data.getRootActions().add(action);
+    }
+
+    private record Capture(String original, String description, Context context, LocalDate scheduledDate) {
+    }
+
+    private void showLineError(int line, String message) {
+        showMessage(line > 0 ? msg("quickadd.line.error", line, message) : message);
     }
 
     private void showMessage(String message) {

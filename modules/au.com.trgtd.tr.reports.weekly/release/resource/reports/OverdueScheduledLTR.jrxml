@@ -10,7 +10,7 @@
 		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
 	</parameter>
 	<parameter name="paramProject" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Include Project/Thought?]]></parameterDescription>
+		<parameterDescription><![CDATA[Include Project/Inbox Item?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
 	</parameter>
 	<parameter name="paramSuccess" class="java.lang.Boolean" isForPrompting="false">

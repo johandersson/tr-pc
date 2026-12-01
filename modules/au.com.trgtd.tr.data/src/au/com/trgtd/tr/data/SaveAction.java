@@ -19,6 +19,7 @@ package au.com.trgtd.tr.data;
 
 import au.com.trgtd.tr.datastore.DataStore;
 import au.com.trgtd.tr.datastore.DataStoreLookup;
+import au.com.trgtd.tr.datastore.xstream.SaveFailureNotifier;
 import au.com.trgtd.tr.resource.Resource;
 import java.awt.EventQueue;
 import org.openide.util.HelpCtx;
@@ -70,6 +71,7 @@ public final class SaveAction extends CallableSystemAction implements Observer {
         try {
             ds.store();
         } catch (Exception ex) {
+            SaveFailureNotifier.failed(ds, ex);
         }
     }
     

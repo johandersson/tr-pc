@@ -4,7 +4,7 @@
     <tocitem text="ThinkingRock Application">
         <tocitem text="09. Options/Preferences">
             <tocitem text="Miscellaneous">
-                <tocitem text="Import Thoughts" target="prefs.import.thoughts"/>
+                <tocitem text="Import Inbox Items" target="prefs.import.thoughts"/>
             </tocitem>
         </tocitem>
     </tocitem>

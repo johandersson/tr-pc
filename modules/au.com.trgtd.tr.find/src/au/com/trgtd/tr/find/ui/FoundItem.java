@@ -21,6 +21,7 @@ import au.com.trgtd.tr.resource.Icons;
 import au.com.trgtd.tr.services.Services;
 import java.util.Date;
 import javax.swing.ImageIcon;
+import org.openide.util.NbBundle;
 import tr.model.action.Action;
 import tr.model.future.Future;
 import tr.model.goals.ctrl.GoalCtrl;
@@ -169,7 +170,7 @@ public class FoundItem {
             case Project:
                 return Services.instance.getPath(project);
             case Thought:
-                return "Thought";
+                return NbBundle.getMessage(FoundItem.class, "path.inbox");
             case Reference:
                 return "Reference";
             case Someday:

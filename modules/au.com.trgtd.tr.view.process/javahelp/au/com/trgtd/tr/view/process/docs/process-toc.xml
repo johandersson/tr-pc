@@ -3,7 +3,7 @@
 <toc version="2.0">
     <tocitem text="ThinkingRock Application">
         <tocitem text="04. Process">
-            <tocitem text="Process Thoughts" target="tr.view.process"/>
+            <tocitem text="Process Inbox" target="tr.view.process"/>
         </tocitem>
     </tocitem>
 </toc>

@@ -6,7 +6,7 @@
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
 	<parameter name="paramThought" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Include thought?]]></parameterDescription>
+		<parameterDescription><![CDATA[Include inbox item?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
 	</parameter>
 	<parameter name="paramCriteria" class="java.lang.Boolean" isForPrompting="false">
@@ -191,7 +191,7 @@
 				<textElement markup="styled">
 					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
 				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Key: \u2605ASAP \u2606Inactive \u261EDelegated \u2637Scheduled \u27F3Recurring @Context \u2302Topic \u25F7Time \u26A1Energy \u2690Priority"]]></textFieldExpression>
+				<textFieldExpression class="java.lang.String"><![CDATA["Key: \u2605ASAP \u2606Inactive \u261EDelegated \u2637Scheduled \u27F3Recurring @Context \u2302Area of Focus \u25F7Time \u26A1Energy \u2690Priority"]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageFooter>

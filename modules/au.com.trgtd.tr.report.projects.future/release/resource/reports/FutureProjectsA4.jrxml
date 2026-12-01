@@ -10,7 +10,7 @@
 		<defaultValueExpression><![CDATA["/Users/jmoore/Development/TR2.1/TR201/au.com.trgtd.tr.report.project.outline/release/resource/reports/"]]></defaultValueExpression>
 	</parameter>
 	<parameter name="paramTopic" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[Topic]]></parameterDescription>
+		<parameterDescription><![CDATA[Area of Focus]]></parameterDescription>
 		<defaultValueExpression><![CDATA["all"]]></defaultValueExpression>
 	</parameter>
 	<parameter name="paramSortText" class="java.lang.String" isForPrompting="false"/>
@@ -74,7 +74,7 @@
 				<textElement verticalAlignment="Bottom" markup="styled">
 					<font fontName="DejaVu Sans" isBold="false" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
 				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[($P{paramTopic}.equals("all") ? "" : "Topic: " + $P{paramTopic}) +
+				<textFieldExpression class="java.lang.String"><![CDATA[($P{paramTopic}.equals("all") ? "" : "Area of Focus: " + $P{paramTopic}) +
 ($P{paramSortText} == null ? "" : "   Ordered by: " + $P{paramSortText})]]></textFieldExpression>
 			</textField>
 		</band>

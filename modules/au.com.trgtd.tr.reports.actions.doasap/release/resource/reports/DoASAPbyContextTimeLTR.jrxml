@@ -14,7 +14,7 @@
 		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
 	</parameter>
 	<parameter name="paramProject" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Include Project/Thought?]]></parameterDescription>
+		<parameterDescription><![CDATA[Include Project/Inbox Item?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
 	</parameter>
 	<parameter name="paramSuccess" class="java.lang.Boolean" isForPrompting="false">
@@ -266,7 +266,7 @@
 				<textElement textAlignment="Center" markup="styled">
 					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
 				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["\u2302Topic @Context \u25F7Time \u26A1Energy \u2690Priority"]]></textFieldExpression>
+				<textFieldExpression class="java.lang.String"><![CDATA["\u2302Area of Focus @Context \u25F7Time \u26A1Energy \u2690Priority"]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageFooter>

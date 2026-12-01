@@ -87,13 +87,13 @@ public class QuickAddNextActionPanelTest {
     }
 
     @Test
-    public void shortcutAndButtonCreateDoAsapActionsNotThoughts() throws Exception {
+    public void shortcutAndButtonCreateContextActionsAndContextFreeThoughts() throws Exception {
         withData(data -> {
             int[] refreshes = {0};
             QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> refreshes[0]++);
             JTextArea editor = editor(panel);
             for (String text : List.of("Buy groceries @Errands", "@errands Buy groceries",
-                    "Buy @ERRANDS groceries", "Buy\n@Errands\ngroceries")) {
+                    "Buy @ERRANDS groceries", "Buy @Errands groceries @Errands")) {
                 editor.setText(text);
                 shortcut(panel);
                 Action action = lastAction(data);
@@ -107,10 +107,10 @@ public class QuickAddNextActionPanelTest {
             }
             editor.setText("Write to person@example.com");
             saveButton(panel).doClick();
-            assertEquals("Write to person@example.com", lastAction(data).getDescription());
-            assertEquals(Context.getDefault(), lastAction(data).getContext());
-            assertEquals(5, data.getRootActions().size());
-            assertEquals(0, data.getThoughtManager().size());
+            assertEquals("Write to person@example.com", data.getThoughtManager().get(0).getDescription());
+            assertFalse(data.getThoughtManager().get(0).isProcessed());
+            assertEquals(4, data.getRootActions().size());
+            assertEquals(1, data.getThoughtManager().size());
             assertEquals(5, refreshes[0]);
         });
     }
@@ -122,7 +122,7 @@ public class QuickAddNextActionPanelTest {
             QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> refreshes[0]++);
             LocalDate today = LocalDate.now();
             String[] texts = {"Foo @Home -today", "-TOMORROW Foo @Home",
-                "Foo -2028-02-29 @Home", "-today Foo\n@Home -today"};
+                "Foo -2028-02-29 @Home", "-today Foo @Home -today"};
             LocalDate[] dates = {today, today.plusDays(1), LocalDate.of(2028, 2, 29), today};
             ActionStateScheduled defaults = new ActionStateScheduled();
             for (int i = 0; i < texts.length; i++) {
@@ -146,9 +146,11 @@ public class QuickAddNextActionPanelTest {
             }
             editor(panel).setText("Foo -2030-12-01");
             shortcut(panel);
-            assertEquals(Context.getDefault(), lastAction(data).getContext());
+            assertEquals("Foo -2030-12-01", data.getThoughtManager().get(0).getDescription());
+            assertFalse(data.getThoughtManager().get(0).isProcessed());
+            assertEquals(4, data.getRootActions().size());
             assertEquals(5, refreshes[0]);
-            assertEquals(0, data.getThoughtManager().size());
+            assertEquals(1, data.getThoughtManager().size());
         });
     }
 
@@ -253,7 +255,66 @@ public class QuickAddNextActionPanelTest {
             DataLookup.instance().setData(replacement);
             shortcut(panel);
             assertEquals(0, data.getRootActions().size());
-            assertEquals(1, replacement.getRootActions().size());
+            assertEquals(0, replacement.getRootActions().size());
+            assertEquals(1, replacement.getThoughtManager().size());
+        });
+    }
+
+    @Test
+    public void multilineBatchCreatesIndependentActionsAndThoughtsAndIgnoresBlankLines() throws Exception {
+        withData(data -> {
+            int[] refreshes = {0};
+            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> refreshes[0]++);
+            editor(panel).setText("Buy milk @Errands\r\n\r\n"
+                    + "Call tomorrow @Home -tomorrow\r\n"
+                    + "Something to process -today\r\n"
+                    + "Write report -2028-02-29 @Office\r\n"
+                    + "Another thought\n  \n");
+            shortcut(panel);
+
+            List<Action> actions = data.getRootActions().getChildren(Action.class);
+            assertEquals(3, actions.size());
+            assertEquals("Buy milk", actions.get(0).getDescription());
+            assertTrue(actions.get(0).getContext().hasName("Errands"));
+            assertTrue(actions.get(0).getState() instanceof ActionStateASAP);
+            assertEquals("Call tomorrow", actions.get(1).getDescription());
+            assertTrue(actions.get(1).getContext().hasName("Home"));
+            assertEquals(LocalDate.now().plusDays(1), ((ActionStateScheduled) actions.get(1).getState())
+                    .getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate());
+            assertEquals("Write report", actions.get(2).getDescription());
+            assertTrue(actions.get(2).getContext().hasName("Office"));
+            assertEquals(LocalDate.of(2028, 2, 29), ((ActionStateScheduled) actions.get(2).getState())
+                    .getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate());
+            assertEquals(2, data.getThoughtManager().size());
+            assertEquals("Something to process -today", data.getThoughtManager().get(0).getDescription());
+            assertEquals("Another thought", data.getThoughtManager().get(1).getDescription());
+            assertTrue(data.getThoughtManager().list().stream().noneMatch(thought -> thought.isProcessed()));
+            assertEquals("", editor(panel).getText());
+            assertEquals(1, refreshes[0]);
+        });
+    }
+
+    @Test
+    public void invalidBatchLinePreventsAllAddsAndKeepsWholeDraftForCorrection() throws Exception {
+        withData(data -> {
+            int[] refreshes = {0};
+            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> refreshes[0]++);
+            for (String invalid : List.of("Bad @Unknown", "Bad @Home -2027-02-29",
+                    "Bad @Home @Errands", "Bad @Home -today -tomorrow", "@Home")) {
+                String draft = "First thought\n\nValid action @Home\n" + invalid + "\nLast thought";
+                editor(panel).setText(draft);
+                saveButton(panel).doClick();
+                assertEquals(draft, editor(panel).getText());
+                assertTrue(status(panel).getText().startsWith("Line 4: "));
+                assertEquals(0, data.getRootActions().size());
+                assertEquals(0, data.getThoughtManager().size());
+                assertEquals(0, refreshes[0]);
+            }
+            editor(panel).setText("First thought\nValid action @Home\nLast thought");
+            shortcut(panel);
+            assertEquals(1, data.getRootActions().size());
+            assertEquals(2, data.getThoughtManager().size());
+            assertEquals(1, refreshes[0]);
         });
     }
 

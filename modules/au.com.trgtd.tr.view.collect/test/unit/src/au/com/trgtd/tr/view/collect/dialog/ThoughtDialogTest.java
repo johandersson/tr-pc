@@ -10,6 +10,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.util.concurrent.FutureTask;
+import java.util.function.Consumer;
 import javax.swing.Action;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -18,37 +19,109 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import org.junit.Test;
 import tr.model.Data;
+import tr.model.DataLookup;
+import tr.model.thought.Thought;
+import tr.model.topic.Topic;
 import static org.junit.Assert.*;
 import static org.junit.Assume.assumeFalse;
 
 public class ThoughtDialogTest {
 
     @Test
-    public void saveAndCloseAddsThoughtAndClosesDialog() throws Exception {
+    public void saveAndCloseAddsOneThoughtPerLineWithSharedTopicAndNotes() throws Exception {
+        Data data = new Data();
+        Topic topic = new Topic(data.getNextID());
+        topic.setName("Batch");
+        data.getTopicManager().add(topic);
+        withDialog(data, null, dialog -> {
+            assertEquals("Save and Close (Ctrl+Enter)", button(dialog).getText());
+            panel(dialog).setDescr("Captured thought\r\n\r\n Second @Home -today\nThird thought\n ");
+            panel(dialog).setTopic(topic);
+            panel(dialog).setNotes("Shared notes");
+            saveAndClose(dialog);
+            assertEquals(3, data.getThoughtManager().size());
+            assertEquals("Captured thought", data.getThoughtManager().get(0).getDescription());
+            assertEquals("Second @Home -today", data.getThoughtManager().get(1).getDescription());
+            assertEquals("Third thought", data.getThoughtManager().get(2).getDescription());
+            for (Thought thought : data.getThoughtManager().list()) {
+                assertSame(topic, thought.getTopic());
+                assertEquals("Shared notes", thought.getNotes());
+                assertFalse(thought.isProcessed());
+            }
+            assertEquals(0, data.getRootActions().size());
+            assertFalse(dialog.isShowing());
+        });
+    }
+
+    @Test
+    public void addKeepsDialogOpenForAnotherBatchAndBlankBatchAddsNothing() throws Exception {
+        Data data = new Data();
+        withDialog(data, null, dialog -> {
+            panel(dialog).setDescr("First thought\nSecond thought");
+            shortcut(dialog, KeyEvent.VK_S);
+            assertEquals(2, data.getThoughtManager().size());
+            assertTrue(dialog.isShowing());
+            assertEquals("", panel(dialog).getDescr());
+            assertEquals("", panel(dialog).getNotes());
+
+            panel(dialog).setDescr(" \n \r\n");
+            saveAndClose(dialog);
+            assertEquals(2, data.getThoughtManager().size());
+            assertTrue(dialog.isShowing());
+            assertEquals(" \n \r\n", panel(dialog).getDescr());
+
+            panel(dialog).setDescr("Third thought");
+            saveAndClose(dialog);
+            assertEquals(3, data.getThoughtManager().size());
+            assertFalse(dialog.isShowing());
+        });
+    }
+
+    @Test
+    public void modifyingThoughtDoesNotSplitItAndInvalidEditDoesNotChangeOriginal() throws Exception {
+        Data data = new Data();
+        Thought thought = new Thought(data.getNextID());
+        thought.setDescription("Original");
+        data.getThoughtManager().add(thought);
+        withDialog(data, thought, dialog -> {
+            panel(dialog).setDescr(" \n ");
+            shortcut(dialog, KeyEvent.VK_S);
+            assertEquals("Original", thought.getDescription());
+            assertTrue(dialog.isShowing());
+
+            panel(dialog).setDescr("Edited\nstill one thought");
+            shortcut(dialog, KeyEvent.VK_S);
+            assertEquals(1, data.getThoughtManager().size());
+            assertEquals("Edited\nstill one thought", thought.getDescription());
+            assertFalse(dialog.isShowing());
+        });
+    }
+
+    private static void withDialog(Data data, Thought edited, Consumer<ThoughtDialog> assertions) throws Exception {
         assumeFalse(GraphicsEnvironment.isHeadless());
         SwingUtilities.invokeAndWait(() -> {
-            Data data = new Data();
+            Data original = DataLookup.instance().lookup(Data.class);
+            DataLookup.instance().setData(data);
             ThoughtDialog dialog = new ThoughtDialog(data);
             try {
                 FutureTask<Void> checks = new FutureTask<>(() -> {
                     try {
-                        assertEquals("Save and Close (Ctrl+Enter)", button(dialog).getText());
-                        panel(dialog).setDescr("Captured thought");
-                        saveAndClose(dialog);
-                        assertEquals(1, data.getThoughtManager().size());
-                        assertEquals("Captured thought",
-                                data.getThoughtManager().list().get(0).getDescription());
-                        assertFalse(dialog.isShowing());
+                        assertions.accept(dialog);
                     } finally {
                         dialog.dispose();
                     }
                     return null;
                 });
                 SwingUtilities.invokeLater(checks);
-                dialog.showCreateDialog();
+                if (edited == null) {
+                    dialog.showCreateDialog();
+                } else {
+                    dialog.showModifyDialog(edited);
+                }
                 await(checks);
             } finally {
                 dialog.dispose();
+                DataLookup.instance().setData(original);
             }
         });
     }
@@ -76,8 +149,12 @@ public class ThoughtDialogTest {
     }
 
     private static void saveAndClose(ThoughtDialog dialog) {
+        shortcut(dialog, KeyEvent.VK_ENTER);
+    }
+
+    private static void shortcut(ThoughtDialog dialog, int keyCode) {
         var root = dialog.getRootPane();
-        KeyStroke stroke = KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK);
+        KeyStroke stroke = KeyStroke.getKeyStroke(keyCode, InputEvent.CTRL_DOWN_MASK);
         Object key = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(stroke);
         assertNotNull("Ctrl+Enter must save and close throughout the dialog", key);
         Action action = root.getActionMap().get(key);

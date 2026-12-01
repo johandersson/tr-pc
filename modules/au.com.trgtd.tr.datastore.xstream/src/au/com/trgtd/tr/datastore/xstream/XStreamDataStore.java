@@ -370,6 +370,7 @@ public class XStreamDataStore extends AbstractDataStore implements PreferenceCha
             setChanged(true);
             throw ex;
         }
+        SaveFailureNotifier.saved();
 
         // Generate ICalendar if required.
         if (CalendarPrefs.isICalendarRequired()) {
@@ -412,7 +413,7 @@ public class XStreamDataStore extends AbstractDataStore implements PreferenceCha
                     try {
                         store();
                     } catch (Exception ex) {
-                        LOG.log(Level.SEVERE, "XStream store exception. {0}", ex.getMessage());
+                        SaveFailureNotifier.failed(XStreamDataStore.this, ex);
                     }
                 } else {
                     LOG.log(Level.INFO, "Auto save task. Data has not changed. At {0}", new Date());

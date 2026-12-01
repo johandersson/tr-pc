@@ -105,7 +105,7 @@
                                     </fo:table-cell>
                                     <fo:table-cell>
                                         <fo:block text-align="center">
-                                            <fo:inline font-family="DejaVuSans">&#x2605; Do ASAP   &#x2606; Inactive   &#x261E; Delegated   &#x2637; Scheduled   &#x27F3; Recurrent   &#x26AA; Thought   &#x2630; Project</fo:inline>
+                                            <fo:inline font-family="DejaVuSans">&#x2605; Do ASAP   &#x2606; Inactive   &#x261E; Delegated   &#x2637; Scheduled   &#x27F3; Recurrent   &#x26AA; Inbox Item   &#x2630; Project</fo:inline>
                                         </fo:block>
                                     </fo:table-cell>
                                     <fo:table-cell>

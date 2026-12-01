@@ -3,7 +3,7 @@
 <toc version="2.0">
     <tocitem text="ThinkingRock Application">
         <tocitem text="02. Setup">
-            <tocitem text="Topics" target="tr.view.topics"/>
+            <tocitem text="Areas of Focus" target="tr.view.topics"/>
         </tocitem>
     </tocitem>
 </toc>

@@ -26,9 +26,14 @@ import java.awt.EventQueue;
 import java.awt.Frame;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.IOException;
+import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.openide.modules.ModuleInstall;
+import org.openide.DialogDisplayer;
+import org.openide.NotifyDescriptor;
+import org.openide.util.NbBundle;
 import org.openide.windows.WindowManager;
 
 /**
@@ -92,7 +97,36 @@ public class Installer extends ModuleInstall {
     @Override
     public boolean closing() {
         WindowUtils.closeWindows();
-        return super.closing();
+        DataStore ds = DataStoreLookup.instance().lookup(DataStore.class);
+        return saveBeforeClosing(ds, failure -> {
+            String keepOpen = NbBundle.getMessage(Installer.class, "save.failure.keep.open");
+            String discard = NbBundle.getMessage(Installer.class, "save.failure.discard");
+            NotifyDescriptor dialog = new NotifyDescriptor(
+                    NbBundle.getMessage(Installer.class, "save.failure.exit.message",
+                            ds.getPath(), failure.getLocalizedMessage()),
+                    NbBundle.getMessage(Installer.class, "save.failure.exit.title"),
+                    NotifyDescriptor.DEFAULT_OPTION, NotifyDescriptor.ERROR_MESSAGE,
+                    new Object[]{keepOpen, discard}, keepOpen);
+            return discard.equals(DialogDisplayer.getDefault().notify(dialog));
+        });
+    }
+
+    static boolean saveBeforeClosing(DataStore ds, Predicate<Exception> discardChanges) {
+        if (ds == null || !ds.isLoaded()) {
+            return true;
+        }
+        try {
+            synchronized (ds) {
+                ds.store();
+                if (ds.hasChanged()) {
+                    throw new IOException(NbBundle.getMessage(Installer.class, "save.failure.changed"));
+                }
+            }
+            return true;
+        } catch (Exception ex) {
+            LOG.log(Level.SEVERE, "Data store could not store data before exit.", ex);
+            return discardChanges.test(ex);
+        }
     }
 
     @Override
@@ -100,11 +134,6 @@ public class Installer extends ModuleInstall {
         DataStore ds = DataStoreLookup.instance().lookup(DataStore.class);
         if (ds != null) {
             ds.stopDaemon();
-            try {
-                ds.store();
-            } catch (Exception ex) {
-                LOG.log(Level.SEVERE, "Data store could not store data. {0}", ex.getMessage()); // No I18N
-            }
         }
         super.close();
     }

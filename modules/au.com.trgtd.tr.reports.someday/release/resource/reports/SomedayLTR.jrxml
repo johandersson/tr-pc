@@ -7,7 +7,7 @@
 	<import value="net.sf.jasperreports.engine.data.*"/>
 	<style name="TR Style" isDefault="true" backcolor="#FFFFCC" fontName="SansSerif" pdfFontName="DejaVuSerif.ttf" isPdfEmbedded="true"/>
 	<parameter name="param-topic" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[Topic selection]]></parameterDescription>
+		<parameterDescription><![CDATA[Area of Focus selection]]></parameterDescription>
 		<defaultValueExpression><![CDATA["all"]]></defaultValueExpression>
 	</parameter>
 	<parameter name="param-notes" class="java.lang.Boolean" isForPrompting="false">
@@ -125,7 +125,7 @@
 				<textElement markup="styled">
 					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
 				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Key: \u2302Topic"]]></textFieldExpression>
+				<textFieldExpression class="java.lang.String"><![CDATA["Key: \u2302Area of Focus"]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageFooter>
