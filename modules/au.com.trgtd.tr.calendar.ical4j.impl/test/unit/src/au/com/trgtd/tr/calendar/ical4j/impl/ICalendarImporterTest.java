@@ -24,6 +24,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
+import java.util.TimeZone;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -31,6 +32,7 @@ import org.junit.Test;
 import tr.model.Data;
 import tr.model.action.Action;
 import tr.model.action.ActionStateScheduled;
+import tr.model.project.Project;
 
 public class ICalendarImporterTest {
 
@@ -129,13 +131,39 @@ public class ICalendarImporterTest {
             assertEquals(0, state.getDurationHours());
             assertEquals(0, state.getDurationMinutes());
         }
+
     }
 
     @Test
-    public void expandsRecurringEventsWithinImportWindow() throws Exception {
+    public void preservesAllDayDatesWestOfUtc() throws Exception {
+        TimeZone original = TimeZone.getDefault();
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
+            Data data = new Data();
+            importCalendar(data, """
+                    BEGIN:VCALENDAR
+                    VERSION:2.0
+                    PRODID:-//ThinkingRock Test//EN
+                    BEGIN:VEVENT
+                    UID:date-west@example.test
+                    DTSTAMP:20261101T120000Z
+                    DTSTART;VALUE=DATE:20261110
+                    DTEND;VALUE=DATE:20261111
+                    SUMMARY:All day
+                    END:VEVENT
+                    END:VCALENDAR
+                    """);
+            assertEquals(LocalDate.of(2026, 11, 10), localDate(actions(data).get(0)));
+        } finally {
+            TimeZone.setDefault(original);
+        }
+    }
+
+    @Test
+    public void importsOnePersistentSeriesAndAvoidsDuplicatesEvenWhenDone() throws Exception {
         Data data = new Data();
 
-        ICalendarImporter.ImportResult result = importCalendar(data, """
+        String ics = """
                 BEGIN:VCALENDAR
                 VERSION:2.0
                 PRODID:-//ThinkingRock Test//EN
@@ -148,10 +176,89 @@ public class ICalendarImporterTest {
                 SUMMARY:Daily review
                 END:VEVENT
                 END:VCALENDAR
-                """);
+                """;
+        ICalendarImporter.ImportResult result = importCalendar(data, ics);
 
-        assertEquals(3, result.imported());
-        assertEquals(3, actions(data).size());
+        assertEquals(1, result.imported());
+        assertEquals(1, importCalendar(data, ics).duplicates());
+        assertEquals(1, actions(data).size());
+        actions(data).get(0).setDone(true);
+        assertEquals(1, importCalendar(data, ics).duplicates());
+        assertEquals(1, actions(data).size());
+    }
+
+    @Test
+    public void doesNotAddLaterOccurrenceWhileEarlierOneIsUnfinished() throws Exception {
+        Data data = new Data();
+        String ics = """
+                BEGIN:VCALENDAR
+                VERSION:2.0
+                PRODID:-//ThinkingRock Test//EN
+                BEGIN:VEVENT
+                UID:unfinished@example.test
+                DTSTAMP:20261101T120000Z
+                DTSTART:20261106T090000Z
+                DTEND:20261106T093000Z
+                RRULE:FREQ=DAILY;COUNT=4
+                SUMMARY:Daily review
+                END:VEVENT
+                END:VCALENDAR
+                """;
+        assertEquals(1, importCalendar(data, ics).imported());
+        Date later = Date.from(Instant.parse("2026-11-08T12:00:00Z"));
+        ICalendarImporter.ImportResult repeated = ICalendarImporter.importCalendar(
+                data, new ByteArrayInputStream(ics.getBytes(StandardCharsets.UTF_8)), later);
+        assertEquals(0, repeated.imported());
+        assertEquals(1, repeated.duplicates());
+        assertEquals(1, actions(data).size());
+
+        actions(data).get(0).setDone(true);
+        ICalendarImporter.ImportResult afterCompletion = ICalendarImporter.importCalendar(
+                data, new ByteArrayInputStream(ics.getBytes(StandardCharsets.UTF_8)), later);
+        assertEquals(1, afterCompletion.duplicates());
+        assertEquals(1, actions(data).size());
+    }
+
+    @Test
+    public void schedulesNextOccurrenceRatherThanOldSeriesStart() throws Exception {
+        Data data = new Data();
+        String ics = """
+                BEGIN:VCALENDAR
+                VERSION:2.0
+                PRODID:-//ThinkingRock Test//EN
+                BEGIN:VEVENT
+                UID:old-series@example.test
+                DTSTART:20261001T090000Z
+                DTEND:20261001T100000Z
+                RRULE:FREQ=WEEKLY
+                SUMMARY:Weekly
+                END:VEVENT
+                END:VCALENDAR
+                """;
+        assertEquals(1, importCalendar(data, ics).imported());
+        assertEquals(Date.from(Instant.parse("2026-11-05T09:00:00Z")),
+                ((ActionStateScheduled) actions(data).get(0).getState()).getDate());
+    }
+
+    @Test
+    public void findsNextOccurrenceBeyondFiveYears() throws Exception {
+        Data data = new Data();
+        String ics = """
+                BEGIN:VCALENDAR
+                VERSION:2.0
+                PRODID:-//ThinkingRock Test//EN
+                BEGIN:VEVENT
+                UID:rare-series@example.test
+                DTSTART:20200101T090000Z
+                DTEND:20200101T100000Z
+                RRULE:FREQ=YEARLY;INTERVAL=20;COUNT=3
+                SUMMARY:Anniversary
+                END:VEVENT
+                END:VCALENDAR
+                """;
+        assertEquals(1, importCalendar(data, ics).imported());
+        assertEquals(Date.from(Instant.parse("2040-01-01T09:00:00Z")),
+                ((ActionStateScheduled) actions(data).get(0).getState()).getDate());
     }
 
     @Test
@@ -201,6 +308,75 @@ public class ICalendarImporterTest {
         assertEquals(0, second.imported());
         assertEquals(1, second.duplicates());
         assertEquals(1, actions(data).size());
+    }
+
+    @Test
+    public void doesNotDuplicateAnExistingEventWhenItsTimeChanges() throws Exception {
+        Data data = new Data();
+        String ics = """
+                BEGIN:VCALENDAR
+                VERSION:2.0
+                PRODID:-//ThinkingRock Test//EN
+                BEGIN:VEVENT
+                UID:moved@example.test
+                DTSTAMP:20261101T120000Z
+                DTSTART:20261107T090000Z
+                SUMMARY:One event
+                END:VEVENT
+                END:VCALENDAR
+                """;
+        assertEquals(1, importCalendar(data, ics).imported());
+        var result = importCalendar(data, ics.replace("20261107T090000Z", "20261108T090000Z"));
+        assertEquals(0, result.imported());
+        assertEquals(1, result.duplicates());
+        assertEquals(1, actions(data).size());
+    }
+
+    @Test
+    public void detectsImportedActionsMovedIntoProjects() throws Exception {
+        Data data = new Data();
+        String ics = """
+                BEGIN:VCALENDAR
+                VERSION:2.0
+                PRODID:-//ThinkingRock Test//EN
+                BEGIN:VEVENT
+                UID:project@example.test
+                DTSTAMP:20261101T120000Z
+                DTSTART:20261107T090000Z
+                SUMMARY:One event
+                END:VEVENT
+                END:VCALENDAR
+                """;
+        assertEquals(1, importCalendar(data, ics).imported());
+        Action action = actions(data).get(0);
+        Project project = new Project(data);
+        assertTrue(data.getRootProjects().add(project));
+        assertTrue(data.getRootActions().remove(action));
+        assertTrue(project.add(action));
+        assertEquals(1, importCalendar(data, ics).duplicates());
+        assertTrue(actions(data).isEmpty());
+    }
+
+    @Test
+    public void doesNotDuplicateLegacyImportWhenItsTimeChanges() throws Exception {
+        Data data = new Data();
+        Action existing = new Action(data);
+        existing.setNotes("[ThinkingRock iCalendar UID: legacy@example.test|1794042000000]");
+        data.getRootActions().add(existing);
+        var result = importCalendar(data, """
+                BEGIN:VCALENDAR
+                VERSION:2.0
+                PRODID:-//ThinkingRock Test//EN
+                BEGIN:VEVENT
+                UID:legacy@example.test
+                DTSTAMP:20261101T120000Z
+                DTSTART:20261108T090000Z
+                SUMMARY:One event
+                END:VEVENT
+                END:VCALENDAR
+                """);
+        assertEquals(0, result.imported());
+        assertEquals(1, result.duplicates());
     }
 
     @Test
@@ -259,9 +435,106 @@ public class ICalendarImporterTest {
                 END:VCALENDAR
                 """);
 
-        assertEquals(2, result.imported());
-        assertEquals(1, result.skipped());
-        assertEquals(2, actions(data).size());
+        assertEquals(1, result.imported());
+        assertEquals(0, result.skipped());
+        assertEquals(1, actions(data).size());
+    }
+
+    @Test
+    public void keepsMasterWhenOccurrencesAreMovedOrCancelled() throws Exception {
+        Data data = new Data();
+        String ics = """
+                BEGIN:VCALENDAR
+                VERSION:2.0
+                PRODID:-//ThinkingRock Test//EN
+                BEGIN:VEVENT
+                UID:next@example.test
+                DTSTAMP:20261101T120000Z
+                DTSTART:20261106T090000Z
+                DTEND:20261106T093000Z
+                RRULE:FREQ=DAILY;COUNT=4
+                SUMMARY:Daily review
+                END:VEVENT
+                BEGIN:VEVENT
+                UID:next@example.test
+                DTSTAMP:20261101T120000Z
+                RECURRENCE-ID:20261106T090000Z
+                DTSTART:20261106T090000Z
+                STATUS:CANCELLED
+                END:VEVENT
+                BEGIN:VEVENT
+                UID:next@example.test
+                DTSTAMP:20261101T120000Z
+                RECURRENCE-ID:20261107T090000Z
+                DTSTART:20261107T110000Z
+                DTEND:20261107T113000Z
+                SUMMARY:Moved review
+                END:VEVENT
+                END:VCALENDAR
+                """;
+        assertEquals(1, importCalendar(data, ics).imported());
+        assertEquals("Moved review", actions(data).get(0).getDescription());
+        assertEquals(1, importCalendar(data, ics).duplicates());
+        actions(data).get(0).setDone(true);
+        LocalDate movedDay = Instant.parse("2026-11-07T11:00:00Z")
+                .atZone(ZoneId.systemDefault()).toLocalDate();
+        Date later = Date.from(movedDay.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant());
+        var result = ICalendarImporter.importCalendar(data,
+                new ByteArrayInputStream(ics.getBytes(StandardCharsets.UTF_8)), later, false);
+        assertEquals(1, result.duplicates());
+        assertEquals(1, actions(data).size());
+    }
+
+    @Test
+    public void keepsAllDaysOfTheNextRecurringMultiDayOccurrence() throws Exception {
+        Data data = new Data();
+        var result = importCalendar(data, """
+                BEGIN:VCALENDAR
+                VERSION:2.0
+                PRODID:-//ThinkingRock Test//EN
+                BEGIN:VEVENT
+                UID:conference@example.test
+                DTSTAMP:20261101T120000Z
+                DTSTART;VALUE=DATE:20261106
+                DTEND;VALUE=DATE:20261108
+                RRULE:FREQ=WEEKLY;COUNT=2
+                SUMMARY:Conference
+                END:VEVENT
+                END:VCALENDAR
+                """);
+        assertEquals(1, result.imported());
+        assertEquals(LocalDate.of(2026, 11, 6), localDate(actions(data).get(0)));
+    }
+
+    @Test
+    public void keepsAllDaysOfAMovedRecurringMultiDayEvent() throws Exception {
+        Data data = new Data();
+        String ics = """
+                BEGIN:VCALENDAR
+                VERSION:2.0
+                PRODID:-//ThinkingRock Test//EN
+                BEGIN:VEVENT
+                UID:moved-conference@example.test
+                DTSTAMP:20261101T120000Z
+                DTSTART;VALUE=DATE:20261106
+                DTEND;VALUE=DATE:20261108
+                RRULE:FREQ=WEEKLY;COUNT=2
+                SUMMARY:Conference
+                END:VEVENT
+                BEGIN:VEVENT
+                UID:moved-conference@example.test
+                DTSTAMP:20261101T120000Z
+                RECURRENCE-ID;VALUE=DATE:20261106
+                DTSTART;VALUE=DATE:20261107
+                DTEND;VALUE=DATE:20261109
+                SUMMARY:Moved conference
+                END:VEVENT
+                END:VCALENDAR
+                """;
+        assertEquals(1, importCalendar(data, ics).imported());
+        actions(data).get(0).setDone(true);
+        assertEquals(1, importCalendar(data, ics).duplicates());
+        assertEquals(1, actions(data).size());
     }
 
     @Test
@@ -306,21 +579,21 @@ public class ICalendarImporterTest {
         ICalendarImporter.ImportResult result = ICalendarImporter.importCalendar(
                 data, new ByteArrayInputStream(ics.getBytes(StandardCharsets.UTF_8)), now, false);
 
-        assertEquals(5, result.imported());
-        assertEquals(3, result.skipped());
+        assertEquals(4, result.imported());
+        assertEquals(2, result.skipped());
         assertEquals(0, result.duplicates());
-        assertTrue(actions(data).stream().allMatch(
-                action -> !localDate(action).isBefore(LocalDate.of(2026, 11, 5))));
+        assertTrue(actions(data).stream().filter(action -> !action.getDescription().equals("Daily review"))
+                .allMatch(action -> !localDate(action).isBefore(LocalDate.of(2026, 11, 5))));
         assertTrue(actions(data).stream().anyMatch(
                 action -> action.getDescription().equals("Today at midnight")));
 
         ICalendarImporter.ImportResult withHistory = ICalendarImporter.importCalendar(
                 data, new ByteArrayInputStream(ics.getBytes(StandardCharsets.UTF_8)), now, true);
 
-        assertEquals(3, withHistory.imported());
-        assertEquals(5, withHistory.duplicates());
+        assertEquals(2, withHistory.imported());
+        assertEquals(4, withHistory.duplicates());
         assertEquals(0, withHistory.skipped());
-        assertEquals(8, actions(data).size());
+        assertEquals(6, actions(data).size());
     }
 
     @Test

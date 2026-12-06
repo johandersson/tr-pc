@@ -29,7 +29,9 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fortuna.ical4j.data.CalendarBuilder;
@@ -51,9 +53,11 @@ import net.fortuna.ical4j.model.parameter.XParameter;
 import net.fortuna.ical4j.model.property.DateProperty;
 import net.fortuna.ical4j.model.property.Status;
 import net.fortuna.ical4j.model.property.XProperty;
+import net.fortuna.ical4j.util.TimeZones;
 import tr.model.Data;
 import tr.model.action.Action;
 import tr.model.action.ActionStateScheduled;
+import tr.model.project.Project;
 
 final class ICalendarImporter {
 
@@ -84,6 +88,11 @@ final class ICalendarImporter {
 
     static ImportResult importCalendar(Data data, InputStream input, Date now,
             boolean importHistoricalEvents) throws IOException, ParserException {
+        return importSeriesCalendar(data, readCalendar(input), now, importHistoricalEvents);
+    }
+
+    static net.fortuna.ical4j.model.Calendar readCalendar(InputStream input)
+            throws IOException, ParserException {
         PropertyFactoryRegistry properties = new PropertyFactoryRegistry();
         // RFC 9074 alarm metadata is not supported by the bundled iCal4j.
         properties.register("ACKNOWLEDGED", new PropertyFactory() {
@@ -100,12 +109,117 @@ final class ICalendarImporter {
         ParameterFactoryRegistry parameters = new ParameterFactoryRegistry();
         parameters.register("ACKNOWLEDGED", XParameter::new);
         parameters.register("FILENAME", XParameter::new);
-        net.fortuna.ical4j.model.Calendar calendar = new CalendarBuilder(
+        return new CalendarBuilder(
                 CalendarParserFactory.getInstance().createParser(),
                 properties, parameters,
                 TimeZoneRegistryFactory.getInstance().createRegistry()).build(input);
-        List<EventAction> actions = parse(calendar, now);
-        Set<String> importedKeys = existingImportKeys(data);
+    }
+
+    private static ImportResult importSeriesCalendar(Data data,
+            net.fortuna.ical4j.model.Calendar calendar, Date now, boolean importHistoricalEvents) {
+        Map<String, Boolean> existing = existingImportKeys(data);
+        ComponentList ordinary = new ComponentList();
+        Set<String> seriesUids = new HashSet<>();
+        for (Object item : calendar.getComponents(Component.VEVENT)) {
+            VEvent event = (VEvent) item;
+            if (event.getRecurrenceId() == null && isRecurring(event) && event.getUid() != null) {
+                seriesUids.add(sanitize(event.getUid().getValue()));
+            }
+        }
+        int imported = 0, duplicates = 0, skipped = 0;
+        for (Object item : calendar.getComponents()) {
+            Component component = (Component) item;
+            if (!(component instanceof VEvent event)
+                    || (event.getUid() == null
+                    ? !isRecurring(event) || event.getRecurrenceId() != null
+                    : !seriesUids.contains(sanitize(event.getUid().getValue())))) {
+                ordinary.add(component);
+                continue;
+            }
+            if (event.getRecurrenceId() != null) {
+                continue;
+            }
+            if (!isRecurring(event) || isCancelled(event) || event.getStartDate() == null) {
+                skipped++;
+                continue;
+            }
+            String uid = event.getUid() == null
+                    ? fallbackUid(event, event.getStartDate().getDate())
+                    : sanitize(event.getUid().getValue());
+            if (existing.keySet().stream().anyMatch(key -> key.startsWith(uid + "|"))) {
+                duplicates++;
+                continue;
+            }
+            ComponentList components = new ComponentList();
+            for (Object candidate : calendar.getComponents()) {
+                Component c = (Component) candidate;
+                if (Component.VTIMEZONE.equals(c.getName())
+                        || c == event || (event.getUid() != null && c instanceof VEvent v
+                        && v.getUid() != null && uid.equals(sanitize(v.getUid().getValue())))) {
+                    components.add(c);
+                }
+            }
+            String raw = new net.fortuna.ical4j.model.Calendar(calendar.getProperties(), components).toString();
+            ImportedCalendarOccurrencesProvider.validateOverrides(components);
+            Date rawStart = event.getStartDate().getDate();
+            Calendar range = Calendar.getInstance();
+            range.setTime(now);
+            clearTime(range);
+            net.fortuna.ical4j.model.Calendar series =
+                    new net.fortuna.ical4j.model.Calendar(calendar.getProperties(), components);
+            List<tr.model.action.ImportedCalendarOccurrences.Occurrence> occurrences = List.of();
+            for (int window = 0; window < 20 && occurrences.isEmpty(); window++) {
+                Date from = range.getTime();
+                range.add(Calendar.YEAR, RECURRENCE_FUTURE_YEARS);
+                occurrences = ImportedCalendarOccurrencesProvider.expand(series, from, range.getTime());
+            }
+            if (occurrences.isEmpty()) {
+                skipped++;
+                continue;
+            }
+            var next = occurrences.get(0);
+            Date start = next.start();
+            int minutes = (int) Math.min(MAX_ACTION_DURATION_MINUTES,
+                    next.allDay() ? 0 : Math.max(DEFAULT_TIMED_DURATION_MINUTES,
+                            (next.end().getTime() - start.getTime()) / 60000));
+            EventAction initial = createEventAction(event, rawStart, start, minutes, 0);
+            Action action = createAction(data, initial);
+            action.setDescription(next.description());
+            action.setNotes(initial.notes().replace(UID_MARKER_PREFIX + initial.key() + "]",
+                    UID_MARKER_PREFIX + uid + "|series]"));
+            ((ActionStateScheduled) action.getState()).setImportedCalendarSeries(raw);
+            if (data.getRootActions().add(action)) {
+                imported++;
+                existing.put(uid + "|series", false);
+            } else {
+                skipped++;
+            }
+        }
+        ImportResult rest = importCalendar(data,
+                new net.fortuna.ical4j.model.Calendar(calendar.getProperties(), ordinary),
+                now, importHistoricalEvents);
+        return new ImportResult(imported + rest.imported(), duplicates + rest.duplicates(),
+                skipped + rest.skipped());
+    }
+
+    static ImportResult importCalendar(Data data, net.fortuna.ical4j.model.Calendar calendar,
+            Date now, boolean importHistoricalEvents) {
+        Map<String, Boolean> importedActions = existingImportKeys(data);
+        Set<String> completedKeys = new HashSet<>();
+        importedActions.forEach((key, done) -> {
+            if (done) {
+                completedKeys.add(key);
+            }
+        });
+        List<EventAction> actions = parse(calendar, now, completedKeys);
+        Set<String> importedKeys = new HashSet<>(importedActions.keySet());
+        Set<String> legacyUids = new HashSet<>();
+        for (String key : importedKeys) {
+            int separator = key.lastIndexOf('|');
+            if (separator > 0 && key.substring(separator + 1).matches("-?[0-9]+")) {
+                legacyUids.add(key.substring(0, separator));
+            }
+        }
         int imported = 0;
         int duplicates = 0;
         int skipped = 0;
@@ -117,7 +231,10 @@ final class ICalendarImporter {
             if (eventAction.skipped()
                     || (!importHistoricalEvents && eventAction.start().before(today.getTime()))) {
                 skipped++;
-            } else if (!importedKeys.add(eventAction.key())) {
+            } else if ((eventAction.single() && legacyUids.contains(eventAction.uid()))
+                    || (!eventAction.single() && importedActions.containsKey(eventAction.legacyKey()))
+                    || (!eventAction.single() && hasOtherUnfinishedOccurrence(eventAction, importedActions))
+                    || !importedKeys.add(eventAction.key())) {
                 duplicates++;
             } else {
                 Action action = createAction(data, eventAction);
@@ -131,11 +248,37 @@ final class ICalendarImporter {
         return new ImportResult(imported, duplicates, skipped);
     }
 
+    private static boolean hasOtherUnfinishedOccurrence(
+            EventAction eventAction, Map<String, Boolean> importedActions) {
+        String prefix = eventAction.uid() + "|";
+        for (Map.Entry<String, Boolean> entry : importedActions.entrySet()) {
+            if (entry.getValue() || !entry.getKey().startsWith(prefix)) {
+                continue;
+            }
+            String suffix = entry.getKey().substring(prefix.length());
+            int segment = suffix.indexOf('|');
+            String occurrence = segment < 0 ? suffix : suffix.substring(0, segment);
+            if (occurrence.matches("-?[0-9]+")
+                    && !entry.getKey().startsWith(eventAction.occurrenceKey() + "|")
+                    && !entry.getKey().equals(eventAction.occurrenceKey())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static List<EventAction> parse(
-            net.fortuna.ical4j.model.Calendar calendar, Date now) {
+            net.fortuna.ical4j.model.Calendar calendar, Date now, Set<String> completedKeys) {
         List<EventAction> actions = new ArrayList<>();
         ComponentList components = calendar.getComponents(Component.VEVENT);
         Set<String> overriddenOccurrences = overriddenOccurrences(components);
+        Set<String> recurringUids = new HashSet<>();
+        for (Object component : components) {
+            VEvent event = (VEvent) component;
+            if ((isRecurring(event) || event.getRecurrenceId() != null) && event.getUid() != null) {
+                recurringUids.add(sanitize(event.getUid().getValue()));
+            }
+        }
         for (Object component : components) {
             VEvent event = (VEvent) component;
             if (isCancelled(event) || event.getStartDate() == null) {
@@ -144,7 +287,33 @@ final class ICalendarImporter {
             }
             addEventActions(actions, event, now, overriddenOccurrences);
         }
-        return actions;
+        Calendar today = Calendar.getInstance();
+        today.setTime(now);
+        clearTime(today);
+        Map<String, EventAction> next = new HashMap<>();
+        for (EventAction action : actions) {
+            if (!action.skipped() && recurringUids.contains(action.uid())
+                    && !action.start().before(today.getTime())
+                    && !completedKeys.contains(action.key())
+                    && !completedKeys.contains(action.legacyKey())) {
+                EventAction current = next.get(action.uid());
+                if (current == null || action.start().before(current.start())) {
+                    next.put(action.uid(), action);
+                }
+            }
+        }
+        List<EventAction> selected = new ArrayList<>();
+        for (EventAction action : actions) {
+            if (action.skipped() || !recurringUids.contains(action.uid())) {
+                selected.add(action);
+            } else {
+                EventAction first = next.get(action.uid());
+                if (first != null && action.occurrenceKey().equals(first.occurrenceKey())) {
+                    selected.add(action);
+                }
+            }
+        }
+        return selected;
     }
 
     private static void addEventActions(
@@ -204,18 +373,22 @@ final class ICalendarImporter {
 
     private static void addAllDayActions(
             List<EventAction> actions, VEvent event, Period period) {
-        Calendar day = Calendar.getInstance();
+        Calendar day = Calendar.getInstance(TimeZones.getDateTimeZone());
         day.setTime(period.getStart());
         clearTime(day);
-        Calendar end = Calendar.getInstance();
+        Calendar end = Calendar.getInstance(TimeZones.getDateTimeZone());
         end.setTime(period.getEnd());
         clearTime(end);
         if (!end.after(day)) {
             end.add(Calendar.DAY_OF_MONTH, 1);
         }
+        int segment = 0;
         while (day.before(end)) {
-            Date date = day.getTime();
-            actions.add(createEventAction(event, date, 0));
+            Calendar localDay = Calendar.getInstance();
+            localDay.clear();
+            localDay.set(day.get(Calendar.YEAR), day.get(Calendar.MONTH), day.get(Calendar.DAY_OF_MONTH));
+            Date date = localDay.getTime();
+            actions.add(createEventAction(event, period.getStart(), date, 0, segment++));
             day.add(Calendar.DAY_OF_MONTH, 1);
         }
     }
@@ -226,24 +399,41 @@ final class ICalendarImporter {
         long durationMinutes = Math.max(
                 DEFAULT_TIMED_DURATION_MINUTES, durationMillis / 60000L);
         Date start = period.getStart();
+        int segment = 0;
         while (durationMinutes > 0) {
             int actionDuration = (int) Math.min(
                     durationMinutes, MAX_ACTION_DURATION_MINUTES);
-            actions.add(createEventAction(event, start, actionDuration));
+            actions.add(createEventAction(event, period.getStart(), start, actionDuration, segment++));
             durationMinutes -= actionDuration;
             start = new Date(start.getTime() + actionDuration * 60000L);
         }
     }
 
     private static EventAction createEventAction(
-            VEvent event, Date start, int durationMinutes) {
+            VEvent event, Date occurrenceStart, Date start, int durationMinutes, int segment) {
         String uid = event.getUid() == null
                 ? fallbackUid(event, start)
                 : sanitize(event.getUid().getValue());
         Date identityDate = event.getRecurrenceId() == null
-                ? start
+                ? occurrenceStart
                 : event.getRecurrenceId().getDate();
-        String key = uid + "|" + identityDate.getTime();
+        String occurrenceKey = uid + "|" + identityDate.getTime();
+        boolean single = !isRecurring(event) && event.getRecurrenceId() == null;
+        String key = single ? uid + "|single|" + segment
+                : occurrenceKey + (segment == 0 ? "" : "|" + segment);
+        Date legacyStart = start;
+        if (!(event.getStartDate().getDate() instanceof DateTime)) {
+            Calendar legacyDay = Calendar.getInstance();
+            legacyDay.setTime(occurrenceStart);
+            clearTime(legacyDay);
+            legacyDay.add(Calendar.DAY_OF_MONTH, segment);
+            legacyStart = legacyDay.getTime();
+        }
+        String legacyKey = uid + "|" + (event.getRecurrenceId() == null
+                ? legacyStart.getTime() : event.getRecurrenceId().getDate().getTime());
+        if (event.getRecurrenceId() != null && segment > 0) {
+            legacyKey = key;
+        }
         String description = event.getSummary() == null
                 ? "Imported calendar event"
                 : event.getSummary().getValue().trim();
@@ -261,6 +451,10 @@ final class ICalendarImporter {
         appendNote(notes, UID_MARKER_PREFIX + key + "]");
         return new EventAction(
                 key,
+                legacyKey,
+                uid,
+                occurrenceKey,
+                single,
                 description,
                 notes.toString(),
                 new Date(start.getTime()),
@@ -318,9 +512,15 @@ final class ICalendarImporter {
         return uid + "|" + date.getTime();
     }
 
-    private static Set<String> existingImportKeys(Data data) {
-        Set<String> keys = new HashSet<>();
-        for (Action action : data.getRootActions().getChildren(Action.class)) {
+    private static Map<String, Boolean> existingImportKeys(Data data) {
+        Map<String, Boolean> keys = new HashMap<>();
+        collectImportKeys(data.getRootAll(), keys);
+        collectImportKeys(data.getRootFutures(), keys);
+        return keys;
+    }
+
+    private static void collectImportKeys(Project project, Map<String, Boolean> keys) {
+        for (Action action : project.getChildren(Action.class)) {
             String notes = action.getNotes();
             int offset = 0;
             while (notes != null) {
@@ -333,11 +533,13 @@ final class ICalendarImporter {
                 if (end < 0) {
                     break;
                 }
-                keys.add(notes.substring(valueStart, end));
+                keys.merge(notes.substring(valueStart, end), action.isDone(), (a, b) -> a && b);
                 offset = end + 1;
             }
         }
-        return keys;
+        for (Project child : project.getChildren(Project.class)) {
+            collectImportKeys(child, keys);
+        }
     }
 
     private static Action createAction(Data data, EventAction eventAction) {
@@ -368,6 +570,10 @@ final class ICalendarImporter {
 
     private record EventAction(
             String key,
+            String legacyKey,
+            String uid,
+            String occurrenceKey,
+            boolean single,
             String description,
             String notes,
             Date start,
@@ -375,7 +581,7 @@ final class ICalendarImporter {
             boolean skipped) {
 
         static EventAction skip() {
-            return new EventAction("", "", "", new Date(0), 0, true);
+            return new EventAction("", "", "", "", false, "", "", new Date(0), 0, true);
         }
     }
 }

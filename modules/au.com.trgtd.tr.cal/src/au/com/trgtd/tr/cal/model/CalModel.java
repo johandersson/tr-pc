@@ -50,6 +50,16 @@ public interface CalModel {
     public Map<Date, List<CalEvent>> getEventsMap();
 
     /**
+     * Gets events overlapping the half-open date range.
+     * @param from Inclusive start.
+     * @param to Exclusive end.
+     * @return Events by day.
+     */
+    default Map<Date, List<CalEvent>> getEventsMap(Date from, Date to) {
+        return getEventsMap();
+    }
+
+    /**
      * Gets the calendar events for a given day that have a specific time 
      * (not all-day events). 
      * @param day The day.

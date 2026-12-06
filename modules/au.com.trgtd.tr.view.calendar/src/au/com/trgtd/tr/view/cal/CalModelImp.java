@@ -35,6 +35,8 @@ import tr.model.action.Action;
 import tr.model.action.ActionStateASAP;
 import tr.model.action.ActionStateDelegated;
 import tr.model.action.ActionStateScheduled;
+import tr.model.action.ImportedCalendarOccurrences;
+import tr.model.action.ImportedCalendarOccurrences.Occurrence;
 
 /**
  * Calendar model implementation.
@@ -61,8 +63,30 @@ public class CalModelImp implements CalModel {
     private boolean showDone = false;
     private long scheduledEventsRevision = Long.MIN_VALUE;
     private Map<Date, List<ScheduledEvent>> scheduledEventsByDay = Collections.emptyMap();
+    private final Map<Integer, Map<Date, List<ScheduledEvent>>> seriesEventsByYear = new HashMap<>();
+    private final OccurrenceSource occurrences;
+
+    interface OccurrenceSource {
+        boolean isSeries(Action action);
+        List<Occurrence> between(Action action, Date from, Date to);
+    }
 
     public CalModelImp() {
+        this(new OccurrenceSource() {
+            @Override
+            public boolean isSeries(Action action) {
+                return ImportedCalendarOccurrences.isSeries(action);
+            }
+
+            @Override
+            public List<Occurrence> between(Action action, Date from, Date to) {
+                return ImportedCalendarOccurrences.between(action, from, to);
+            }
+        });
+    }
+
+    CalModelImp(OccurrenceSource occurrences) {
+        this.occurrences = occurrences;
     }
 
     @Override
@@ -118,25 +142,36 @@ public class CalModelImp implements CalModel {
 
     @Override
     public Map<Date, List<CalEvent>> getEventsMap() {
+        return eventsMap(null, null);
+    }
+
+    @Override
+    public Map<Date, List<CalEvent>> getEventsMap(Date from, Date to) {
+        return eventsMap(from, to);
+    }
+
+    private Map<Date, List<CalEvent>> eventsMap(Date from, Date to) {
         Map<Date, List<CalEvent>> eventsMap = new HashMap<>();
         for (Action action : Services.instance.getAllActions()) {
-            if (!showDone && action.isDone()) {
-                continue;
-            }
-
             if (action.isStateScheduled()) {
+                if (from != null && occurrences.isSeries(action)) {
+                    for (Occurrence occurrence : occurrences.between(action, from, to)) {
+                        ScheduledEvent event = new ScheduledEvent(action, occurrence);
+                        if (showDone || !event.isDone()) {
+                            addToMap(eventsMap, event);
+                        }
+                    }
+                    continue;
+                }
+                if (!showDone && action.isDone()) {
+                    continue;
+                }
                 ScheduledEvent scheduledEvent = new ScheduledEvent(action);
                 if (scheduledEvent.isValid()) {
-                    for (Date date : getDates(scheduledEvent.getCalEventStart(), scheduledEvent.getCalEventEnd())) {
-                        List<CalEvent> list = eventsMap.get(date);
-                        if (null == list) {
-                            list = new ArrayList<>();
-                            eventsMap.put(date, list);
-                        }
-                        list.add(scheduledEvent);
-                    }
-
+                    addToMap(eventsMap, scheduledEvent);
                 }
+            } else if (!showDone && action.isDone()) {
+                continue;
             } else if (action.isStateInactive()) {
 
             } else if (action.isStateASAP()) {
@@ -171,6 +206,12 @@ public class CalModelImp implements CalModel {
         return eventsMap;
     }
 
+    private void addToMap(Map<Date, List<CalEvent>> map, ScheduledEvent event) {
+        for (Date date : getDates(event.getCalEventStart(), event.getCalEventEnd())) {
+            map.computeIfAbsent(date, key -> new ArrayList<>()).add(event);
+        }
+    }
+
     @Override
     public List<CalEvent> getEventsScheduledTime(Day day) {
         List<CalEvent> events = new ArrayList<>();
@@ -199,7 +240,8 @@ public class CalModelImp implements CalModel {
         if (scheduledEventsRevision != revision) {
             Map<Date, List<ScheduledEvent>> byDay = new HashMap<>();
             for (Action action : Services.instance.getAllActions()) {
-                if (!action.isStateScheduled() || (!showDone && action.isDone())) {
+                if (!action.isStateScheduled() || occurrences.isSeries(action)
+                        || (!showDone && action.isDone())) {
                     continue;
                 }
                 ScheduledEvent event = new ScheduledEvent(action);
@@ -210,12 +252,47 @@ public class CalModelImp implements CalModel {
                 }
             }
             scheduledEventsByDay = byDay;
+            seriesEventsByYear.clear();
             scheduledEventsRevision = revision;
         }
-        return scheduledEventsByDay.getOrDefault(
-                DateUtils.clearTime(day.getDate()), Collections.emptyList());
+        Calendar year = Calendar.getInstance();
+        year.setTime(day.getDate());
+        int yearNumber = year.get(Calendar.YEAR);
+        if (!seriesEventsByYear.containsKey(yearNumber) && seriesEventsByYear.size() >= 3) {
+            seriesEventsByYear.clear();
+        }
+        Map<Date, List<ScheduledEvent>> series = seriesEventsByYear.computeIfAbsent(yearNumber,
+                this::seriesForYear);
+        Date date = DateUtils.clearTime(day.getDate());
+        List<ScheduledEvent> result = new ArrayList<>(
+                scheduledEventsByDay.getOrDefault(date, Collections.emptyList()));
+        result.addAll(series.getOrDefault(date, Collections.emptyList()));
+        return result;
     }
 
+    private Map<Date, List<ScheduledEvent>> seriesForYear(int yearNumber) {
+        Calendar year = Calendar.getInstance();
+        year.clear();
+        year.set(yearNumber, Calendar.JANUARY, 1);
+        Date from = year.getTime();
+        year.add(Calendar.YEAR, 1);
+        Date to = year.getTime();
+        Map<Date, List<ScheduledEvent>> byDay = new HashMap<>();
+        for (Action action : Services.instance.getAllActions()) {
+            if (!action.isStateScheduled() || !occurrences.isSeries(action)) {
+                continue;
+            }
+            for (Occurrence occurrence : occurrences.between(action, from, to)) {
+                ScheduledEvent event = new ScheduledEvent(action, occurrence);
+                if (showDone || !event.isDone()) {
+                    for (Date date : getDates(event.getCalEventStart(), event.getCalEventEnd())) {
+                        byDay.computeIfAbsent(date, key -> new ArrayList<>()).add(event);
+                    }
+                }
+            }
+        }
+        return byDay;
+    }
 
     @Override
     public List<CalEvent> getEventsDelegatedFollowupOn(Day day) {
@@ -610,14 +687,22 @@ public class CalModelImp implements CalModel {
     public class ScheduledEvent extends AbstractEvent implements CalEvent {
 
         private final ActionStateScheduled state;
+        private final Occurrence occurrence;
 
         public ScheduledEvent(Action action) {
             super(action, Type.Scheduled);
             this.state = (ActionStateScheduled) action.getState();
+            this.occurrence = null;
+        }
+
+        ScheduledEvent(Action action, Occurrence occurrence) {
+            super(action, Type.Scheduled);
+            this.state = (ActionStateScheduled) action.getState();
+            this.occurrence = occurrence;
         }
 
         public boolean isValid() {
-            return state.getDate() != null;
+            return getCalEventStart() != null;
         }
 
         public boolean isOn(Date date) {
@@ -625,16 +710,35 @@ public class CalModelImp implements CalModel {
         }
 
         public boolean hasDuration() {
-            return state.getDurationHours() > 0 || state.getDurationMinutes() > 0;
+            return occurrence == null
+                    ? state.getDurationHours() > 0 || state.getDurationMinutes() > 0
+                    : !occurrence.allDay();
+        }
+
+        @Override
+        public EventID getCalEventID() {
+            return occurrence == null ? super.getCalEventID()
+                    : new OccurrenceID(action.getID(), occurrence.identity());
+        }
+
+        @Override
+        public boolean isDone() {
+            return action.isDone() && (occurrence == null
+                    || Objects.equals(state.getDate(), occurrence.start()));
         }
 
         @Override
         public Date getCalEventStart() {
-            return state.getDate();
+            return occurrence == null ? state.getDate() : occurrence.start();
         }
 
         @Override
         public Date getCalEventEnd() {
+            if (occurrence != null) {
+                Date end = occurrence.end();
+                return occurrence.allDay() && end.after(occurrence.start())
+                        ? new Date(end.getTime() - 1) : end;
+            }
             Calendar cal = Calendar.getInstance();
             cal.setTime(state.getDate());
             cal.add(Calendar.HOUR_OF_DAY, state.getDurationHours());
@@ -644,8 +748,12 @@ public class CalModelImp implements CalModel {
 
         @Override
         public String getCalEventText() {
-            return CHAR_SCHEDULE + super.getCalEventText();
+            return CHAR_SCHEDULE + (occurrence == null
+                    ? super.getCalEventText() : occurrence.description());
         }
+    }
+
+    private record OccurrenceID(long actionId, String occurrenceId) implements EventID {
     }
 
     /* Inner class for delegated action list item. */

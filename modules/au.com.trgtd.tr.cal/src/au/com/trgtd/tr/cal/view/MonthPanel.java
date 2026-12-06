@@ -85,8 +85,6 @@ public class MonthPanel extends JPanel {
     }
 
     private void initGridDates() {
-        eventsMap = calModel.getEventsMap();
-        
         final int weekStartDayNbr = dateCtlr.getFirstDayOfWeek();
         final Day monthStartDay = dateCtlr.getMonthStart();
 
@@ -95,6 +93,8 @@ public class MonthPanel extends JPanel {
         final Day gridStartDay = monthStartDay.addDays(-nbrDaysOffset);
 
         gridRows = getNbrRowsRequired(dateCtlr.getDate(), nbrDaysOffset);
+        eventsMap = calModel.getEventsMap(gridStartDay.getDate(),
+                gridStartDay.addDays(gridRows * COLS).getDate());
         gridPanel = new JPanel(new GridLayout(gridRows, COLS, HGAP, VGAP));
 
         removeAll();

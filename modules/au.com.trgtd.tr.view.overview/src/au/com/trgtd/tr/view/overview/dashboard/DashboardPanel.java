@@ -22,6 +22,7 @@ import au.com.trgtd.tr.view.actns.RAAction;
 import au.com.trgtd.tr.view.actns.screens.ActionsScreen;
 import au.com.trgtd.tr.view.collect.AddThoughtsAction;
 import au.com.trgtd.tr.view.overview.dashboard.DashboardModel.ProjectInfo;
+import au.com.trgtd.tr.view.overview.dashboard.DashboardModel.ScheduledRow;
 import au.com.trgtd.tr.view.process.ProcessThoughtsAction;
 import au.com.trgtd.tr.view.projects.ProjectsAction;
 import au.com.trgtd.tr.view.projects.ProjectsTreeTopComponent;
@@ -73,7 +74,6 @@ import org.openide.util.actions.SystemAction;
 import tr.model.Data;
 import tr.model.DataLookup;
 import tr.model.action.Action;
-import tr.model.action.ActionStateScheduled;
 import tr.model.future.Future;
 import tr.model.project.Project;
 import tr.model.topic.Topic;
@@ -159,25 +159,28 @@ public final class DashboardPanel extends JPanel {
         attention(model);
 
         groupHeader(msg("dashboard.group.plan"));
-        section("today", msg("dashboard.today"), model.today,
-                a -> time(a, false) + escape(a.getDescription()) + projectSuffix(a), actionNavigation,
-                msg("dashboard.today.none"));
-        section("missed", msg("dashboard.missed"), model.missedScheduled,
-                a -> time(a, true) + escape(a.getDescription()) + projectSuffix(a), actionNavigation, null);
-        section("upcoming", msg("dashboard.upcoming", DashboardPanel.UPCOMING_DAYS), model.upcoming,
-                a -> time(a, true) + escape(a.getDescription()) + projectSuffix(a), actionNavigation,
-                msg("dashboard.upcoming.none"));
+        section("overdue", msg("dashboard.overdue"), model.overdue,
+                a -> "<b>" + dateFormat.format(a.getDueDate()) + "</b> " + escape(a.getDescription()) + projectSuffix(a),
+                actionNavigation, null);
         section("dueToday", msg("dashboard.due.today"), model.dueToday,
                 a -> escape(a.getDescription()) + projectSuffix(a), actionNavigation, null);
+        section("today", msg("dashboard.today"), model.today,
+                a -> time(a, false) + escape(a.description()) + projectSuffix(a.action()),
+                a -> actionNavigation.accept(a.action()),
+                msg("dashboard.today.none"));
+        section("missed", msg("dashboard.missed"), model.missedScheduled,
+                a -> time(a, true) + escape(a.description()) + projectSuffix(a.action()),
+                a -> actionNavigation.accept(a.action()), null);
+        section("upcoming", msg("dashboard.upcoming", DashboardPanel.UPCOMING_DAYS), model.upcoming,
+                a -> time(a, true) + escape(a.description()) + projectSuffix(a.action()),
+                a -> actionNavigation.accept(a.action()),
+                msg("dashboard.upcoming.none"));
 
         groupHeader(msg("dashboard.group.act"));
         nextActions(model);
         calls(model);
 
         groupHeader(msg("dashboard.group.followup"));
-        section("overdue", msg("dashboard.overdue"), model.overdue,
-                a -> "<b>" + dateFormat.format(a.getDueDate()) + "</b> " + escape(a.getDescription()) + projectSuffix(a),
-                actionNavigation, null);
         section("followups", msg("dashboard.followups"), model.followUps,
                 a -> escape(a.getDescription()) + projectSuffix(a), actionNavigation, null);
         section("waiting", msg("dashboard.waiting"), model.waitingFor,
@@ -366,13 +369,13 @@ public final class DashboardPanel extends JPanel {
         });
     }
 
-    private String time(Action action, boolean withDay) {
-        Date date = ((ActionStateScheduled) action.getState()).getDate();
+    private String time(ScheduledRow row, boolean withDay) {
+        Date date = row.start();
         StringBuilder sb = new StringBuilder("<b>");
         if (withDay) {
             sb.append(dayFormat.format(date)).append(' ');
         }
-        if (DateUtils.hasTime(date)) {
+        if (!row.allDay() && DateUtils.hasTime(date)) {
             sb.append(timeFormat.format(date));
         }
         return sb.append("</b> ").toString();
@@ -467,6 +470,7 @@ public final class DashboardPanel extends JPanel {
     private static JLabel itemLink(String text, Runnable onClick, Object item) {
         JLabel label = link(text, onClick);
         Topic topic = item instanceof Action action ? action.getTopic()
+                : item instanceof ScheduledRow scheduled ? scheduled.action().getTopic()
                 : item instanceof ProjectInfo info ? info.project().getTopic() : null;
         // White is the model's default background for topics without a chosen color.
         if (!Topic.isDefault(topic) && !Color.WHITE.equals(topic.getBackground())

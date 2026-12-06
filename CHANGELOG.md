@@ -14,6 +14,10 @@ ThinkingRock. See [LICENSE](LICENSE).
 
 ### New features
 
+- **Google Calendar import.** Connect an account and manually import upcoming
+  events. iCalendar imports keep one scheduled action per recurring series and
+  show its occurrences in the calendar and dashboard.
+- Dashboard due and overdue tasks appear before scheduled and missed tasks.
 - Open note file and web links with Windows default applications when running under WSL;
   report launcher failures instead of silently ignoring them.
 - Fixed prematurely truncated Windows tab titles when tab close buttons are disabled.

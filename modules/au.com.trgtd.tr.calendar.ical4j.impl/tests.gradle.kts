@@ -9,6 +9,9 @@ dependencies {
     implementation(project(":au.com.trgtd.tr.appl"))
     implementation(project(":au.com.trgtd.tr.calendar"))
     implementation(project(":au.com.trgtd.tr.calendar.ical4j"))
+    implementation(project(":au.com.trgtd.tr.runtime"))
     implementation(project(":au.com.trgtd.tr.swing"))
     implementation(project(":tr.model"))
+    implementation(libs.minimaljson)
+    implementation("org.netbeans.api:org-netbeans-modules-keyring:${libs.versions.netbeans.api.get()}")
 }

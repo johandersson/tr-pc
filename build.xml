@@ -88,6 +88,13 @@
               tofile="${build.launcher.dir}/bin/${app.name}.cmd"
               overwrite="true"/>
         <fixcrlf file="${build.launcher.dir}/bin/${app.name}.cmd" eol="crlf"/>
+        <delete file="${build.launcher.dir}/etc/google-calendar-client.json"/>
+        <antcall target="-include-google-calendar-client"/>
+    </target>
+
+    <target name="-include-google-calendar-client" if="google.calendar.client.file">
+        <copy file="${google.calendar.client.file}"
+              tofile="${build.launcher.dir}/etc/google-calendar-client.json"/>
     </target>
 
     <target name="-check-windows-jdk">

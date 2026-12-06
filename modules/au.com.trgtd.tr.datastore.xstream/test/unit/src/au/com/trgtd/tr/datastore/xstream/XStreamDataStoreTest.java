@@ -27,10 +27,52 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.Test;
 import tr.model.Data;
 import tr.model.action.Action;
+import tr.model.action.ActionStateScheduled;
 import tr.model.context.Context;
 import static org.junit.Assert.*;
 
 public class XStreamDataStoreTest {
+
+    @Test
+    public void importedCalendarSeriesSurvivesDataFileRoundTrip() throws Exception {
+        Data data = new Data();
+        Action action = new Action(data);
+        ActionStateScheduled scheduled = new ActionStateScheduled();
+        scheduled.setDate(new java.util.Date(1793869200000L));
+        String series = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nRRULE:FREQ=WEEKLY\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        scheduled.setImportedCalendarSeries(series);
+        action.setState(scheduled);
+        data.getRootActions().add(action);
+        Path file = Files.createTempFile("calendar-series", ".trx");
+        try {
+            XStreamWrapper.instance().store(data, file.toFile());
+            XStream serializer = new XStream(new StaxDriver());
+            serializer.allowTypesByWildcard(new String[]{"tr.model.**"});
+            serializer.alias("data", Data.class);
+            serializer.alias("action", Action.class);
+            serializer.alias("actionStateScheduled", ActionStateScheduled.class);
+            serializer.alias("actionStateASAP", tr.model.action.ActionStateASAP.class);
+            serializer.alias("actionStateDelegated", tr.model.action.ActionStateDelegated.class);
+            serializer.alias("actionStateInactive", tr.model.action.ActionStateInactive.class);
+            serializer.alias("topic", tr.model.topic.Topic.class);
+            serializer.alias("context", tr.model.context.Context.class);
+            serializer.alias("project", tr.model.project.Project.class);
+            serializer.alias("projects", tr.model.project.ProjectProjects.class);
+            serializer.alias("actions", tr.model.project.ProjectSingleActions.class);
+            serializer.alias("info", tr.model.information.Information.class);
+            serializer.alias("future", tr.model.future.Future.class);
+            serializer.alias("thought", tr.model.thought.Thought.class);
+            serializer.alias("list", tr.model.util.Manager.class);
+            serializer.alias("criterion", tr.model.criteria.Criterion.class);
+            serializer.alias("value", tr.model.criteria.Value.class);
+            Data restored = (Data) serializer.fromXML(Files.readString(file));
+            ActionStateScheduled loaded = (ActionStateScheduled)
+                    restored.getRootActions().getChildren(Action.class).get(0).getState();
+            assertEquals(series, loaded.getImportedCalendarSeries());
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
 
     @Test
     public void serializedExistingDataGetsMissingContextsAndTheySurviveRoundTrip() {

@@ -28,6 +28,7 @@ import tr.model.action.Action;
 import tr.model.action.ActionStateDelegated;
 import tr.model.action.ActionStateInactive;
 import tr.model.action.ActionStateScheduled;
+import tr.model.action.ImportedCalendarOccurrences.Occurrence;
 import tr.model.project.Project;
 import tr.model.context.Context;
 import tr.model.future.Future;
@@ -64,10 +65,53 @@ public class DashboardModelTest {
 
         DashboardModel model = DashboardModel.build(data, date(NOW), 2);
 
-        assertEquals(List.of(early, late), model.today);
-        assertEquals(List.of(tomorrow, inTwoDays), model.upcoming);
-        assertEquals(List.of(yesterday, early), model.missedScheduled);
+        assertEquals(List.of(early, late), model.today.stream().map(DashboardModel.ScheduledRow::action).toList());
+        assertEquals(List.of(tomorrow, inTwoDays), model.upcoming.stream().map(DashboardModel.ScheduledRow::action).toList());
+        assertEquals(List.of(yesterday, early), model.missedScheduled.stream().map(DashboardModel.ScheduledRow::action).toList());
     }
+
+    @Test
+    public void importedSeriesProjectsOverlapsWithoutCreatingMissedBacklog() {
+        Data data = new Data();
+        Action series = scheduled(data, NOW.minusDays(10));
+        series.setDescription("Original");
+        Action ordinary = scheduled(data, NOW.withHour(11));
+        Action completed = scheduled(data, NOW.withHour(8));
+        completed.setDone(true);
+        Action inactive = new Action(data);
+        inactive.setState(new ActionStateInactive());
+        for (Action action : List.of(series, ordinary, completed, inactive)) {
+            data.getRootActions().add(action);
+        }
+        Occurrence spanning = occurrence(NOW.minusDays(1).withHour(23), NOW.withHour(1), "Spanning");
+        Occurrence earlier = occurrence(NOW.withHour(9), NOW.withHour(10), "Changed <event>");
+        Occurrence boundary = occurrence(NOW.plusDays(1).withHour(0), NOW.plusDays(1).withHour(1), "Tomorrow");
+        Occurrence outside = occurrence(NOW.plusDays(3).withHour(0), NOW.plusDays(3).withHour(1), "Outside");
+        Occurrence doneActual = occurrence(NOW.withHour(8), NOW.withHour(9), "Completed occurrence");
+        Occurrence doneFuture = occurrence(NOW.plusDays(2), NOW.plusDays(2).plusHours(1), "Future occurrence");
+        try {
+            TestOccurrencesProvider.SERIES.put(series, List.of(outside, boundary, earlier, spanning));
+            TestOccurrencesProvider.SERIES.put(completed, List.of(doneActual, doneFuture));
+            DashboardModel model = DashboardModel.build(data, date(NOW), 2);
+
+            assertEquals(List.of("Spanning", "Changed <event>", ordinary.getDescription()),
+                    model.today.stream().map(DashboardModel.ScheduledRow::description).toList());
+            assertEquals(List.of("Tomorrow", "Future occurrence"),
+                    model.upcoming.stream().map(DashboardModel.ScheduledRow::description).toList());
+            assertEquals(List.of(series, ordinary),
+                    model.missedScheduled.stream().map(DashboardModel.ScheduledRow::action).toList());
+            assertEquals(date(NOW.withHour(9)), model.today.get(1).start());
+            assertSame(series, model.today.get(1).action());
+            assertTrue(DashboardModel.build(data, date(NOW), 0).upcoming.isEmpty());
+        } finally {
+            TestOccurrencesProvider.SERIES.clear();
+        }
+    }
+
+    private static Occurrence occurrence(LocalDateTime start, LocalDateTime end, String text) {
+        return new Occurrence(date(start), date(end), text, text, false);
+    }
+
 
     @Test
     public void projectsAreClassifiedAsActiveOrStalledInTreeOrder() {

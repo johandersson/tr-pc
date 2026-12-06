@@ -74,12 +74,20 @@ public class YearPanel extends JPanel {
     }
     
     private void initGrid() {
-        eventsMap = calModel.getEventsMap();
-
         monthsPanel.removeAll();
 
         Calendar cal = Calendar.getInstance();
         cal.setTime(dateCtlr.getDate());
+        cal.set(Calendar.MONTH, Calendar.JANUARY);
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        Date from = cal.getTime();
+        cal.add(Calendar.YEAR, 1);
+        eventsMap = calModel.getEventsMap(from, cal.getTime());
+        cal.setTime(from);
 
         for (int month = 0; month < 12; month++) {
             cal.set(Calendar.MONTH, month);

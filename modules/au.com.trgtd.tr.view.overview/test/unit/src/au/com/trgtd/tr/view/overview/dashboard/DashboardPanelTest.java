@@ -34,6 +34,7 @@ import tr.model.action.Action;
 import tr.model.action.ActionStateDelegated;
 import tr.model.action.ActionStateInactive;
 import tr.model.action.ActionStateScheduled;
+import tr.model.action.ImportedCalendarOccurrences.Occurrence;
 import tr.model.future.Future;
 import tr.model.project.Project;
 import tr.model.thought.Thought;
@@ -121,7 +122,7 @@ public class DashboardPanelTest {
     }
 
     @Test
-    public void todayHeadingAndRowsComeBeforeMissedScheduled() throws Exception {
+    public void dueSectionsComeBeforeTodayAndMissedScheduled() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             Data original = DataLookup.instance().lookup(Data.class);
             try {
@@ -135,14 +136,27 @@ public class DashboardPanelTest {
                     action.setState(scheduled);
                     data.getRootActions().add(action);
                 }
+                for (int daysAgo : new int[]{0, 1}) {
+                    Action action = new Action(data);
+                    action.setDescription(daysAgo == 0 ? "Due-today-row" : "Overdue-row");
+                    action.setDueDate(java.util.Date.from(java.time.LocalDate.now().minusDays(daysAgo)
+                            .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()));
+                    data.getRootActions().add(action);
+                }
                 DataLookup.instance().setData(data);
                 DashboardPanel panel = new DashboardPanel();
                 panel.refresh();
                 List<String> texts = labels(panel).stream().map(JLabel::getText).toList();
+                int overdue = texts.indexOf(NbBundle.getMessage(DashboardPanel.class, "dashboard.overdue") + " (1)");
+                int dueToday = texts.indexOf(NbBundle.getMessage(DashboardPanel.class, "dashboard.due.today") + " (1)");
                 int today = texts.indexOf(NbBundle.getMessage(DashboardPanel.class, "dashboard.today") + " (1)");
                 int missed = texts.indexOf(NbBundle.getMessage(DashboardPanel.class, "dashboard.missed") + " (2)");
-                assertTrue(today >= 0);
+                assertTrue(overdue >= 0);
+                assertTrue(overdue < dueToday);
+                assertTrue(dueToday < today);
                 assertTrue(today < missed);
+                assertTrue(texts.subList(overdue + 1, dueToday).stream().anyMatch(text -> text.contains("Overdue-row")));
+                assertTrue(texts.subList(dueToday + 1, today).stream().anyMatch(text -> text.contains("Due-today-row")));
                 assertTrue(texts.subList(today + 1, missed).stream().anyMatch(text -> text.contains("Today-row")));
                 assertTrue(texts.subList(missed + 1, texts.size()).stream()
                         .anyMatch(text -> text.contains("Missed-row")));
@@ -430,6 +444,49 @@ public class DashboardPanelTest {
 
                 assertEquals(List.of(action), selected);
             } finally {
+                DataLookup.instance().setData(original);
+            }
+        });
+    }
+
+    @Test
+    public void projectedRowsShowOccurrenceDatesAndNavigateToMaster() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Data original = DataLookup.instance().lookup(Data.class);
+            try {
+                Data data = new Data();
+                Action master = new Action(data);
+                master.setDescription("Master event");
+                ActionStateScheduled state = new ActionStateScheduled();
+                java.time.LocalDate today = java.time.LocalDate.now();
+                java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+                state.setDate(java.util.Date.from(today.minusDays(5).atTime(9, 0).atZone(zone).toInstant()));
+                master.setState(state);
+                data.getRootActions().add(master);
+                java.util.Date todayStart = java.util.Date.from(today.atTime(14, 30).atZone(zone).toInstant());
+                java.util.Date tomorrowStart = java.util.Date.from(today.plusDays(1).atTime(16, 45).atZone(zone).toInstant());
+                TestOccurrencesProvider.SERIES.put(master, List.of(
+                        new Occurrence(tomorrowStart, new java.util.Date(tomorrowStart.getTime() + 3_600_000),
+                                "Tomorrow & event", "tomorrow", false),
+                        new Occurrence(todayStart, new java.util.Date(todayStart.getTime() + 3_600_000),
+                                "Today <event>", "today", false)));
+                DataLookup.instance().setData(data);
+                List<Action> selected = new ArrayList<>();
+                DashboardPanel panel = new DashboardPanel(uri -> fail("Not a call"), selected::add, f -> {});
+                panel.refresh();
+                List<JLabel> rows = labels(panel);
+                JLabel todayRow = rows.stream().filter(l -> l.getText().contains("Today &lt;event&gt;"))
+                        .findFirst().orElseThrow();
+                JLabel tomorrowRow = rows.stream().filter(l -> l.getText().contains("Tomorrow &amp; event"))
+                        .findFirst().orElseThrow();
+                assertTrue(todayRow.getText().contains(java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(todayStart)));
+                assertTrue(tomorrowRow.getText().contains(new java.text.SimpleDateFormat("EEE d MMM").format(tomorrowStart)));
+                assertTrue(tomorrowRow.getText().contains(java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(tomorrowStart)));
+                click(todayRow);
+                click(tomorrowRow);
+                assertEquals(List.of(master, master), selected);
+            } finally {
+                TestOccurrencesProvider.SERIES.clear();
                 DataLookup.instance().setData(original);
             }
         });

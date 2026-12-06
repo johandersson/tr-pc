@@ -24,6 +24,8 @@ import au.com.trgtd.tr.cal.model.Day;
 import au.com.trgtd.tr.cal.view.MonthPanel;
 import au.com.trgtd.tr.cal.view.YearPanel;
 import java.awt.Color;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +64,28 @@ public class CalendarVisibilityTest {
         });
     }
 
+    @Test
+    public void monthAndYearRequestTheDisplayedDateRange() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            DateCtlr dates = new DateCtlr();
+            dates.setDate(date(2041, 5, 15));
+            CountingModel month = new CountingModel();
+            new MonthPanel(dates, month, day -> {});
+            assertTrue(month.from.compareTo(date(2041, 5, 1)) <= 0);
+            assertTrue(month.to.compareTo(date(2041, 5, 31)) > 0);
+
+            CountingModel year = new CountingModel();
+            new YearPanel(dates, year, day -> {}, week -> {}, Color.WHITE);
+            assertEquals(date(2041, 1, 1), year.from);
+            assertEquals(date(2042, 1, 1), year.to);
+        });
+    }
+
+    private static Date date(int year, int month, int day) {
+        return Date.from(LocalDate.of(year, month, day)
+                .atStartOfDay(ZoneId.systemDefault()).toInstant());
+    }
+
     private static void verifyVisibility(JPanel panel, DateCtlr dates, CountingModel model) {
         int initial = model.queries;
         panel.addNotify();
@@ -90,10 +114,20 @@ public class CalendarVisibilityTest {
 
     private static class CountingModel extends CalModelImp {
         private int queries;
+        private Date from;
+        private Date to;
 
         @Override
         public Map<Date, List<CalEvent>> getEventsMap() {
             queries++;
+            return Map.of();
+        }
+
+        @Override
+        public Map<Date, List<CalEvent>> getEventsMap(Date from, Date to) {
+            queries++;
+            this.from = from;
+            this.to = to;
             return Map.of();
         }
 

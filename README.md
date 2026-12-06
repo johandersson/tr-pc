@@ -19,6 +19,7 @@ Main changes in 2026:
 
 - Import calendar events from iCalendar (ICS) files, with the option to skip
   historical events
+- Manually import events from a connected Google Calendar
 - Archive historical calendar events
 - Self-contained Windows and Linux packages that need no installed Java
 - Runs on Java 27 and NetBeans Platform 31
@@ -26,6 +27,42 @@ Main changes in 2026:
 - Fixes for Review Actions tabs that showed the wrong actions or lost columns
 
 See [CHANGELOG.md](CHANGELOG.md) for all important changes.
+
+## Google Calendar
+
+Use **File > Google Calendar > Connect Account** to sign in and grant read-only
+access to events on your owned calendars. Then use **File > Google Calendar >
+Import Events** whenever you want to import from your primary calendar. The
+import covers today through one year ahead. It adds scheduled actions but does
+not update or delete existing actions when Google events change. Disconnect
+removes the saved local connection; revoke access in your Google Account if
+you also want to remove Google's authorization.
+
+For iCalendar files, a recurring series is imported as one scheduled action;
+its occurrences are shown in the calendar and dashboard. Completing the action
+does not complete future occurrences or automatically create a new action.
+Google Calendar imports select the next unfinished occurrence on or after today;
+import again after completing it. Neither creates a native ThinkingRock
+recurring action. Multi-day Google events may require more than one scheduled
+action. Existing actions are not removed. Duplicate detection uses the import
+marker in each action's notes; keep that marker for later imports.
+
+### OAuth client for release builds
+
+A release needs a Google Cloud desktop OAuth client with the Calendar API
+enabled and the `calendar.events.owned.readonly` scope configured. Supply its
+downloaded JSON outside the repository when packaging:
+
+```shell
+ant -Dgoogle.calendar.client.file=/path/to/client.json build-zip
+```
+
+The client configuration is included in the release, so users do not need a
+separate download. Desktop clients cannot keep their client secret
+confidential; never commit the JSON or user access tokens to the repository.
+Google may require verification before the app can be used publicly. While an
+external app is in testing, add test users in Google Cloud; their refresh
+tokens may expire after seven days.
 
 ## Contributing
 

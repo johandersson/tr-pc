@@ -1,13 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE filesystem PUBLIC "-//NetBeans//DTD Filesystem 1.1//EN" "http://www.netbeans.org/dtds/filesystem-1_1.dtd">
+<!DOCTYPE filesystem PUBLIC "-//NetBeans//DTD Filesystem 1.2//EN" "http://www.netbeans.org/dtds/filesystem-1_2.dtd">
 <filesystem>
     <folder name="Actions">
         <folder name="File">
             <file name="au-com-trgtd-tr-calendar-ical4j-impl-ImportICalendarAction.instance"/>
+            <file name="au-com-trgtd-tr-calendar-ical4j-impl-ConnectGoogleCalendarAction.instance"/>
+            <file name="au-com-trgtd-tr-calendar-ical4j-impl-SyncGoogleCalendarAction.instance"/>
+            <file name="au-com-trgtd-tr-calendar-ical4j-impl-DisconnectGoogleCalendarAction.instance"/>
         </folder>
     </folder>
     <folder name="Menu">
         <folder name="File">
+            <folder name="GoogleCalendar">
+                <attr name="displayName" bundlevalue="au.com.trgtd.tr.calendar.ical4j.impl.Bundle#GoogleCalendar.menu"/>
+                <attr name="position" intvalue="550"/>
+                <file name="au-com-trgtd-tr-calendar-ical4j-impl-ConnectGoogleCalendarAction.shadow">
+                    <attr name="originalFile" stringvalue="Actions/File/au-com-trgtd-tr-calendar-ical4j-impl-ConnectGoogleCalendarAction.instance"/>
+                    <attr name="position" intvalue="10"/>
+                </file>
+                <file name="au-com-trgtd-tr-calendar-ical4j-impl-SyncGoogleCalendarAction.shadow">
+                    <attr name="originalFile" stringvalue="Actions/File/au-com-trgtd-tr-calendar-ical4j-impl-SyncGoogleCalendarAction.instance"/>
+                    <attr name="position" intvalue="20"/>
+                </file>
+                <file name="au-com-trgtd-tr-calendar-ical4j-impl-DisconnectGoogleCalendarAction.shadow">
+                    <attr name="originalFile" stringvalue="Actions/File/au-com-trgtd-tr-calendar-ical4j-impl-DisconnectGoogleCalendarAction.instance"/>
+                    <attr name="position" intvalue="30"/>
+                </file>
+            </folder>
             <folder name="Import">
                 <file name="au-com-trgtd-tr-calendar-ical4j-impl-ImportICalendarAction.shadow">
                     <attr name="originalFile" stringvalue="Actions/File/au-com-trgtd-tr-calendar-ical4j-impl-ImportICalendarAction.instance"/>

@@ -29,6 +29,8 @@ import tr.model.action.Action;
 import tr.model.action.ActionState;
 import tr.model.action.ActionStateDelegated;
 import tr.model.action.ActionStateScheduled;
+import tr.model.action.ImportedCalendarOccurrences;
+import tr.model.action.ImportedCalendarOccurrences.Occurrence;
 import tr.model.future.Future;
 import tr.model.project.Project;
 import tr.model.thought.Thought;
@@ -52,12 +54,16 @@ public final class DashboardModel {
     /** A project, its depth in the projects tree and its active action count. */
     public record ProjectInfo(Project project, int depth, int activeActions) {}
 
+    /** A scheduled action or a projected occurrence, linked to its master action. */
+    public record ScheduledRow(Action action, Date start, Date end, String description,
+            String identity, boolean allDay) {}
+
     /** Scheduled actions for today, sorted by time. */
-    public final List<Action> today = new ArrayList<>();
+    public final List<ScheduledRow> today = new ArrayList<>();
     /** Scheduled actions for the upcoming days after today, sorted by time. */
-    public final List<Action> upcoming = new ArrayList<>();
+    public final List<ScheduledRow> upcoming = new ArrayList<>();
     /** Unfinished scheduled actions whose scheduled time has passed. */
-    public final List<Action> missedScheduled = new ArrayList<>();
+    public final List<ScheduledRow> missedScheduled = new ArrayList<>();
     /** Not done, non-scheduled actions due today or earlier. */
     public final List<Action> due = new ArrayList<>();
     /** Not done, non-scheduled actions due before today. */
@@ -128,7 +134,7 @@ public final class DashboardModel {
         model.waitingFor.sort(DUE_ORDER);
         model.calls.sort(DUE_ORDER);
 
-        Comparator<Action> byScheduled = Comparator.comparing(DashboardModel::scheduledDate);
+        Comparator<ScheduledRow> byScheduled = Comparator.comparing(ScheduledRow::start);
         model.today.sort(byScheduled);
         model.upcoming.sort(byScheduled);
         model.missedScheduled.sort(byScheduled);
@@ -166,10 +172,14 @@ public final class DashboardModel {
 
     /* Adds the action to the matching dashboard lists and returns whether it is active. */
     private boolean classify(Action action) {
+        ActionState state = action.getState();
+        boolean series = state instanceof ActionStateScheduled && ImportedCalendarOccurrences.isSeries(action);
+        if (series && state instanceof ActionStateScheduled scheduled) {
+            classifySeries(action, scheduled);
+        }
         if (action.isDone()) {
             return false;
         }
-        ActionState state = action.getState();
         Date start = action.getStartDate();
         if (action.isActive() && (state instanceof ActionStateDelegated
                 || action.getContext().hasName("Waiting For"))
@@ -181,20 +191,21 @@ public final class DashboardModel {
             callsCount++;
             calls.add(action);
         }
-        if (state instanceof ActionStateScheduled scheduled) {
+        if (state instanceof ActionStateScheduled scheduled && !series) {
             Date date = scheduled.getDate();
             if (date != null) {
+                ScheduledRow row = actualRow(action, date);
                 long t = date.getTime();
                 if (t < now) {
-                    missedScheduled.add(action);
+                    missedScheduled.add(row);
                 }
                 if (t >= startToday && t < startTomorrow) {
-                    today.add(action);
+                    today.add(row);
                 } else if (t >= startTomorrow && t < endUpcoming) {
-                    upcoming.add(action);
+                    upcoming.add(row);
                 }
             }
-        } else {
+        } else if (!(state instanceof ActionStateScheduled)) {
             if (state instanceof ActionStateDelegated delegated) {
                 Date followUp = delegated.getDate();
                 if (followUp != null && followUp.getTime() < startTomorrow) {
@@ -222,14 +233,37 @@ public final class DashboardModel {
         return action.isActive();
     }
 
+    private void classifySeries(Action action, ActionStateScheduled scheduled) {
+        Date actual = scheduled.getDate();
+        if (!action.isDone() && actual != null && actual.getTime() < now) {
+            missedScheduled.add(actualRow(action, actual));
+        }
+        for (Occurrence occurrence : ImportedCalendarOccurrences.between(
+                action, new Date(startToday), new Date(endUpcoming))) {
+            Date start = occurrence.start();
+            Date end = occurrence.end();
+            if (start == null || end == null || !start.before(end)
+                    || (action.isDone() && start.equals(actual))) {
+                continue;
+            }
+            ScheduledRow row = new ScheduledRow(action, start, end, occurrence.description(),
+                    occurrence.identity(), occurrence.allDay());
+            if (start.getTime() < startTomorrow && end.getTime() > startToday) {
+                today.add(row);
+            }
+            if (endUpcoming > startTomorrow && start.getTime() < endUpcoming && end.getTime() > startTomorrow) {
+                upcoming.add(row);
+            }
+        }
+    }
+
+    private static ScheduledRow actualRow(Action action, Date date) {
+        return new ScheduledRow(action, date, null, action.getDescription(), null, false);
+    }
+
     private boolean isNotStarted(Project project) {
         Date start = project.getStartDate();
         return start != null && start.getTime() >= startTomorrow;
-    }
-
-    private static Date scheduledDate(Action action) {
-        Date date = ((ActionStateScheduled) action.getState()).getDate();
-        return date == null ? new Date(0) : date;
     }
 
     /**

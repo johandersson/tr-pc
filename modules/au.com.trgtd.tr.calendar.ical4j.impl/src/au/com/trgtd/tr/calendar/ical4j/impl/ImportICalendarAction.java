@@ -92,7 +92,7 @@ public final class ImportICalendarAction extends CallableSystemAction {
                 Options.setImportPath(parent.getAbsolutePath());
             }
             showResult(result);
-        } catch (IOException | ParserException ex) {
+        } catch (IOException | ParserException | IllegalArgumentException ex) {
             LOG.log(Level.WARNING, "Could not import iCalendar file " + file, ex);
             JOptionPane.showMessageDialog(
                     WindowManager.getDefault().getMainWindow(),

@@ -32,6 +32,7 @@ import tr.model.DataLookup;
 import tr.model.action.Action;
 import tr.model.action.ActionStateASAP;
 import tr.model.action.ActionStateScheduled;
+import tr.model.action.ImportedCalendarOccurrences.Occurrence;
 import tr.model.project.Project;
 
 public class CalModelImpTest {
@@ -145,6 +146,64 @@ public class CalModelImpTest {
 
         ((ActionStateScheduled) overnight.getState()).setDate(null);
         assertTrue(model.getEventsScheduledTime(day).isEmpty());
+    }
+
+    @Test
+    public void projectsSeriesIntoDayAndMonthViewsWithoutAddingActions() {
+        Action action = scheduled(date(5, 10), 1);
+        action.setDescription("Series");
+        data.getRootActions().add(action);
+        CalModelImp projected = new CalModelImp(new CalModelImp.OccurrenceSource() {
+            @Override
+            public boolean isSeries(Action candidate) {
+                return candidate == action;
+            }
+
+            @Override
+            public List<Occurrence> between(Action candidate, Date from, Date to) {
+                return List.of(
+                        new Occurrence(date(5, 10), date(5, 11), "Series", "first", false),
+                        new Occurrence(date(12, 12), date(12, 13), "Moved series", "second", false));
+            }
+        });
+
+        assertEquals(1, data.getRootActions().getChildren(Action.class).size());
+        CalEvent first = projected.getEventsScheduledTime(day).get(0);
+        CalEvent next = projected.getEventsScheduledTime(day.addDays(7)).get(0);
+        assertSame(action, first.getAction());
+        assertSame(action, next.getAction());
+        assertEquals(date(12, 12), next.getCalEventStart());
+        assertTrue(next.getCalEventText().contains("Moved series"));
+        assertNotEquals(first.getCalEventID(), next.getCalEventID());
+        assertEquals(1, projected.getEventsMap(date(5, 0), date(13, 0)).get(date(12, 0)).size());
+
+        action.setDone(true);
+        assertTrue(projected.getEventsScheduledTime(day).isEmpty());
+        assertEquals(1, projected.getEventsScheduledTime(day.addDays(7)).size());
+        projected.setShowDone(true);
+        assertTrue(projected.getEventsScheduledTime(day).get(0).isDone());
+        assertFalse(projected.getEventsScheduledTime(day.addDays(7)).get(0).isDone());
+    }
+
+    @Test
+    public void allDaySeriesUsesExclusiveEnd() {
+        Action action = scheduled(date(5, 0), 0);
+        data.getRootActions().add(action);
+        CalModelImp projected = new CalModelImp(new CalModelImp.OccurrenceSource() {
+            @Override
+            public boolean isSeries(Action candidate) {
+                return candidate == action;
+            }
+
+            @Override
+            public List<Occurrence> between(Action candidate, Date from, Date to) {
+                return List.of(new Occurrence(date(5, 0), date(7, 0), "All day", "first", true));
+            }
+        });
+
+        assertEquals(1, projected.getEventsScheduledAllDay(day).size());
+        assertEquals(1, projected.getEventsScheduledAllDay(day.next()).size());
+        assertTrue(projected.getEventsScheduledAllDay(day.addDays(2)).isEmpty());
     }
 
     private Action scheduled(Date date, int hours) {

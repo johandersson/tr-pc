@@ -3,7 +3,7 @@
 # This file is expected to be part of source control.
 # To regenerate this file, run: ./gradlew :au.com.trgtd.tr.calendar.ical4j.impl:dependencies --write-locks
 backport-util-concurrent:backport-util-concurrent:3.1=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
-com.eclipsesource.minimal-json:minimal-json:0.9.4=runtimeClasspath,testRuntimeClasspath
+com.eclipsesource.minimal-json:minimal-json:0.9.4=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 com.formdev:flatlaf:3.7.2=runtimeClasspath,testRuntimeClasspath
 com.github.weisj:jsvg:1.7.1=runtimeClasspath,testRuntimeClasspath
 com.googlecode.json-simple:json-simple:1.1.1=runtimeClasspath,testRuntimeClasspath
@@ -118,7 +118,7 @@ org.netbeans.api:org-netbeans-modules-html-indexing:RELEASE310=runtimeClasspath,
 org.netbeans.api:org-netbeans-modules-html-lexer:RELEASE310=runtimeClasspath,testRuntimeClasspath
 org.netbeans.api:org-netbeans-modules-javahelp:RELEASE310=runtimeClasspath,testRuntimeClasspath
 org.netbeans.api:org-netbeans-modules-jumpto:RELEASE310=runtimeClasspath,testRuntimeClasspath
-org.netbeans.api:org-netbeans-modules-keyring:RELEASE310=runtimeClasspath,testRuntimeClasspath
+org.netbeans.api:org-netbeans-modules-keyring:RELEASE310=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 org.netbeans.api:org-netbeans-modules-lexer-antlr4:RELEASE310=runtimeClasspath,testRuntimeClasspath
 org.netbeans.api:org-netbeans-modules-lexer:RELEASE310=runtimeClasspath,testRuntimeClasspath
 org.netbeans.api:org-netbeans-modules-netbinox:RELEASE310=runtimeClasspath,testRuntimeClasspath

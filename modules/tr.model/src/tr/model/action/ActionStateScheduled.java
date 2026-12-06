@@ -36,6 +36,7 @@ public class ActionStateScheduled extends ActionState implements Observer {
     private byte durationHours;
     private byte durationMinutes;
     private Recurrence recurrence;
+    private String importedCalendarSeries;
     
     private transient Byte defTimeHr;
     private transient Byte defTimeMn;
@@ -226,6 +227,18 @@ public class ActionStateScheduled extends ActionState implements Observer {
     public Recurrence getRecurrence() {
         return recurrence;
     };
+
+    /** Raw iCalendar definition of an imported series, or null. */
+    public String getImportedCalendarSeries() {
+        return importedCalendarSeries;
+    }
+
+    public void setImportedCalendarSeries(String series) {
+        if (!Utils.equal(importedCalendarSeries, series)) {
+            importedCalendarSeries = series;
+            notifyObservers(this);
+        }
+    }
     
     /**
      * Overrides equals to compare this state and another object for equality.
