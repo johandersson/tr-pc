@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -59,8 +60,8 @@ public class GoogleCalendarClientTest {
         String query = URLDecoder.decode(URI.create(urls.get(0)).getRawQuery(), StandardCharsets.UTF_8);
         OffsetDateTime start = LocalDate.of(2026, 11, 5).atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();
         OffsetDateTime end = LocalDate.of(2027, 11, 5).atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();
-        assertTrue(query.contains("timeMin=" + start));
-        assertTrue(query.contains("timeMax=" + end));
+        assertTrue(query.contains("timeMin=" + DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(start)));
+        assertTrue(query.contains("timeMax=" + DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(end)));
         Data data = new Data();
         Date now = Date.from(Instant.parse("2026-11-05T12:00:00Z"));
         var first = ICalendarImporter.importCalendar(data, calendar, now, false);

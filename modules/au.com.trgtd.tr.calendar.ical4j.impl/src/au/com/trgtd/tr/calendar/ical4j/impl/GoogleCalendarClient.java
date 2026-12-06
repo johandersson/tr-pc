@@ -48,8 +48,8 @@ final class GoogleCalendarClient {
             throws IOException {
         ZonedDateTime start = today.atStartOfDay(ZoneId.systemDefault());
         String base = EVENTS_URL + "?singleEvents=true&showDeleted=false&orderBy=startTime&maxResults=2500"
-                + "&timeMin=" + encode(start.toOffsetDateTime().toString())
-                + "&timeMax=" + encode(start.plusYears(1).toOffsetDateTime().toString());
+                + "&timeMin=" + encode(DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(start))
+                + "&timeMax=" + encode(DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(start.plusYears(1)));
         net.fortuna.ical4j.model.Calendar result = new net.fortuna.ical4j.model.Calendar();
         Set<String> pageTokens = new HashSet<>();
         String token = null;
