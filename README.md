@@ -31,9 +31,11 @@ See [CHANGELOG.md](CHANGELOG.md) for all important changes.
 ## Google Calendar
 
 Use **File > Google Calendar > Connect Account** to sign in and grant read-only
-access to events on your owned calendars. Then use **File > Google Calendar >
-Import Events** whenever you want to import from your primary calendar. The
-import covers today through one year ahead. It adds scheduled actions but does
+access to your calendar list and events. Then use **File > Google Calendar >
+Import Events** to choose one or more calendars, including shared calendars
+where you can read events. Hidden calendars are included in the choices.
+Existing connections must be connected again to grant the additional permissions.
+The import covers today through one year ahead. It adds scheduled actions but does
 not update or delete existing actions when Google events change. Disconnect
 removes the saved local connection; revoke access in your Google Account if
 you also want to remove Google's authorization.
@@ -50,7 +52,8 @@ marker in each action's notes; keep that marker for later imports.
 ### OAuth client for release builds
 
 A release needs a Google Cloud desktop OAuth client with the Calendar API
-enabled and the `calendar.events.owned.readonly` scope configured. Supply its
+enabled and the `calendar.calendarlist.readonly` and `calendar.events.readonly`
+scopes configured. Supply its
 downloaded JSON outside the repository when packaging:
 
 ```shell

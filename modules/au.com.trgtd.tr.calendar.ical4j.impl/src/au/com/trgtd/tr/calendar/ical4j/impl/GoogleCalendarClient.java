@@ -23,7 +23,9 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.fortuna.ical4j.model.DateTime;
 import net.fortuna.ical4j.model.component.VEvent;
@@ -33,21 +35,74 @@ import net.fortuna.ical4j.model.property.RecurrenceId;
 import net.fortuna.ical4j.model.property.Uid;
 
 final class GoogleCalendarClient {
-    private static final String EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+    private static final String API_URL = "https://www.googleapis.com/calendar/v3/";
 
-    static net.fortuna.ical4j.model.Calendar fetch(String accessToken, LocalDate today)
+    record CalendarInfo(String id, String name, boolean primary) {
+    }
+
+    static List<CalendarInfo> calendars(String accessToken) throws IOException {
+        return calendars(url -> get(url, accessToken));
+    }
+
+    static List<CalendarInfo> calendars(PageFetcher fetcher) throws IOException {
+        String base = API_URL + "users/me/calendarList?maxResults=250&minAccessRole=reader&showHidden=true";
+        List<CalendarInfo> calendars = new ArrayList<>();
+        Set<String> pageTokens = new HashSet<>();
+        String token = null;
+        do {
+            JsonObject response = fetcher.get(base + (token == null ? "" : "&pageToken=" + encode(token)));
+            JsonValue items = response.get("items");
+            if (items == null && !"calendar#calendarList".equals(response.getString("kind", ""))) {
+                throw new IOException("Google returned an invalid calendar list.");
+            }
+            if (items != null) {
+                if (!items.isArray()) {
+                    throw new IOException("Google returned an invalid calendar list.");
+                }
+                try {
+                    for (JsonValue item : items.asArray()) {
+                        JsonObject calendar = item.asObject();
+                        String id = calendar.getString("id", "");
+                        if (id.isBlank()) {
+                            throw new IOException("Google returned a calendar without an ID.");
+                        }
+                        String name = calendar.getString("summaryOverride", calendar.getString("summary", id));
+                        calendars.add(new CalendarInfo(id, name.isBlank() ? id : name,
+                                calendar.getBoolean("primary", false)));
+                    }
+                } catch (IllegalArgumentException | UnsupportedOperationException ex) {
+                    throw new IOException("Google returned an invalid calendar list.", ex);
+                }
+            }
+            token = nextPageToken(response, pageTokens);
+        } while (token != null);
+        return calendars;
+    }
+
+    static net.fortuna.ical4j.model.Calendar fetch(String accessToken,
+            List<CalendarInfo> calendars, LocalDate today)
             throws IOException {
-        return fetch(today, url -> get(url, accessToken));
+        return fetch(calendars, today, url -> get(url, accessToken));
+    }
+
+    static net.fortuna.ical4j.model.Calendar fetch(List<CalendarInfo> calendars,
+            LocalDate today, PageFetcher fetcher) throws IOException {
+        net.fortuna.ical4j.model.Calendar result = new net.fortuna.ical4j.model.Calendar();
+        for (CalendarInfo calendar : calendars) {
+            result.getComponents().addAll(fetch(calendar.id(), today, fetcher).getComponents());
+        }
+        return result;
     }
 
     interface PageFetcher {
         JsonObject get(String url) throws IOException;
     }
 
-    static net.fortuna.ical4j.model.Calendar fetch(LocalDate today, PageFetcher fetcher)
+    static net.fortuna.ical4j.model.Calendar fetch(String calendarId, LocalDate today, PageFetcher fetcher)
             throws IOException {
         ZonedDateTime start = today.atStartOfDay(ZoneId.systemDefault());
-        String base = EVENTS_URL + "?singleEvents=true&showDeleted=false&orderBy=startTime&maxResults=2500"
+        String base = API_URL + "calendars/" + encode(calendarId).replace("+", "%20")
+                + "/events?singleEvents=true&showDeleted=false&orderBy=startTime&maxResults=2500"
                 + "&timeMin=" + encode(DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(start))
                 + "&timeMax=" + encode(DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(start.plusYears(1)));
         net.fortuna.ical4j.model.Calendar result = new net.fortuna.ical4j.model.Calendar();
@@ -66,12 +121,17 @@ final class GoogleCalendarClient {
                 }
                 addEvents(result, items.asArray());
             }
-            token = response.getString("nextPageToken", null);
-            if (token != null && (token.isEmpty() || !pageTokens.add(token))) {
-                throw new IOException("Google returned an invalid calendar page token.");
-            }
+            token = nextPageToken(response, pageTokens);
         } while (token != null);
         return result;
+    }
+
+    private static String nextPageToken(JsonObject response, Set<String> pageTokens) throws IOException {
+        String token = response.getString("nextPageToken", null);
+        if (token != null && (token.isEmpty() || !pageTokens.add(token))) {
+            throw new IOException("Google returned an invalid calendar page token.");
+        }
+        return token;
     }
 
     private static JsonObject get(String url, String accessToken) throws IOException {

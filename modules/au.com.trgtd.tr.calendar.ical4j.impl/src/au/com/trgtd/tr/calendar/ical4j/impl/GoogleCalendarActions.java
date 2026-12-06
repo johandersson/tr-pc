@@ -4,15 +4,23 @@
  */
 package au.com.trgtd.tr.calendar.ical4j.impl;
 
+import java.awt.Component;
+import java.awt.Dimension;
 import java.io.IOException;
 import java.text.MessageFormat;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.BoxLayout;
+import javax.swing.JCheckBox;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.SwingWorker;
 import org.openide.util.NbBundle;
 import org.openide.windows.WindowManager;
@@ -22,6 +30,9 @@ import tr.model.DataLookup;
 final class GoogleCalendarActions {
     private static final Logger LOG = Logger.getLogger(GoogleCalendarActions.class.getName());
     private static final AtomicBoolean BUSY = new AtomicBoolean();
+
+    private record AvailableCalendars(String accessToken, List<GoogleCalendarClient.CalendarInfo> calendars) {
+    }
 
     static void connect() {
         run(new SwingWorker<Void, Void>() {
@@ -79,11 +90,93 @@ final class GoogleCalendarActions {
             message("GoogleCalendar.noData");
             return;
         }
-        run(new SwingWorker<net.fortuna.ical4j.model.Calendar, Void>() {
+        run(new SwingWorker<AvailableCalendars, Void>() {
+            @Override
+            protected AvailableCalendars doInBackground() throws IOException {
+                GoogleAuthorization.Client client = GoogleAuthorization.client();
+                String token = GoogleAuthorization.accessToken(client);
+                return new AvailableCalendars(token, GoogleCalendarClient.calendars(token));
+            }
+
+            @Override
+            protected void done() {
+                boolean importing = false;
+                try {
+                    AvailableCalendars available = get();
+                    if (DataLookup.instance().lookup(Data.class) != data) {
+                        message("GoogleCalendar.dataChanged");
+                        return;
+                    }
+                    if (available.calendars().isEmpty()) {
+                        message("GoogleCalendar.noCalendars");
+                        return;
+                    }
+                    List<GoogleCalendarClient.CalendarInfo> selected = selectCalendars(
+                            available.calendars(), WindowManager.getDefault().getMainWindow());
+                    if (selected == null) {
+                        return;
+                    }
+                    if (DataLookup.instance().lookup(Data.class) != data) {
+                        message("GoogleCalendar.dataChanged");
+                        return;
+                    }
+                    importCalendars(data, available.accessToken(), selected);
+                    importing = true;
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    error(ex);
+                } catch (ExecutionException ex) {
+                    error(ex.getCause());
+                } finally {
+                    if (!importing) {
+                        BUSY.set(false);
+                    }
+                }
+            }
+        });
+    }
+
+    static List<GoogleCalendarClient.CalendarInfo> selectCalendars(
+            List<GoogleCalendarClient.CalendarInfo> calendars, Component parent) {
+        JPanel choices = new JPanel();
+        choices.setLayout(new BoxLayout(choices, BoxLayout.Y_AXIS));
+        List<JCheckBox> boxes = new ArrayList<>();
+        for (var calendar : calendars) {
+            String name = calendar.name();
+            if (calendars.stream().filter(other -> other.name().equals(calendar.name())).count() > 1) {
+                name += " (" + calendar.id() + ")";
+            }
+            String label = calendar.primary()
+                    ? MessageFormat.format(text("GoogleCalendar.primary"), name) : name;
+            JCheckBox box = new JCheckBox(label, calendar.primary());
+            boxes.add(box);
+            choices.add(box);
+        }
+        JScrollPane scroll = new JScrollPane(choices);
+        scroll.setPreferredSize(new Dimension(400, Math.min(300, Math.max(80, calendars.size() * 28))));
+        while (JOptionPane.showConfirmDialog(parent,
+                scroll, text("GoogleCalendar.choose"), JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
+            List<GoogleCalendarClient.CalendarInfo> selected = new ArrayList<>();
+            for (int i = 0; i < boxes.size(); i++) {
+                if (boxes.get(i).isSelected()) {
+                    selected.add(calendars.get(i));
+                }
+            }
+            if (!selected.isEmpty()) {
+                return selected;
+            }
+            message("GoogleCalendar.selectAtLeastOne");
+        }
+        return null;
+    }
+
+    private static void importCalendars(Data data, String token,
+            List<GoogleCalendarClient.CalendarInfo> selected) {
+        new SwingWorker<net.fortuna.ical4j.model.Calendar, Void>() {
             @Override
             protected net.fortuna.ical4j.model.Calendar doInBackground() throws IOException {
-                GoogleAuthorization.Client client = GoogleAuthorization.client();
-                return GoogleCalendarClient.fetch(GoogleAuthorization.accessToken(client), LocalDate.now());
+                return GoogleCalendarClient.fetch(token, selected, LocalDate.now());
             }
 
             @Override
@@ -109,7 +202,7 @@ final class GoogleCalendarActions {
                     BUSY.set(false);
                 }
             }
-        });
+        }.execute();
     }
 
     private static void run(SwingWorker<?, ?> worker) {

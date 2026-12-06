@@ -28,11 +28,14 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.netbeans.api.keyring.Keyring;
 
 final class GoogleAuthorization {
-    static final String SCOPE = "https://www.googleapis.com/auth/calendar.events.owned.readonly";
+    private static final List<String> SCOPES = List.of(
+            "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+            "https://www.googleapis.com/auth/calendar.events.readonly");
     private static final String AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
     private static final String TOKEN_URL = "https://oauth2.googleapis.com/token";
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -84,7 +87,7 @@ final class GoogleAuthorization {
             String redirect = "http://127.0.0.1:" + server.getLocalPort() + "/";
             String url = AUTH_URL + "?client_id=" + encode(client.id())
                     + "&redirect_uri=" + encode(redirect)
-                    + "&response_type=code&scope=" + encode(SCOPE)
+                    + "&response_type=code&scope=" + encode(String.join(" ", SCOPES))
                     + "&access_type=offline&prompt=consent"
                     + "&state=" + encode(state)
                     + "&code_challenge=" + encode(challenge(verifier))
@@ -99,10 +102,7 @@ final class GoogleAuthorization {
             parameters.put("code_verifier", verifier);
             parameters.put("grant_type", "authorization_code");
             JsonObject response = postToken(parameters);
-            String scope = response.getString("scope", "");
-            if (!java.util.Arrays.asList(scope.split(" ")).contains(SCOPE)) {
-                throw new IOException("Google did not grant calendar access.");
-            }
+            requireCalendarScopes(response);
             String refresh = response.getString("refresh_token", "");
             if (refresh.isEmpty()) {
                 throw new IOException("Google did not provide a refresh token. Try connecting again.");
@@ -137,13 +137,22 @@ final class GoogleAuthorization {
             parameters.put("client_secret", client.secret());
             parameters.put("refresh_token", new String(refresh));
             parameters.put("grant_type", "refresh_token");
-            String access = postToken(parameters).getString("access_token", "");
+            JsonObject response = postToken(parameters);
+            requireCalendarScopes(response);
+            String access = response.getString("access_token", "");
             if (access.isEmpty()) {
                 throw new IOException("Google did not provide an access token.");
             }
             return access;
         } finally {
             java.util.Arrays.fill(refresh, '\0');
+        }
+    }
+
+    static void requireCalendarScopes(JsonObject response) throws IOException {
+        List<String> granted = java.util.Arrays.asList(response.getString("scope", "").split(" "));
+        if (!granted.containsAll(SCOPES)) {
+            throw new IOException("Calendar permissions are missing. Connect your Google account again and grant both permissions.");
         }
     }
 

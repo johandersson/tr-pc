@@ -4,7 +4,9 @@
  */
 package au.com.trgtd.tr.calendar.ical4j.impl;
 
+import com.eclipsesource.json.Json;
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.InetAddress;
 import java.net.ServerSocket;
@@ -20,6 +22,21 @@ public class GoogleAuthorizationTest {
     public void usesS256Pkce() {
         assertEquals("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
                 GoogleAuthorization.challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"));
+    }
+
+    @Test
+    public void requiresBothCalendarPermissionsIncludingForExistingConnections() throws Exception {
+        GoogleAuthorization.requireCalendarScopes(Json.parse("""
+                {"scope":"https://www.googleapis.com/auth/calendar.events.readonly https://www.googleapis.com/auth/calendar.calendarlist.readonly"}
+                """).asObject());
+        try {
+            GoogleAuthorization.requireCalendarScopes(Json.parse("""
+                    {"scope":"https://www.googleapis.com/auth/calendar.events.owned.readonly"}
+                    """).asObject());
+            fail("Expected reconnection for an old or partially granted connection");
+        } catch (IOException expected) {
+            assertTrue(expected.getMessage().contains("Connect"));
+        }
     }
 
     @Test

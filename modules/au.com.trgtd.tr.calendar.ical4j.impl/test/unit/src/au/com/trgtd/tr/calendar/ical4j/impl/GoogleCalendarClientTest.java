@@ -27,7 +27,7 @@ public class GoogleCalendarClientTest {
     @Test
     public void importsPagedEventsAndOnlyNextRecurringInstance() throws Exception {
         List<String> urls = new ArrayList<>();
-        var calendar = GoogleCalendarClient.fetch(LocalDate.of(2026, 11, 5), url -> {
+        var calendar = GoogleCalendarClient.fetch("primary", LocalDate.of(2026, 11, 5), url -> {
             urls.add(url);
             if (urls.size() == 1) {
                 return Json.parse("""
@@ -77,7 +77,7 @@ public class GoogleCalendarClientTest {
     @Test
     public void rejectsRepeatedPageTokens() throws Exception {
         try {
-            GoogleCalendarClient.fetch(LocalDate.of(2026, 11, 5),
+            GoogleCalendarClient.fetch("primary", LocalDate.of(2026, 11, 5),
                     url -> Json.parse("{\"items\":[],\"nextPageToken\":\"same\"}").asObject());
             fail("Expected an error for repeated page tokens");
         } catch (IOException expected) {
@@ -87,14 +87,14 @@ public class GoogleCalendarClientTest {
 
     @Test
     public void acceptsAnEmptyCalendarWithoutAnItemsField() throws Exception {
-        var calendar = GoogleCalendarClient.fetch(LocalDate.of(2026, 11, 5),
+        var calendar = GoogleCalendarClient.fetch("primary", LocalDate.of(2026, 11, 5),
                 url -> Json.parse("{\"kind\":\"calendar#events\"}").asObject());
         assertTrue(calendar.getComponents().isEmpty());
     }
 
     @Test
     public void convertsDateTimesWithAZoneInsteadOfAnOffset() throws Exception {
-        var calendar = GoogleCalendarClient.fetch(LocalDate.of(2026, 11, 5),
+        var calendar = GoogleCalendarClient.fetch("primary", LocalDate.of(2026, 11, 5),
                 url -> Json.parse("""
                     {"items":[{"id":"local","summary":"Local time",
                     "start":{"dateTime":"2026-11-06T10:00:00","timeZone":"Europe/Stockholm"},
@@ -111,11 +111,62 @@ public class GoogleCalendarClientTest {
     @Test
     public void rejectsEventsWithoutDatesInsteadOfPartialImport() throws Exception {
         try {
-            GoogleCalendarClient.fetch(LocalDate.of(2026, 11, 5),
+            GoogleCalendarClient.fetch("primary", LocalDate.of(2026, 11, 5),
                     url -> Json.parse("{\"items\":[{\"id\":\"bad\"}]}").asObject());
             fail("Expected an error for missing date");
         } catch (IOException expected) {
             assertTrue(expected.getMessage().contains("date"));
+        }
+    }
+
+    @Test
+    public void listsAllCalendarPagesAndUsesDisplayNames() throws Exception {
+        List<String> urls = new ArrayList<>();
+        var calendars = GoogleCalendarClient.calendars(url -> {
+            urls.add(url);
+            return Json.parse(urls.size() == 1
+                    ? "{\"nextPageToken\":\"next+page\",\"items\":[{\"id\":\"one\",\"summary\":\"Home\",\"primary\":true}]}"
+                    : "{\"items\":[{\"id\":\"two\",\"summary\":\"Original\",\"summaryOverride\":\"Work\"}]}").asObject();
+        });
+        assertEquals(List.of(new GoogleCalendarClient.CalendarInfo("one", "Home", true),
+                new GoogleCalendarClient.CalendarInfo("two", "Work", false)), calendars);
+        assertTrue(urls.get(0).contains("minAccessRole=reader"));
+        assertTrue(urls.get(0).contains("showHidden=true"));
+        assertTrue(urls.get(1).contains("pageToken=next%2Bpage"));
+    }
+
+    @Test
+    public void importsSelectedCalendarsAndAvoidsDuplicateEventsAcrossThem() throws Exception {
+        List<String> urls = new ArrayList<>();
+        var calendar = GoogleCalendarClient.fetch(List.of(
+                new GoogleCalendarClient.CalendarInfo("a+b@example.test", "One", true),
+                new GoogleCalendarClient.CalendarInfo("shared/id", "Two", false)),
+                LocalDate.of(2026, 11, 5), url -> {
+                    urls.add(url);
+                    return Json.parse("""
+                        {"items":[{"id":"one","iCalUID":"same@example.test","summary":"Shared event",
+                        "start":{"dateTime":"2026-11-06T09:00:00Z"},
+                        "end":{"dateTime":"2026-11-06T10:00:00Z"}}]}
+                        """).asObject();
+                });
+        assertEquals(2, urls.size());
+        assertTrue(urls.get(0).contains("/calendars/a%2Bb%40example.test/events?"));
+        assertTrue(urls.get(1).contains("/calendars/shared%2Fid/events?"));
+        Data data = new Data();
+        var imported = ICalendarImporter.importCalendar(data, calendar,
+                Date.from(Instant.parse("2026-11-05T12:00:00Z")), false);
+        assertEquals(1, imported.imported());
+        assertEquals(1, imported.duplicates());
+    }
+
+    @Test
+    public void rejectsRepeatedCalendarListPages() throws Exception {
+        try {
+            GoogleCalendarClient.calendars(
+                    url -> Json.parse("{\"items\":[],\"nextPageToken\":\"same\"}").asObject());
+            fail("Expected an error for repeated page tokens");
+        } catch (IOException expected) {
+            assertTrue(expected.getMessage().contains("page token"));
         }
     }
 }
