@@ -20,6 +20,8 @@ package au.com.trgtd.tr.view;
 import au.com.trgtd.tr.view.ui.ColoredString;
 import au.com.trgtd.tr.view.ui.ColoredStringEditor;
 import java.awt.Toolkit;
+import java.awt.AWTEvent;
+import java.awt.event.ContainerEvent;
 import java.beans.PropertyEditorManager;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -33,9 +35,16 @@ public class Installer extends ModuleInstall {
         PropertyEditorManager.registerEditor(ColoredString.class, ColoredStringEditor.class);
         WindowManager.getDefault().invokeWhenUIReady(() -> {
             WindowsEditorTabDisplayerUI.installForOpenWindows();
+            EditorTabTitlePadding.installForOpenWindows();
+            Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
+                if (event instanceof ContainerEvent added) {
+                    EditorTabTitlePadding.componentAdded(added);
+                }
+            }, AWTEvent.CONTAINER_EVENT_MASK);
             UIManager.addPropertyChangeListener(event -> {
                 if ("lookAndFeel".equals(event.getPropertyName())) {
                     SwingUtilities.invokeLater(WindowsEditorTabDisplayerUI::installForOpenWindows);
+                    SwingUtilities.invokeLater(EditorTabTitlePadding::installForOpenWindows);
                 }
             });
             Toolkit.getDefaultToolkit().addPropertyChangeListener("win.xpstyle.themeActive",

@@ -20,7 +20,7 @@ ThinkingRock. See [LICENSE](LICENSE).
 - Dashboard due and overdue tasks appear before scheduled and missed tasks.
 - Open note file and web links with Windows default applications when running under WSL;
   report launcher failures instead of silently ignoring them.
-- Fixed prematurely truncated Windows tab titles when tab close buttons are disabled.
+- Fixed prematurely truncated tab titles across Windows, Linux and macOS.
 - **Inbox and Areas of Focus terminology.** Renamed Thoughts to Inbox and
   Topics to Areas of Focus across menus, windows, capture, processing, imports,
   reports and help. Import Thoughts is now Import Inbox Items. Existing data
@@ -42,9 +42,8 @@ ThinkingRock. See [LICENSE](LICENSE).
   leave unfinished drafts intact. Quick Add also requests native window focus
   when startup focus is not yet available, fixing initial capture focus on Windows.
   The input area now initially shows more lines.
-- **Multiline Inbox entry.** Add Inbox Items accepts one inbox item per nonblank
-  line, with the selected area of focus and notes applied to each. Editing an
-  existing inbox item still edits one record.
+- The Inbox dialog captures one item at a time; dashboard Quick Add continues
+  to accept multiple lines.
 - Project choosers now search current and future project names, including
   collapsed sub-projects, and adapt their initial size to project titles,
   the owner window and available screen space.

@@ -28,10 +28,10 @@ import static org.junit.Assume.assumeFalse;
 public class ThoughtDialogTest {
 
     @Test
-    public void saveAndCloseAddsOneThoughtPerLineWithSharedTopicAndNotes() throws Exception {
+    public void saveAndCloseAddsOneThoughtWithTopicAndNotes() throws Exception {
         Data data = new Data();
         Topic topic = new Topic(data.getNextID());
-        topic.setName("Batch");
+        topic.setName("Inbox");
         data.getTopicManager().add(topic);
         withDialog(data, null, dialog -> {
             assertEquals("Save and Close (Ctrl+Enter)", button(dialog).getText());
@@ -39,10 +39,9 @@ public class ThoughtDialogTest {
             panel(dialog).setTopic(topic);
             panel(dialog).setNotes("Shared notes");
             saveAndClose(dialog);
-            assertEquals(3, data.getThoughtManager().size());
-            assertEquals("Captured thought", data.getThoughtManager().get(0).getDescription());
-            assertEquals("Second @Home -today", data.getThoughtManager().get(1).getDescription());
-            assertEquals("Third thought", data.getThoughtManager().get(2).getDescription());
+            assertEquals(1, data.getThoughtManager().size());
+            assertFalse(data.getThoughtManager().get(0).getDescription().contains("\n"));
+            assertTrue(data.getThoughtManager().get(0).getDescription().contains("Second @Home -today"));
             for (Thought thought : data.getThoughtManager().list()) {
                 assertSame(topic, thought.getTopic());
                 assertEquals("Shared notes", thought.getNotes());
@@ -54,25 +53,25 @@ public class ThoughtDialogTest {
     }
 
     @Test
-    public void addKeepsDialogOpenForAnotherBatchAndBlankBatchAddsNothing() throws Exception {
+    public void addKeepsDialogOpenForAnotherItemAndBlankInputAddsNothing() throws Exception {
         Data data = new Data();
         withDialog(data, null, dialog -> {
-            panel(dialog).setDescr("First thought\nSecond thought");
+            panel(dialog).setDescr("First thought");
             shortcut(dialog, KeyEvent.VK_S);
-            assertEquals(2, data.getThoughtManager().size());
+            assertEquals(1, data.getThoughtManager().size());
             assertTrue(dialog.isShowing());
             assertEquals("", panel(dialog).getDescr());
             assertEquals("", panel(dialog).getNotes());
 
-            panel(dialog).setDescr(" \n \r\n");
+            panel(dialog).setDescr("   ");
             saveAndClose(dialog);
-            assertEquals(2, data.getThoughtManager().size());
+            assertEquals(1, data.getThoughtManager().size());
             assertTrue(dialog.isShowing());
-            assertEquals(" \n \r\n", panel(dialog).getDescr());
+            assertEquals("   ", panel(dialog).getDescr());
 
             panel(dialog).setDescr("Third thought");
             saveAndClose(dialog);
-            assertEquals(3, data.getThoughtManager().size());
+            assertEquals(2, data.getThoughtManager().size());
             assertFalse(dialog.isShowing());
         });
     }
@@ -84,15 +83,15 @@ public class ThoughtDialogTest {
         thought.setDescription("Original");
         data.getThoughtManager().add(thought);
         withDialog(data, thought, dialog -> {
-            panel(dialog).setDescr(" \n ");
+            panel(dialog).setDescr("   ");
             shortcut(dialog, KeyEvent.VK_S);
             assertEquals("Original", thought.getDescription());
             assertTrue(dialog.isShowing());
 
-            panel(dialog).setDescr("Edited\nstill one thought");
+            panel(dialog).setDescr("Edited, still one thought");
             shortcut(dialog, KeyEvent.VK_S);
             assertEquals(1, data.getThoughtManager().size());
-            assertEquals("Edited\nstill one thought", thought.getDescription());
+            assertEquals("Edited, still one thought", thought.getDescription());
             assertFalse(dialog.isShowing());
         });
     }

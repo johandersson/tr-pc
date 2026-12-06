@@ -20,14 +20,12 @@ package au.com.trgtd.tr.view.collect.dialog;
 import au.com.trgtd.tr.swing.TRComboBox;
 import au.com.trgtd.tr.swing.TRLabel;
 import au.com.trgtd.tr.swing.TRTextField;
-import au.com.trgtd.tr.swing.TRTextArea;
 import au.com.trgtd.tr.view.notes.NotesEditorPanel;
 import au.com.trgtd.tr.view.topics.TopicsComboBox;
 import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import net.miginfocom.swing.MigLayout;
 import org.openide.util.NbBundle;
 import org.openide.util.Utilities;
@@ -47,8 +45,7 @@ public class ThoughtDialogPanel extends JPanel {
 
     private void initComponents() {
         descrLabel = new TRLabel(NbBundle.getMessage(CLASS, "thought"));
-        descrField = new TRTextArea(3, 0);
-        JScrollPane descrScroll = new JScrollPane(descrField);
+        descrField = new TRTextField();
         descrField.addFocusListener(new FocusAdapter() {
             @Override
             public void focusGained(FocusEvent evt) {
@@ -74,7 +71,7 @@ public class ThoughtDialogPanel extends JPanel {
         if (Utilities.isMac()) {
             setLayout(new MigLayout("", "4[]4[grow]0", "8[]4[]4[grow]4[]0"));
             add(descrLabel, "align right");
-            add(descrScroll, "align left, growx, gap right 12, wrap");
+            add(descrField, "align left, growx, gap right 12, wrap");
             add(topicLabel, "align right");
             add(topicCombo, "align left, wrap");
             add(notesLabel, "align right top, gap top 38");
@@ -82,7 +79,7 @@ public class ThoughtDialogPanel extends JPanel {
         } else {
             setLayout(new MigLayout("", "4[]4[grow]0", "8[fill]4[fill]4[grow]4[]2"));
             add(descrLabel, "align right");
-            add(descrScroll, "align left, growx, gap right 12, wrap");
+            add(descrField, "align left, growx, gap right 12, wrap");
             add(topicLabel, "align right");
             add(topicCombo, "align left, wrap");
             add(notesLabel, "align right top, gap top 4");
@@ -108,11 +105,6 @@ public class ThoughtDialogPanel extends JPanel {
 
     public void setDescr(String desc) {
         descrField.setText(desc);
-    }
-
-    public void setBatchEntry(boolean batchEntry) {
-        descrLabel.setText(NbBundle.getMessage(CLASS, batchEntry ? "thought.lines" : "thought"));
-        descrField.setToolTipText(batchEntry ? NbBundle.getMessage(CLASS, "thought.lines.hint") : null);
     }
 
     public String getDescr() {
@@ -143,7 +135,7 @@ public class ThoughtDialogPanel extends JPanel {
     private static final Class CLASS = ThoughtDialogPanel.class;
     private static final TRTextField TEXTFIELD = new TRTextField();
     private TRLabel descrLabel;
-    private TRTextArea descrField;
+    private TRTextField descrField;
     private TRLabel topicLabel;
     private TRComboBox topicCombo;
     private TRLabel notesLabel;

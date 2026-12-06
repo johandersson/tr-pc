@@ -215,3 +215,13 @@ details.
 The JavaHelp runtime is distributed under GPL v2 with the Classpath Exception.
 Its license is included as `META-INF/LICENSE.javahelp` in the packaged NetBeans
 JavaHelp module.
+
+Google Calendar integration uses the JDK's HTTP APIs, not a separate Google
+Calendar SDK JAR. It reuses `minimal-json-0.9.4.jar` for JSON parsing, licensed
+under the [MIT license](modules/minimal-json/release/modules/ext/LICENSE.minimal-json)
+([upstream license](https://github.com/ralfstx/minimal-json/blob/0.9.4/LICENSE)).
+MIT is compatible with this application's GPL v3-or-later license; its copyright
+and permission notice is shipped beside the JAR. Calendar conversion reuses
+`ical4j-1.0.5.jar` under its
+[BSD 3-Clause license](modules/ical4j/release/modules/ext/LICENSE), also
+GPL-compatible. Account tokens use the existing NetBeans Keyring APIs.
