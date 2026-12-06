@@ -35,6 +35,9 @@ access to your calendar list and events. Then use **File > Google Calendar >
 Import Events** to choose one or more calendars, including shared calendars
 where you can read events. Hidden calendars are included in the choices.
 Existing connections must be connected again to grant the additional permissions.
+Once connected, subsequent imports reuse the saved authorization without opening
+Google's consent page. Connect Account also reuses a valid connection; disconnect
+first if you want to switch accounts.
 The import covers today through one year ahead. It adds scheduled actions but does
 not update or delete existing actions when Google events change. Disconnect
 removes the saved local connection; revoke access in your Google Account if

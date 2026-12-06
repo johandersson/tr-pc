@@ -5,6 +5,7 @@
 package au.com.trgtd.tr.calendar.ical4j.impl;
 
 import com.eclipsesource.json.Json;
+import java.io.ByteArrayInputStream;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -14,6 +15,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -37,6 +39,41 @@ public class GoogleAuthorizationTest {
         } catch (IOException expected) {
             assertTrue(expected.getMessage().contains("Connect"));
         }
+    }
+
+    @Test
+    public void reusesValidAuthorizationAndReconnectsOnlyWhenRequired() throws Exception {
+        AtomicInteger authorizations = new AtomicInteger();
+        GoogleAuthorization.connectIfNeeded(() -> {}, authorizations::incrementAndGet);
+        GoogleAuthorization.connectIfNeeded(() -> {}, authorizations::incrementAndGet);
+        assertEquals(0, authorizations.get());
+
+        GoogleAuthorization.connectIfNeeded(() -> {
+            throw new GoogleAuthorization.AuthorizationRequiredException("expired");
+        }, authorizations::incrementAndGet);
+        assertEquals(1, authorizations.get());
+
+        try {
+            GoogleAuthorization.connectIfNeeded(() -> {
+                throw new IOException("network unavailable");
+            }, authorizations::incrementAndGet);
+            fail("A network error must not trigger authorization");
+        } catch (IOException expected) {
+            assertEquals("network unavailable", expected.getMessage());
+        }
+        assertEquals(1, authorizations.get());
+    }
+
+    @Test
+    public void onlyInvalidRefreshGrantRequiresReauthorization() throws Exception {
+        byte[] invalidGrant = "{\"error\":\"invalid_grant\"}".getBytes(StandardCharsets.UTF_8);
+        assertTrue(GoogleAuthorization.tokenFailure(400, "refresh_token",
+                new ByteArrayInputStream(invalidGrant)) instanceof GoogleAuthorization.AuthorizationRequiredException);
+        assertFalse(GoogleAuthorization.tokenFailure(400, "authorization_code",
+                new ByteArrayInputStream(invalidGrant)) instanceof GoogleAuthorization.AuthorizationRequiredException);
+        byte[] invalidClient = "{\"error\":\"invalid_client\"}".getBytes(StandardCharsets.UTF_8);
+        assertFalse(GoogleAuthorization.tokenFailure(400, "refresh_token",
+                new ByteArrayInputStream(invalidClient)) instanceof GoogleAuthorization.AuthorizationRequiredException);
     }
 
     @Test

@@ -44,6 +44,17 @@ final class GoogleAuthorization {
     record Client(String id, String secret) {
     }
 
+    static final class AuthorizationRequiredException extends IOException {
+        AuthorizationRequiredException(String message) {
+            super(message);
+        }
+    }
+
+    @FunctionalInterface
+    interface AuthorizationOperation {
+        void run() throws IOException;
+    }
+
     static Client client() throws IOException {
         String path = System.getProperty("trgtd.google.client");
         if (path == null || path.isBlank()) {
@@ -80,6 +91,19 @@ final class GoogleAuthorization {
     }
 
     static void connect(Client client) throws IOException {
+        connectIfNeeded(() -> accessToken(client), () -> authorize(client));
+    }
+
+    static void connectIfNeeded(AuthorizationOperation check, AuthorizationOperation authorize)
+            throws IOException {
+        try {
+            check.run();
+        } catch (AuthorizationRequiredException ex) {
+            authorize.run();
+        }
+    }
+
+    private static void authorize(Client client) throws IOException {
         String verifier = randomString(32);
         String state = randomString(32);
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
@@ -129,7 +153,7 @@ final class GoogleAuthorization {
     static String accessToken(Client client) throws IOException {
         char[] refresh = Keyring.read(KEY_PREFIX + client.id());
         if (refresh == null) {
-            throw new IOException("Connect your Google Calendar account first.");
+            throw new AuthorizationRequiredException("Connect your Google Calendar account first.");
         }
         try {
             Map<String, String> parameters = new HashMap<>();
@@ -152,7 +176,8 @@ final class GoogleAuthorization {
     static void requireCalendarScopes(JsonObject response) throws IOException {
         List<String> granted = java.util.Arrays.asList(response.getString("scope", "").split(" "));
         if (!granted.containsAll(SCOPES)) {
-            throw new IOException("Calendar permissions are missing. Connect your Google account again and grant both permissions.");
+            throw new AuthorizationRequiredException(
+                    "Calendar permissions are missing. Connect your Google account again and grant both permissions.");
         }
     }
 
@@ -177,7 +202,9 @@ final class GoogleAuthorization {
             }
             int status = connection.getResponseCode();
             if (status != 200) {
-                throw new IOException("Google authorization failed (HTTP " + status + "). Reconnect your account if access was revoked.");
+                try (InputStream input = connection.getErrorStream()) {
+                    throw tokenFailure(status, parameters.get("grant_type"), input);
+                }
             }
             try (InputStream input = connection.getInputStream()) {
                 return Json.parse(new InputStreamReader(input, StandardCharsets.UTF_8)).asObject();
@@ -187,6 +214,21 @@ final class GoogleAuthorization {
         } finally {
             connection.disconnect();
         }
+    }
+
+    static IOException tokenFailure(int status, String grantType, InputStream input) throws IOException {
+        if (status == 400 && "refresh_token".equals(grantType) && input != null) {
+            try {
+                JsonObject error = Json.parse(new InputStreamReader(input, StandardCharsets.UTF_8)).asObject();
+                if ("invalid_grant".equals(error.getString("error", ""))) {
+                    return new AuthorizationRequiredException(
+                            "Google Calendar authorization expired or was revoked. Connect your account again.");
+                }
+            } catch (com.eclipsesource.json.ParseException | IllegalArgumentException | UnsupportedOperationException ex) {
+                throw new IOException("Google returned an invalid authorization error response (HTTP 400).", ex);
+            }
+        }
+        return new IOException("Google authorization failed (HTTP " + status + "). Reconnect your account if access was revoked.");
     }
 
     static String receiveCode(ServerSocket server, String expectedState) throws IOException {
