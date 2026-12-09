@@ -35,6 +35,8 @@ ThinkingRock. See [LICENSE](LICENSE).
   in all contexts.
 - Action editors support inline notes editing with the existing link tools and
   preview toggle; calendar-dialog edits still apply only when confirmed.
+- The main Reference item pane also supports inline notes editing, with the
+  same formatting controls, preview and character limit as the Reference dialog.
 - Notes support compact bold, italic and underline markers with toolbar buttons
   and preview rendering, without changing the TRX schema or embedding RTF data.
   All notes editors show a live 50,000-character limit and reject oversized

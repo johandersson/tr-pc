@@ -29,15 +29,12 @@ import org.openide.util.NbBundle;
 import org.openide.util.Utilities;
 import tr.model.topic.Topic;
 import au.com.trgtd.tr.view.ViewUtils;
-import au.com.trgtd.tr.view.notes.NotesViewField;
+import au.com.trgtd.tr.view.notes.NotesEditorPanel;
 import au.com.trgtd.tr.view.notes.NotesViewLabel;
 import au.com.trgtd.tr.view.topics.TopicsComboBox;
 import au.com.trgtd.tr.view.topics.TopicsComboBoxModel;
 import java.awt.Dimension;
-import java.awt.Point;
 import javax.swing.JComboBox;
-import javax.swing.JScrollPane;
-import javax.swing.SwingUtilities;
 import net.miginfocom.swing.MigLayout;
 import tr.model.information.Information;
 
@@ -79,12 +76,6 @@ public class ReferencePanel extends JPanel {
             notesField.setNotable(ref);
             setEnabled(true);
         }
-        
-        // scroll notes to top
-        SwingUtilities.invokeLater(() -> {
-            notesScroll.getViewport().setViewPosition(new Point(0,0));
-        });
-
     }
 
     /** 
@@ -170,11 +161,10 @@ public class ReferencePanel extends JPanel {
         descrLabel = new TRLabel(NbBundle.getMessage(getClass(), "Reference.description"));
         descrField = new TRTextField();
         notesLabel = new NotesViewLabel();
-        notesField = new NotesViewField();
-        notesScroll = new JScrollPane();
-        notesScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        notesScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-        notesScroll.setViewportView(notesField);
+        notesField = new NotesEditorPanel();
+        Dimension notesMinimum = notesField.getMinimumSize();
+        notesField.setPreferredSize(new Dimension(10, Math.max(120, notesMinimum.height)));
+        notesField.setMinimumSize(new Dimension(10, Math.max(70, notesMinimum.height)));
         topicLabel = new TRLabel(NbBundle.getMessage(getClass(), "Reference.topic"));
         topicsModel = new TopicsComboBoxModel(false);
         topicCombo = new TopicsComboBox(topicsModel);
@@ -190,15 +180,14 @@ public class ReferencePanel extends JPanel {
         add(topicLabel, "align right");
         add(topicCombo, "align left, wrap");
         add(notesLabel, "align right top, gap top 4, growy 0");
-        add(notesScroll, "align left, gap left 3, grow");
+        add(notesField, "align left, gap left 3, grow");
     }
 
     private Information ref;
     private TRLabel descrLabel;
     private TRTextField descrField;
     private NotesViewLabel notesLabel;
-    private NotesViewField notesField;
-    private JScrollPane notesScroll;
+    private NotesEditorPanel notesField;
     private TRLabel topicLabel;
     private JComboBox<Topic> topicCombo;
     private TopicsComboBoxModel topicsModel;
