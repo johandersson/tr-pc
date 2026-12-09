@@ -18,11 +18,15 @@
 package au.com.trgtd.tr.find.ui;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import javax.swing.Icon;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableColumnModel;
 import org.netbeans.swing.outline.Outline;
+import org.netbeans.swing.outline.RenderDataProvider;
 import org.openide.explorer.ExplorerManager;
 import org.openide.explorer.view.OutlineView;
+import org.openide.explorer.view.Visualizer;
 import org.openide.nodes.Node;
 import org.openide.nodes.Node.Property;
 
@@ -39,6 +43,8 @@ public class FoundOutlineView extends Outline implements ExplorerManager.Provide
         manager = new ExplorerManager();
         manager.setRootContext(rootNode);
         outlineView = new OutlineView();
+        Outline outline = outlineView.getOutline();
+        outline.setRenderDataProvider(new NotesMatchDataProvider(outline.getRenderDataProvider()));
         
         outlineView.setProperties(properties);
 //        List<String> names = new ArrayList<>();
@@ -77,6 +83,49 @@ public class FoundOutlineView extends Outline implements ExplorerManager.Provide
     @Override
     public final ExplorerManager getExplorerManager() {
         return manager;
+    }
+
+    private static final class NotesMatchDataProvider implements RenderDataProvider {
+        private final RenderDataProvider delegate;
+
+        NotesMatchDataProvider(RenderDataProvider delegate) {
+            this.delegate = delegate;
+        }
+
+        private boolean notesMatch(Object value) {
+            FoundItem item = Visualizer.findNode(value).getLookup().lookup(FoundItem.class);
+            return item != null && item.notesMatch;
+        }
+
+        @Override
+        public Color getBackground(Object value) {
+            return notesMatch(value) ? new Color(255, 244, 184) : delegate.getBackground(value);
+        }
+
+        @Override
+        public Color getForeground(Object value) {
+            return notesMatch(value) ? new Color(65, 53, 12) : delegate.getForeground(value);
+        }
+
+        @Override
+        public String getDisplayName(Object value) {
+            return delegate.getDisplayName(value);
+        }
+
+        @Override
+        public boolean isHtmlDisplayName(Object value) {
+            return delegate.isHtmlDisplayName(value);
+        }
+
+        @Override
+        public Icon getIcon(Object value) {
+            return delegate.getIcon(value);
+        }
+
+        @Override
+        public String getTooltipText(Object value) {
+            return delegate.getTooltipText(value);
+        }
     }
 
 }

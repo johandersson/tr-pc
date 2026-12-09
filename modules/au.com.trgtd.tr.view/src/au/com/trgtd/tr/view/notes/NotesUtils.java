@@ -87,6 +87,44 @@ public class NotesUtils {
         return "<html><body>" + text + notice + "</body></html>";
     }
     
+    /** Returns searchable note text without the lightweight formatting markers. */
+    public static String withoutFormatting(String text) {
+        if (text == null) {
+            return "";
+        }
+        StringBuilder plain = null;
+        int copied = 0;
+        for (int offset = text.indexOf('['); offset >= 0; offset = text.indexOf('[', offset + 1)) {
+            int length = formattingMarkerLength(text, offset);
+            if (length > 0) {
+                if (plain == null) {
+                    plain = new StringBuilder(text.length());
+                }
+                plain.append(text, copied, offset);
+                copied = offset + length;
+            }
+        }
+        return plain == null ? text : plain.append(text, copied, text.length()).toString();
+    }
+
+    /** Length of a supported formatting marker at a valid character offset, or zero. */
+    public static int formattingMarkerLength(String text, int offset) {
+        if (text.charAt(offset) != '[') {
+            return 0;
+        }
+        int tag = offset + 1;
+        if (tag < text.length() && text.charAt(tag) == '/') {
+            tag++;
+        }
+        if (tag + 1 < text.length() && text.charAt(tag + 1) == ']') {
+            char character = text.charAt(tag);
+            if (character == 'b' || character == 'i' || character == 'u') {
+                return tag + 2 - offset;
+            }
+        }
+        return 0;
+    }
+
     /**
      * Replaces recognized URL strings in a string.
      * @param string The given string.

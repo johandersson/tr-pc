@@ -19,10 +19,12 @@ package au.com.trgtd.tr.find.ui;
 
 import au.com.trgtd.tr.resource.Icons;
 import au.com.trgtd.tr.services.Services;
+import au.com.trgtd.tr.view.notes.NotesUtils;
 import java.util.Date;
 import javax.swing.ImageIcon;
 import org.openide.util.NbBundle;
 import tr.model.action.Action;
+import tr.model.action.ActionStateDelegated;
 import tr.model.future.Future;
 import tr.model.goals.ctrl.GoalCtrl;
 import tr.model.information.Information;
@@ -46,6 +48,33 @@ public class FoundItem {
     public Information reference;
     public Future someday;
     public GoalCtrl goalCtrl;
+    public boolean notesMatch;
+
+    void markNotesMatch(String query) {
+        query = query.toLowerCase();
+        notesMatch = false;
+        if (toString().toLowerCase().contains(query)) {
+            return;
+        }
+        if (type == Type.Action && action.isStateDelegated()) {
+            ActionStateDelegated delegated = (ActionStateDelegated) action.getState();
+            if (delegated.getTo() != null && delegated.getTo().toLowerCase().contains(query)) {
+                return;
+            }
+        }
+        notesMatch = NotesUtils.withoutFormatting(getNotes()).toLowerCase().contains(query);
+    }
+
+    public String getNotes() {
+        return switch (type) {
+            case Action -> action.getNotes();
+            case Project -> project.getNotes();
+            case Thought -> thought.getNotes();
+            case Reference -> reference.getNotes();
+            case Someday -> someday.getNotes();
+            case Goal -> goalCtrl.getNotes();
+        };
+    }
 
     public FoundItem(Action action, Group group) {
         this.type = Type.Action;

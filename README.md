@@ -46,6 +46,15 @@ at most 50,000 characters, with an explicit notice when a preview is shortened.
 This bounds interactive rendering; it is not a size limit on the entire TRX
 file. Normal recovery backups are unchanged.
 
+General Find searches notes as well as item descriptions, including across
+formatting markers. Notes-only results have a pale-yellow highlight, a Notes
+label and a pencil badge. Opening a result takes you to the action, project,
+reference, Inbox item, Someday/Maybe item or goal that owns the note.
+Searching runs in the background, scans note text without copying/normalizing
+whole notes, and publishes completed results in a single batch. Submitting a
+new search cancels the previous one; changed notes are read directly rather
+than served from a stale text cache.
+
 ## Google Calendar
 
 Use **File > Google Calendar > Connect Account** to sign in and grant read-only

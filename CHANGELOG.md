@@ -37,6 +37,12 @@ ThinkingRock. See [LICENSE](LICENSE).
   preview toggle; calendar-dialog edits still apply only when confirmed.
 - The main Reference item pane also supports inline notes editing, with the
   same formatting controls, preview and character limit as the Reference dialog.
+- General search matches notes across item types, ignoring basic formatting
+  markers. Notes-only results have a yellow highlight, Notes label and pencil
+  badge, and open the item that contains the matching note.
+- Notes searches scan text once without allocating lowercase note copies and
+  publish results in batches on the UI thread. Replaced searches stop promptly
+  and cannot overwrite newer results.
 - Notes support compact bold, italic and underline markers with toolbar buttons
   and preview rendering, without changing the TRX schema or embedding RTF data.
   All notes editors show a live 50,000-character limit and reject oversized

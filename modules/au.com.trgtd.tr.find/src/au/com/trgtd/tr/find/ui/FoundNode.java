@@ -37,6 +37,8 @@ import org.openide.nodes.Children;
 import org.openide.nodes.Sheet;
 import org.openide.util.actions.SystemAction;
 import org.openide.util.lookup.Lookups;
+import org.openide.util.ImageUtilities;
+import org.openide.util.NbBundle;
 import tr.model.future.Future;
 import tr.model.goals.ctrl.GoalCtrl;
 import tr.model.information.Information;
@@ -45,6 +47,8 @@ import tr.model.thought.Thought;
 
 public class FoundNode extends AbstractNode implements ViewCookie {
 
+    private static final Image NOTES_BADGE = ImageUtilities.loadImage(
+            "au/com/trgtd/tr/view/notes/IconEdit16.gif").getScaledInstance(8, 8, Image.SCALE_SMOOTH);
     private final FoundItem item;
 
     public FoundNode(FoundItem item) {
@@ -59,22 +63,24 @@ public class FoundNode extends AbstractNode implements ViewCookie {
 
     @Override
     public String getName() {
-        return getHtmlDisplayName();
+        return item.toString();
     }
 
     @Override
     public String getDisplayName() {
-        return getHtmlDisplayName();
+        return item.notesMatch ? "[" + NbBundle.getMessage(FoundNode.class, "match.notes")
+                + "] " + item.toString() : item.toString();
     }
 
     @Override
     public String getHtmlDisplayName() {
-        if (item.isDone()) {
-//          return "<HTML><strike>" + item.toString() + "</strike></HTML>";
-            return "<s>" + item.toString() + "</s>";
-        } else {
-            return item.toString();
-        }
+        String title = getDisplayName().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        return item.isDone() ? "<s>" + title + "</s>" : title;
+    }
+
+    @Override
+    public String getShortDescription() {
+        return item.notesMatch ? NbBundle.getMessage(FoundNode.class, "match.notes.hint") : getDisplayName();
     }
 
 //    @Override
@@ -105,7 +111,8 @@ public class FoundNode extends AbstractNode implements ViewCookie {
 
     @Override
     public Image getIcon(int type) {
-        return item.getIcon().getImage();
+        Image icon = item.getIcon().getImage();
+        return item.notesMatch ? ImageUtilities.mergeImages(icon, NOTES_BADGE, 8, 8) : icon;
     }
 
     @Override

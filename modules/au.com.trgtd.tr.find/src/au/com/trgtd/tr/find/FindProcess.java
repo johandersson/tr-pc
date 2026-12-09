@@ -1,17 +1,17 @@
 /*
- * ThinkingRock, a project management tool for Personal Computers. 
+ * ThinkingRock, a project management tool for Personal Computers.
  * Copyright (C) 2006 Avente Pty Ltd
- * 
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
@@ -20,305 +20,103 @@ package au.com.trgtd.tr.find;
 import au.com.trgtd.tr.find.ui.FoundItem;
 import au.com.trgtd.tr.find.ui.FoundItems;
 import au.com.trgtd.tr.services.Services;
-import tr.model.action.Action;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import tr.model.action.ActionStateDelegated;
-import tr.model.future.Future;
 import tr.model.goals.ctrl.GoalCtrl;
 import tr.model.goals.ctrl.GoalsCtrlLookup;
-import tr.model.information.Information;
-import tr.model.project.Project;
-import tr.model.thought.Thought;
 
 /**
- * Find find.
+ * Searches model items off the EDT and publishes the completed result set.
  *
  * @author Jeremy Moore
  */
 public class FindProcess extends Thread {
-
-    private final ActionMatcher actionMatcher;
-    private final ProjectMatcher projectMatcher;
-    private final ThoughtMatcher thoughtMatcher;
-    private final ReferenceMatcher referenceMatcher;
-    private final SomedayMatcher somedayMatcher;
-    private final GoalMatcher goalMatcher;
     private final FoundItems items;
-    private final String mText;
-    private final DoneState mState;
+    private final String text;
+    private final DoneState state;
+    private final long search;
+    private final TextMatcher matcher;
+    private final List<FoundItem> results = new ArrayList<>();
 
-    /** Constructor. */
     public FindProcess(FoundItems items, String text, DoneState state) {
-        this.items = items;
-        this.mText = (text == null ? "" : text.trim().toLowerCase());
-        this.mState = state;
-        this.actionMatcher = new ActionMatcher(mText, mState);
-        this.projectMatcher = new ProjectMatcher(mText, mState);
-        this.thoughtMatcher = new ThoughtMatcher(mText);
-        this.referenceMatcher = new ReferenceMatcher(mText);
-        this.somedayMatcher = new SomedayMatcher(mText);
-        this.goalMatcher = new GoalMatcher(mText, mState);
+        this.items = Objects.requireNonNull(items, "items");
+        this.text = text == null ? "" : text.trim();
+        this.state = Objects.requireNonNull(state, "state");
+        search = items.beginSearch(this.text);
+        matcher = new TextMatcher(this.text, this::stopped);
     }
 
     @Override
     public void run() {
-        items.reset(mText);
-        if (mText.length() == 0) {
+        results.clear();
+        if (text.isEmpty() || stopped()) {
             return;
         }
-        switch (mState) {
-            case ANY:
-            case NOT_DONE:
-                findInSingleActions();
-                findInProjectActions();
-                findInProjects();
-                findInGoals();
-                findInFutureActions();
-                findInFutureProjects();
-                findInThoughts();
-                findInReferences();
-                findInSomedayMaybes();
-                break;
-            case DONE:
-                findInSingleActions();
-                findInProjectActions();
-                findInProjects();
-                findInGoals();
-                findInFutureActions();
-                findInFutureProjects();
-                break;
+        find(Services.instance::getSingleActions, action -> new FoundItem(action, FoundItem.Group.SingleActions));
+        find(Services.instance::getProjectActions, action -> new FoundItem(action, FoundItem.Group.Projects));
+        find(Services.instance::getProjects, project -> new FoundItem(project, FoundItem.Group.Projects));
+        if (!stopped()) {
+            findGoals(GoalsCtrlLookup.getGoalsCtrl().getRootGoal());
+        }
+        find(Services.instance::getFutureActions, action -> new FoundItem(action, FoundItem.Group.Futures));
+        find(Services.instance::getFutureProjects, project -> new FoundItem(project, FoundItem.Group.Futures));
+        if (state != DoneState.DONE) {
+            find(Services.instance::getThoughtsUnprocessed, FoundItem::new);
+            find(Services.instance::getReferences, FoundItem::new);
+            find(Services.instance::getSomedayMaybes, FoundItem::new);
+        }
+        if (!stopped()) {
+            items.completeSearch(search, results);
+        }
+        results.clear();
+    }
+
+    private boolean stopped() {
+        return isInterrupted() || !items.isCurrent(search);
+    }
+
+    private <T> void find(Supplier<? extends Iterable<T>> source, Function<T, FoundItem> factory) {
+        if (stopped()) {
+            return;
+        }
+        for (T value : source.get()) {
+            if (stopped()) {
+                return;
+            }
+            consider(factory.apply(value));
         }
     }
 
-    private void findInSingleActions() {
-        for (Action action : Services.instance.getSingleActions()) {
-            if (actionMatcher.matches(action)) {
-                items.add(new FoundItem(action, FoundItem.Group.SingleActions));
+    private void findGoals(GoalCtrl parent) {
+        for (GoalCtrl goal : parent.getSubgoals()) {
+            if (stopped()) {
+                return;
             }
+            consider(new FoundItem(goal));
+            findGoals(goal);
         }
     }
 
-    private void findInProjectActions() {
-        for (Action action : Services.instance.getProjectActions()) {
-            if (actionMatcher.matches(action)) {
-                items.add(new FoundItem(action, FoundItem.Group.Projects));
-            }
+    private void consider(FoundItem item) {
+        boolean done = item.type == FoundItem.Type.Goal ? item.goalCtrl.isAchieved() : item.isDone();
+        if (state == DoneState.DONE && !done || state == DoneState.NOT_DONE && done) {
+            return;
         }
-    }
-
-    private void findInProjects() {
-        for (Project project : Services.instance.getProjects()) {
-            if (projectMatcher.matches(project)) {
-                items.add(new FoundItem(project, FoundItem.Group.Projects));
-            }
+        boolean ordinaryMatch = matcher.matches(item.toString(), false);
+        if (!ordinaryMatch && item.type == FoundItem.Type.Action && item.action.isStateDelegated()) {
+            ActionStateDelegated delegated = (ActionStateDelegated) item.action.getState();
+            ordinaryMatch = matcher.matches(delegated.getTo(), false);
         }
-    }
-    
-    private void findInFutureProjects() {
-        for (Project project : Services.instance.getFutureProjects()) {
-            if (projectMatcher.matches(project)) {
-                items.add(new FoundItem(project, FoundItem.Group.Futures));
+        if (!ordinaryMatch) {
+            if (!matcher.matches(item.getNotes(), true)) {
+                return;
             }
+            item.notesMatch = true;
         }
-    }
-
-    private void findInFutureActions() {
-        for (Action action : Services.instance.getFutureActions()) {
-            if (actionMatcher.matches(action)) {
-                items.add(new FoundItem(action, FoundItem.Group.Futures));
-            }
-        }
-    }
-
-    private void findInThoughts() {
-        for (Thought thought : Services.instance.getThoughtsUnprocessed()) {
-            if (thoughtMatcher.matches(thought)) {
-                items.add(new FoundItem(thought));
-            }
-        }
-    }
-
-    private void findInReferences() {
-        for (Information reference : Services.instance.getReferences()) {
-            if (referenceMatcher.matches(reference)) {
-                items.add(new FoundItem(reference));
-            }
-        }
-    }
-
-    private void findInSomedayMaybes() {
-        for (Future someday : Services.instance.getSomedayMaybes()) {
-            if (somedayMatcher.matches(someday)) {
-                items.add(new FoundItem(someday));
-            }
-        }
-    }
-
-    private void findInGoals() {
-        GoalCtrl rootGoalCtrl = GoalsCtrlLookup.getGoalsCtrl().getRootGoal();
-        for (GoalCtrl subgoalCtrl : rootGoalCtrl.getSubgoals()) {
-            findInGoals(subgoalCtrl);
-        }
-    }
-
-    private void findInGoals(GoalCtrl goalCtrl) {
-        if (goalMatcher.matches(goalCtrl)) {
-            items.add(new FoundItem(goalCtrl));
-        }
-        for (GoalCtrl subgoalCtrl : goalCtrl.getSubgoals()) {
-            findInGoals(subgoalCtrl);
-        }
-    }
-
-    private static class ActionMatcher {
-        private final String text;
-        private final DoneState state;
-        public ActionMatcher(String text, DoneState state) {
-            this.text = text;
-            this.state = state;
-        }
-        public boolean matches(Action action) {
-            switch (state) {
-                case ANY:
-                    break;
-                case DONE:
-                    if (!action.isDone()) {
-                        return false;
-                    }
-                    break;
-                case NOT_DONE:
-                    if (action.isDone()) {
-                        return false;
-                    }
-                    break;
-            }
-            if (action.getDescription().toLowerCase().contains(text)) {
-                return true;
-            }
-            if (action.getNotes().toLowerCase().contains(text)) {
-                return true;
-            }
-            if (action.isStateDelegated()) {
-                ActionStateDelegated s = (ActionStateDelegated)action.getState();
-                if (s != null && s.getTo() != null) {
-                    if (s.getTo().toLowerCase().contains(text)) {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        }
-    }
-
-    private static class ProjectMatcher {
-        private final String text;
-        private final DoneState state;
-        public ProjectMatcher(String text, DoneState state) {
-            this.text = text;
-            this.state = state;
-        }
-        public boolean matches(Project project) {
-            switch (state) {
-                case ANY:
-                    break;
-                case DONE:
-                    if (!project.isDone()) {
-                        return false;
-                    }
-                    break;
-                case NOT_DONE:
-                    if (project.isDone()) {
-                        return false;
-                    }
-                    break;
-            }
-            if (project.getDescription().toLowerCase().contains(text)) {
-                return true;
-            }
-            if (project.getNotes().toLowerCase().contains(text)) {
-                return true;
-            }
-            return false;
-        }
-    }
-
-    private static class ThoughtMatcher {
-        private final String text;
-        public ThoughtMatcher(String text) {
-            this.text = text;
-        }
-        public boolean matches(Thought thought) {
-            if (thought.getDescription().toLowerCase().contains(text)) {
-                return true;
-            }
-            if (thought.getNotes().toLowerCase().contains(text)) {
-                return true;
-            }
-            return false;
-        }
-    }
-
-    private static class SomedayMatcher {
-        private final String text;
-        public SomedayMatcher(String text) {
-            this.text = text;
-        }        
-        public boolean matches(Future someday) {
-            if (someday.getDescription().toLowerCase().contains(text)) {
-                return true;
-            }
-            if (someday.getNotes().toLowerCase().contains(text)) {
-                return true;
-            }
-            return false;
-        }
-    }
-
-    private static class ReferenceMatcher {
-        private final String text;
-        public ReferenceMatcher(String text) {
-            this.text = text;
-        }
-        public boolean matches(Information reference) {
-            if (reference.getDescription().toLowerCase().contains(text)) {
-                return true;
-            }
-            if (reference.getNotes().toLowerCase().contains(text)) {
-                return true;
-            }
-            return false;
-        }
-    }
-
-    private static class GoalMatcher {
-        private final String text;
-        private final DoneState state;
-        public GoalMatcher(String text, DoneState state) {
-            this.text = text;
-            this.state = state;
-        }
-        public boolean matches(GoalCtrl goal) {
-            switch (state) {
-                case ANY:
-                    break;
-                case DONE:
-                    if (!goal.isAchieved()) {
-                        return false;
-                    }
-                    break;
-                case NOT_DONE:
-                    if (goal.isAchieved()) {
-                        return false;
-                    }
-                    break;
-            }
-            if (goal.getDescr().toLowerCase().contains(text)) {
-                return true;
-            }
-            if (goal.getNotes().toLowerCase().contains(text)) {
-                return true;
-            }
-            return false;
-        }
+        results.add(item);
     }
 }
-

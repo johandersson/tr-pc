@@ -10,6 +10,15 @@ import static org.junit.Assert.*;
 
 public class NotesUtilsTest {
     @Test
+    public void searchableTextRemovesOnlySupportedMarkersAndReusesPlainText() {
+        String plain = "Ordinary notes with no formatting";
+        assertSame(plain, NotesUtils.withoutFormatting(plain));
+        assertEquals("Bold italic [x]literal[/x] [file:/tmp/review.pdf|Guide]",
+                NotesUtils.withoutFormatting("[b]Bold [i]italic[/i][/b] "
+                        + "[x]literal[/x] [file:/tmp/review.pdf|Guide]"));
+    }
+
+    @Test
     public void formattingDoesNotEnableHtmlOrBreakWebAndFileLinks() {
         String notes = "[b][i]Bold italic[/i][/b] [u]Underlined[/u]\n"
                 + "[b]https://example.com/read?a=1&b=2[/b] "

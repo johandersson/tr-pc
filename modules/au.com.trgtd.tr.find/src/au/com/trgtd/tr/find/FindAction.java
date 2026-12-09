@@ -50,6 +50,7 @@ public class FindAction extends CallableSystemAction {
     
     private final Lookup.Result result;
     private final FindPanel panel;
+    private FindProcess activeSearch;
     
     public FindAction() {
         super();
@@ -130,8 +131,11 @@ public class FindAction extends CallableSystemAction {
             return;
         }
 
-        FindProcess fp = new FindProcess(ftc.getFoundItems(), text, state);
-        fp.start();
+        if (activeSearch != null) {
+            activeSearch.interrupt();
+        }
+        activeSearch = new FindProcess(ftc.getFoundItems(), text, state);
+        activeSearch.start();
 
         
         String MODE = "bottomSlidingSide";
