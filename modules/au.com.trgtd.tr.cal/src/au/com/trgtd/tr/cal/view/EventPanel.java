@@ -44,9 +44,6 @@ import net.miginfocom.swing.MigLayout;
  */
 public class EventPanel extends JPanel {
 
-    private final static int ARC = 12;    
-    private final static int ALPHA_NORMAL = 150;
-    private final static int ALPHA_SELECT = 200;
     private final static DateFormat DF_TIME = CalendarPrefs.isHourDisplayAMPM() 
                                             ? new SimpleDateFormat("h:mm a")
                                             : new SimpleDateFormat("H:mm");
@@ -58,8 +55,6 @@ public class EventPanel extends JPanel {
     private final JLabel timeLabel = new JLabel();
     private final CalEvent event;
     private final Date date;
-    private Color bgNormal;
-    private Color bgSelect;
     private Color fgNormal;
 
     public EventPanel(Date date, CalEvent event) {
@@ -88,7 +83,7 @@ public class EventPanel extends JPanel {
     }
 
     private void initPanel() {
-        setLayout(new MigLayout("", "2[]4[]0", "0[]0"));
+        setLayout(new MigLayout("insets 3 9 3 5, gap 4", "[][grow,fill]", "0[]0"));
         setOpaque(false);
         setFocusable(true);
         // mouse click or press causes focus
@@ -130,7 +125,7 @@ public class EventPanel extends JPanel {
 //      textLabel.setVerticalAlignment(SwingConstants.TOP);
         
         this.add(timeLabel, "top, left, growy 0");
-        this.add(textLabel, "top, left, growy 0, wrap");
+        this.add(textLabel, "top, left, growx, wmin 0, growy 0, wrap");
         this.setToolTipText(getToolTipString());
     }
 
@@ -143,9 +138,6 @@ public class EventPanel extends JPanel {
     }
     
     private void initValues() {
-        Color c = event.getCalEventBg();
-        bgNormal = new Color(c.getRed(), c.getGreen(), c.getBlue(), ALPHA_NORMAL);
-        bgSelect = new Color(c.getRed(), c.getGreen(), c.getBlue(), ALPHA_SELECT);
         fgNormal = event.getCalEventFg();
         timeLabel.setText(getTimeString());
         timeLabel.setForeground(fgNormal);
@@ -197,18 +189,8 @@ public class EventPanel extends JPanel {
 
     @Override
     protected void paintComponent(Graphics g) {
-        final int x = 0, y = 0;
-        final int w = getWidth() - 1;
-        final int h = getHeight() - 1;
-        final Color bg = hasFocus() ? bgSelect : bgNormal;
-        final Graphics2D g2 = (Graphics2D) g.create();
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.setColor(bg);
-        g2.fillRoundRect(x, y, w, h, ARC, ARC);        
-        g2.setColor(bg.darker());        
-        g2.drawRoundRect(x, y, w, h, ARC, ARC);                
-        g2.dispose();
         super.paintComponent(g);
+        CalendarStyle.paintEvent(g, getWidth(), getHeight(), event, hasFocus());
     }
 
 }

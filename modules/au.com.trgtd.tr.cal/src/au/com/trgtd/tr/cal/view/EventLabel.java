@@ -34,20 +34,18 @@ import javax.swing.SwingConstants;
  */
 public final class EventLabel extends JLabel {
 
-    private final static int ALPHA_NORMAL = 150;
-    private final static int ALPHA_SELECT = 200;
-    private final static int ARC = 8;
     private final static Font FONT = Fonts.EVENT_TEXT.deriveFont(Font.BOLD);
 
-    private static int height = 13;
+    private static final JLabel SIZE_LABEL = new JLabel("Ag");
+    static {
+        SIZE_LABEL.setFont(FONT);
+    }
+
     public static int getEventLabelHeight() {
-        return height;
+        return SIZE_LABEL.getPreferredSize().height + 8;
     }
     
     private final CalEvent event;
-    private Color bgNormal;
-    private Color bgSelect;
-    private Color fgNormal;
     
     
     public EventLabel(CalEvent event) {
@@ -64,16 +62,6 @@ public final class EventLabel extends JLabel {
             initValues();
         });
 
-        addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentResized(ComponentEvent ce) {
-                int h = EventLabel.this.getHeight();
-                if (h > 0 && h != height) {
-                    height = h;                    
-                }
-            }            
-        });
-        
         initValues();
     }
 
@@ -82,11 +70,11 @@ public final class EventLabel extends JLabel {
     }
 
     private void init() {
-        setOpaque(true);
+        setOpaque(false);
         setFocusable(false);
         
         setFont(FONT);
-        setBorder(BorderFactory.createEmptyBorder(1, 2, 1, 2));
+        setBorder(BorderFactory.createEmptyBorder(4, 9, 4, 5));
         setHorizontalAlignment(SwingConstants.LEFT);
         setVerticalAlignment(SwingConstants.TOP);
         setVerticalTextPosition(SwingConstants.TOP);
@@ -121,14 +109,8 @@ public final class EventLabel extends JLabel {
     }
 
     private void initValues() {
-        Color c = event.getCalEventBg();
-        
-        bgNormal = new Color(c.getRed(), c.getGreen(), c.getBlue(), ALPHA_NORMAL);
-        bgSelect = new Color(c.getRed(), c.getGreen(), c.getBlue(), ALPHA_SELECT);
-        fgNormal = event.getCalEventFg();
-        setForeground(fgNormal);        
-        
-        setBackground(bgNormal);
+        setForeground(event.getCalEventFg());
+        setBackground(CalendarStyle.eventBackground(event));
         
         setText(getTextString());
         setToolTipText(getToolTipString());
@@ -149,17 +131,7 @@ public final class EventLabel extends JLabel {
     
     @Override
     protected void paintComponent(Graphics g) {
-        final int x = 0, y = 1;
-        final int w = getWidth() - 1;
-        final int h = getHeight() - 2;
-        final Color bg = hasFocus() ? bgSelect : bgNormal;
-        final Graphics2D g2 = (Graphics2D) g.create();
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.setColor(bg);
-        g2.fillRoundRect(x, y, w, h, ARC, ARC);
-        g2.setColor(bg.darker());        
-        g2.drawRoundRect(x, y, w, h, ARC, ARC);                
-        g2.dispose();
+        CalendarStyle.paintEvent(g, getWidth(), getHeight(), event, hasFocus());
         super.paintComponent(g);
     }
 }

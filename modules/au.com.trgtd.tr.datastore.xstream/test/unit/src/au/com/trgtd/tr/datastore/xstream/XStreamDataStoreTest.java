@@ -43,6 +43,10 @@ public class XStreamDataStoreTest {
         scheduled.setImportedCalendarSeries(series);
         action.setState(scheduled);
         data.getRootActions().add(action);
+        tr.model.action.Recurrence recurrence = new tr.model.action.Recurrence(data.getNextID(), action);
+        recurrence.setBasis(tr.model.action.Recurrence.Basis.DONE_DATE);
+        recurrence.setImportedCalendarSeries(series);
+        action.setRecurrence(recurrence);
         Path file = Files.createTempFile("calendar-series", ".trx");
         try {
             XStreamWrapper.instance().store(data, file.toFile());
@@ -69,6 +73,9 @@ public class XStreamDataStoreTest {
             ActionStateScheduled loaded = (ActionStateScheduled)
                     restored.getRootActions().getChildren(Action.class).get(0).getState();
             assertEquals(series, loaded.getImportedCalendarSeries());
+            assertNotNull(loaded.getRecurrence());
+            assertEquals(series, loaded.getRecurrence().getImportedCalendarSeries());
+            assertEquals(tr.model.action.Recurrence.Basis.DONE_DATE, loaded.getRecurrence().getBasis());
         } finally {
             Files.deleteIfExists(file);
         }

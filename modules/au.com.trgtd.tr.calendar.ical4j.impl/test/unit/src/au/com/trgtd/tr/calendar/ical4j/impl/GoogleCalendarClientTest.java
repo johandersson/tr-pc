@@ -8,11 +8,7 @@ import com.eclipsesource.json.Json;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.net.URI;
-import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
@@ -20,6 +16,7 @@ import java.util.List;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import tr.model.Data;
+import tr.model.DataLookup;
 import tr.model.action.Action;
 import tr.model.action.ActionStateScheduled;
 
@@ -35,6 +32,10 @@ public class GoogleCalendarClientTest {
                       {"id":"one","iCalUID":"one@example.test","summary":"One-off",
                        "start":{"dateTime":"2026-11-06T09:00:00+01:00"},
                        "end":{"dateTime":"2026-11-06T10:00:00+01:00"}},
+                      {"id":"series","iCalUID":"series@example.test","summary":"Series",
+                       "start":{"dateTime":"2026-11-07T10:00:00Z"},
+                       "end":{"dateTime":"2026-11-07T10:30:00Z"},
+                       "recurrence":["RRULE:FREQ=WEEKLY;COUNT=2"]},
                       {"id":"series_1","recurringEventId":"series","iCalUID":"series@example.test",
                        "originalStartTime":{"dateTime":"2026-11-07T10:00:00Z"},
                        "start":{"dateTime":"2026-11-07T11:00:00Z"},
@@ -55,18 +56,15 @@ public class GoogleCalendarClientTest {
                 """).asObject();
         });
         assertEquals(2, urls.size());
-        assertTrue(urls.get(0).contains("singleEvents=true"));
+        assertTrue(urls.get(0).contains("singleEvents=false"));
         assertTrue(urls.get(1).contains("pageToken=next%2Bpage"));
-        String query = URLDecoder.decode(URI.create(urls.get(0)).getRawQuery(), StandardCharsets.UTF_8);
-        OffsetDateTime start = LocalDate.of(2026, 11, 5).atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();
-        OffsetDateTime end = LocalDate.of(2027, 11, 5).atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();
-        assertTrue(query.contains("timeMin=" + DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(start)));
-        assertTrue(query.contains("timeMax=" + DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(end)));
+        assertFalse(urls.get(0).contains("timeMin="));
+        assertFalse(urls.get(0).contains("timeMax="));
         Data data = new Data();
         Date now = Date.from(Instant.parse("2026-11-05T12:00:00Z"));
-        var first = ICalendarImporter.importCalendar(data, calendar, now, false);
+        var first = ICalendarImporter.importSeriesCalendar(data, calendar, now, false);
         assertEquals(3, first.imported());
-        assertEquals(3, ICalendarImporter.importCalendar(data, calendar, now, false).duplicates());
+        assertEquals(3, ICalendarImporter.importSeriesCalendar(data, calendar, now, false).duplicates());
         List<Action> actions = data.getRootActions().getChildren(Action.class);
         Action moved = actions.stream().filter(a -> a.getDescription().equals("Moved")).findFirst().orElseThrow();
         assertEquals(Date.from(Instant.parse("2026-11-07T11:00:00Z")),
@@ -167,6 +165,77 @@ public class GoogleCalendarClientTest {
             fail("Expected an error for repeated page tokens");
         } catch (IOException expected) {
             assertTrue(expected.getMessage().contains("page token"));
+        }
+    }
+
+    @Test
+    public void importsGoogleRulesAndExceptionsAsNativeRecurrenceAcrossDst() throws Exception {
+        var calendar = GoogleCalendarClient.fetch("primary", LocalDate.of(2026, 3, 1),
+                url -> Json.parse("""
+                    {"items":[
+                    {"id":"master","iCalUID":"native@test","summary":"Series",
+                     "start":{"dateTime":"2026-03-27T10:00:00+01:00","timeZone":"Europe/Stockholm"},
+                     "end":{"dateTime":"2026-03-27T11:00:00+01:00","timeZone":"Europe/Stockholm"},
+                     "recurrence":["RRULE:FREQ=DAILY;COUNT=4"]},
+                    {"id":"cancelled","recurringEventId":"master","status":"cancelled",
+                     "originalStartTime":{"dateTime":"2026-03-28T10:00:00+01:00"}},
+                    {"id":"moved","recurringEventId":"master","summary":"Moved",
+                     "originalStartTime":{"dateTime":"2026-03-29T10:00:00+02:00"},
+                     "start":{"dateTime":"2026-03-29T12:00:00+02:00"},
+                     "end":{"dateTime":"2026-03-29T13:00:00+02:00"}}]}
+                    """).asObject());
+        Data original = DataLookup.instance().lookup(Data.class);
+        Data data = new Data();
+        DataLookup.instance().setData(data);
+        try {
+            Date now = Date.from(Instant.parse("2026-03-01T00:00:00Z"));
+            assertEquals(1, ICalendarImporter.importSeriesCalendar(data, calendar, now, false).imported());
+            assertEquals(1, ICalendarImporter.importSeriesCalendar(data, calendar, now, false).duplicates());
+            Action first = data.getRootActions().getChildren(Action.class).get(0);
+            assertNotNull(first.getRecurrence());
+            first.setDone(true);
+            Action next = data.getRootActions().getChildren(Action.class).get(1);
+            assertNotNull(next.getRecurrence());
+            assertEquals("Moved", next.getDescription());
+            assertEquals(Date.from(Instant.parse("2026-03-29T10:00:00Z")),
+                    ((ActionStateScheduled) next.getState()).getDate());
+            next.setDone(true);
+            Action last = data.getRootActions().getChildren(Action.class).get(2);
+            assertEquals(Date.from(Instant.parse("2026-03-30T08:00:00Z")),
+                    ((ActionStateScheduled) last.getState()).getDate());
+        } finally {
+            DataLookup.instance().setData(original);
+        }
+    }
+
+    @Test
+    public void keepsFutureExceptionsButFiltersOneOffEventsOutsideImportWindow() throws Exception {
+        var calendar = GoogleCalendarClient.fetch("primary", LocalDate.of(2026, 3, 1),
+                url -> Json.parse("""
+                    {"items":[
+                    {"id":"master","iCalUID":"future@test","summary":"Series",
+                     "start":{"dateTime":"2026-03-27T10:00:00Z"},
+                     "end":{"dateTime":"2026-03-27T11:00:00Z"},
+                     "recurrence":["RRULE:FREQ=YEARLY;COUNT=3"]},
+                    {"id":"cancelled","recurringEventId":"master","status":"cancelled",
+                     "originalStartTime":{"dateTime":"2027-03-27T10:00:00Z"}},
+                    {"id":"outside","summary":"Outside window",
+                     "start":{"dateTime":"2028-03-27T10:00:00Z"},
+                     "end":{"dateTime":"2028-03-27T11:00:00Z"}}]}
+                    """).asObject());
+        Data original = DataLookup.instance().lookup(Data.class);
+        Data data = new Data();
+        DataLookup.instance().setData(data);
+        try {
+            assertEquals(1, ICalendarImporter.importSeriesCalendar(data, calendar,
+                    Date.from(Instant.parse("2026-03-01T00:00:00Z")), false).imported());
+            data.getRootActions().getChildren(Action.class).get(0).setDone(true);
+            assertEquals(2, data.getRootActions().getChildren(Action.class).size());
+            Action next = data.getRootActions().getChildren(Action.class).get(1);
+            assertEquals(Date.from(Instant.parse("2028-03-27T10:00:00Z")),
+                    ((ActionStateScheduled) next.getState()).getDate());
+        } finally {
+            DataLookup.instance().setData(original);
         }
     }
 }

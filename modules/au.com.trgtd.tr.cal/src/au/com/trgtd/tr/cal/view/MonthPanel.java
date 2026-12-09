@@ -47,19 +47,16 @@ public class MonthPanel extends JPanel {
 
     private interface Colors {
 
-        final Color AZURE = new Color(241, 255, 255);
-        final Color TODAYS_BG = AZURE;
-        final Color NORMAL_BG = Color.WHITE;
-        final Color NORMAL_FG = Color.LIGHT_GRAY.darker();
-        final Color TODAYS_FG = Color.BLUE;
+        final Color NORMAL_FG = CalendarStyle.TEXT;
+        final Color TODAYS_FG = Color.WHITE;
     }
 
     public interface Fonts {
 
         final Font NORMAL = UIManager.getFont("Label.font");
-        final Font DATE = NORMAL.deriveFont(10.0f);
-        final Font TEXT = NORMAL.deriveFont(10.0f);
-        final Font MORE = NORMAL.deriveFont(10.0f).deriveFont(Font.ITALIC);
+        final Font DATE = au.com.trgtd.tr.cal.utils.Fonts.DAY_NUMBER.deriveFont(Font.BOLD);
+        final Font TEXT = au.com.trgtd.tr.cal.utils.Fonts.EVENT_TEXT;
+        final Font MORE = TEXT.deriveFont(Font.ITALIC);
     }
     private final static DateFormat DF0 = new SimpleDateFormat("EEE d");
     private final static DateFormat DF1 = new SimpleDateFormat("d");
@@ -138,7 +135,7 @@ public class MonthPanel extends JPanel {
         int l = col == 0 ? 1 : 0; // left only if first column
         int b = 1;
         int r = 1;
-        return BorderFactory.createMatteBorder(t, l, b, r, Color.LIGHT_GRAY);
+        return BorderFactory.createMatteBorder(t, l, b, r, CalendarStyle.LINE);
     }
 
     private String formatDate(Date date, int row) {
@@ -149,26 +146,25 @@ public class MonthPanel extends JPanel {
         JPanel dayPanel = new JPanel(new BorderLayout());
         dayPanel.setBorder(getDayBorder(row, col));
         dayPanel.setOpaque(true);
-        if (DateUtils.isToday(date)) {
-            dayPanel.setBackground(Colors.TODAYS_BG);
-        } else {
-            dayPanel.setBackground(Colors.NORMAL_BG);
-        }
+        dayPanel.setBackground(CalendarStyle.dayBackground(date));
         dayPanel.add(makeDatePanel(date, row), BorderLayout.NORTH);
         dayPanel.add(new MonthDayPanel(eventsMap.get(date)), BorderLayout.CENTER);
         return dayPanel;
     }
 
     private JPanel makeDatePanel(final Date date, final int row) {
-        JPanel datePanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        datePanel.setOpaque(false);
+        JPanel datePanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 5));
+        datePanel.setOpaque(row == 0);
+        datePanel.setBackground(CalendarStyle.HEADER);
         datePanel.add(makeDateLabel(date, row));
         return datePanel;
     }
 
     private JLabel makeDateLabel(final Date date, final int row) {
         JLabel dateLabel = new JLabel(formatDate(date, row));
-        dateLabel.setOpaque(false);
+        dateLabel.setOpaque(DateUtils.isToday(date));
+        dateLabel.setBackground(CalendarStyle.ACCENT);
+        dateLabel.setBorder(BorderFactory.createEmptyBorder(3, 7, 3, 7));
         dateLabel.setFont(Fonts.DATE);
         dateLabel.setForeground(DateUtils.isToday(date) ? Colors.TODAYS_FG : Colors.NORMAL_FG);
         dateLabel.addMouseListener(new MouseAdapter() {

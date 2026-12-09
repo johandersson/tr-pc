@@ -19,7 +19,6 @@
 package au.com.trgtd.tr.cal.view;
 
 import au.com.trgtd.tr.cal.ctlr.DateCtlr;
-import au.com.trgtd.tr.cal.utils.DateUtils;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -34,13 +33,6 @@ import javax.swing.*;
  */
 public final class AllDayPanel extends JPanel {
 
-    private interface Colors {
-        Color AZURE_X = new Color(241, 255, 255);
-        Color BRDR_LINE = new Color(8 * 26, 8 * 26, 8 * 26);
-        Color TODAYS_BG = AZURE_X;
-        Color NORMAL_BG = Color.WHITE;        
-    }  
-
     private final int minW = 0;
     private final int maxW = Integer.MAX_VALUE;
     private final DateCtlr dateCtlr;
@@ -49,14 +41,14 @@ public final class AllDayPanel extends JPanel {
     
     public AllDayPanel(final DateCtlr dateCtlr) {
         setLayout(new BorderLayout());
-        setBorder(BorderFactory.createMatteBorder(1, 1, 1, 1, Colors.BRDR_LINE));
+        setBorder(BorderFactory.createMatteBorder(1, 1, 1, 1, CalendarStyle.LINE));
         setOpaque(false);
         
         this.dateCtlr = dateCtlr;
 
         listPanel = new JPanel();
         listPanel.setOpaque(true);
-        listPanel.setBorder(null);
+        listPanel.setBorder(BorderFactory.createEmptyBorder(3, 3, 3, 3));
         listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
 
         scrollPane = new JScrollPane(listPanel);
@@ -75,7 +67,7 @@ public final class AllDayPanel extends JPanel {
     }
 
     private void setBackground() {
-        Color bg = DateUtils.isToday(dateCtlr.getDate()) ? Colors.TODAYS_BG : Colors.NORMAL_BG;
+        Color bg = CalendarStyle.dayBackground(dateCtlr.getDate());
         listPanel.setBackground(bg);            
     }
 
@@ -110,8 +102,8 @@ public final class AllDayPanel extends JPanel {
         n = Math.max(n, 1);
         n = Math.min(n, 6);
         int h = EventLabel.getEventLabelHeight();
-        setMinimumSize(new Dimension(minW, (n * h) + 4));
-        setMaximumSize(new Dimension(maxW, (6 * h) + 4));
+        setMinimumSize(new Dimension(minW, (n * h) + 8));
+        setMaximumSize(new Dimension(maxW, (6 * h) + 8));
     }
     
 }

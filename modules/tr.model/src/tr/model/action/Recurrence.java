@@ -100,6 +100,7 @@ public final class Recurrence extends ObservableImpl implements Notable {
 
     /** @since 2.0.1.1 */
     private Boolean calendarItem; // include in calendar export
+    private String importedCalendarSeries;
 
     // Properties End   
 
@@ -193,6 +194,15 @@ public final class Recurrence extends ObservableImpl implements Notable {
      */
     public int getID() {
         return id;
+    }
+
+    public String getImportedCalendarSeries() {
+        return importedCalendarSeries;
+    }
+
+    public void setImportedCalendarSeries(String series) {
+        importedCalendarSeries = series;
+        notifyObservers(this);
     }
 
     public int getFrequency() {
@@ -407,6 +417,10 @@ public final class Recurrence extends ObservableImpl implements Notable {
     public void generateSubsequent(Action scheduledAction) {
         LOG.fine("Begin generateForDoneDateBasis(...)");
 
+        if (importedCalendarSeries != null) {
+            generateImportedSubsequent(scheduledAction);
+            return;
+        }
         if (getBasis() != Basis.DONE_DATE) {
             LOG.warning("Called for recurrence with basis not done-date.");
             return;
@@ -474,6 +488,57 @@ public final class Recurrence extends ObservableImpl implements Notable {
         notifyObservers(this);
 
         LOG.fine("End generateForDoneDateBasis(...)");
+    }
+
+    private void generateImportedSubsequent(Action action) {
+        if (!action.isDone() || !(action.getState() instanceof ActionStateScheduled state)
+                || state.getRecurrence() != this || state.getDate() == null) {
+            return;
+        }
+        if (!ImportedCalendarOccurrences.isSeries(action)) {
+            throw new IllegalStateException("Imported calendar recurrence provider is unavailable");
+        }
+        // Completion triggers generation; dates stay anchored to the source calendar.
+        Date from = new Date(state.getDate().getTime() + 1);
+        ImportedCalendarOccurrences.Occurrence next = null;
+        Calendar range = Calendar.getInstance();
+        range.setTime(from);
+        for (int window = 0; window < 20 && next == null; window++) {
+            Date start = range.getTime();
+            range.add(Calendar.YEAR, 5);
+            next = ImportedCalendarOccurrences.between(action, start, range.getTime()).stream()
+                    .filter(occurrence -> !occurrence.start().before(from)).findFirst().orElse(null);
+        }
+        if (next != null) {
+            Data data = getData();
+            if (data == null) {
+                throw new IllegalStateException("Data is unavailable for imported recurrence");
+            }
+            Action following = newRecurrenceAction(data, next.start());
+            following.setDescription(next.description());
+            following.setContext(action.getContext());
+            following.setTopic(action.getTopic());
+            following.setTime(action.getTime());
+            following.setEnergy(action.getEnergy());
+            following.setPriority(action.getPriority());
+            following.setSuccess(action.getSuccess());
+            following.setNotes(action.getNotes());
+            ActionStateScheduled scheduled = (ActionStateScheduled) following.getState();
+            scheduled.setDate(next.start());
+            int minutes = next.allDay() ? 0 : (int) Math.min(127 * 60 + 59,
+                    Math.max(1, (next.end().getTime() - next.start().getTime()) / 60000));
+            scheduled.setDurationHours(minutes / 60);
+            scheduled.setDurationMins(minutes % 60);
+            scheduled.setImportedCalendarSeries(importedCalendarSeries);
+            if (!action.getParent().add(following)) {
+                throw new IllegalStateException("Could not add the next imported recurrence");
+            }
+            setGenToDate(next.start());
+            genNbr++;
+        }
+        state.setRecurrence(null);
+        state.setImportedCalendarSeries(null);
+        notifyObservers(this);
     }
 
     private Date calculateNextDate(Calendar start, Period period, int frequency) {
@@ -706,6 +771,10 @@ public final class Recurrence extends ObservableImpl implements Notable {
             return;
         }
 
+        getProject().add(newRecurrenceAction(data, date));
+    }
+
+    private Action newRecurrenceAction(Data data, Date date) {
         Action newAction = new Action(data);
         newAction.setContext(this.getContext());
         newAction.setDescription(this.getDescription());
@@ -733,7 +802,7 @@ public final class Recurrence extends ObservableImpl implements Notable {
         state.setRecurrence(this);
         newAction.setState(state);
 
-        getProject().add(newAction);
+        return newAction;
     }
 
 //    /* Determines whether or not a recurrence action exists for a given date. */

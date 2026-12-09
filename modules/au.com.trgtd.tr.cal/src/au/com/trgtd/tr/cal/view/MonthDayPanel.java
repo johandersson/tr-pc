@@ -18,7 +18,6 @@
 package au.com.trgtd.tr.cal.view;
 
 import au.com.trgtd.tr.cal.model.CalEvent;
-import java.awt.Color;
 import java.awt.GridLayout;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -31,12 +30,11 @@ import javax.swing.JPanel;
  */
 public final class MonthDayPanel extends JPanel {
 
-    private final static JLabel DUMMY_LABEL = new JLabel("Dummy");
-    private final static int LABEL_HEIGHT = DUMMY_LABEL.getPreferredSize().height;
     private final List<CalEvent> events;
 
     public MonthDayPanel(List<CalEvent> events) {
         this.events = events;
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 4, 4, 4));
         this.setOpaque(false);
         this.addComponentListener(new ComponentAdapter() {
             @Override
@@ -57,9 +55,10 @@ public final class MonthDayPanel extends JPanel {
             return;
         }
 
-        final int rows = getHeight() / LABEL_HEIGHT;
+        final int rows = Math.max(1, (getHeight() - getInsets().bottom)
+                / (EventLabel.getEventLabelHeight() + 2));
 
-        setLayout(new GridLayout(rows, 1, 0, 0));
+        setLayout(new GridLayout(rows, 1, 0, 2));
 
         if (rows < events.size()) {
             for (int i = 0; i < rows - 1; i++) {
@@ -80,9 +79,8 @@ public final class MonthDayPanel extends JPanel {
 
     private JLabel getMoreLabel(int n) {
         JLabel label = new JLabel("  " + n + " more...");
-        label.setPreferredSize(DUMMY_LABEL.getPreferredSize());
         label.setFont(MonthPanel.Fonts.MORE);
-        label.setForeground(Color.LIGHT_GRAY.darker());
+        label.setForeground(CalendarStyle.MUTED);
         return label;
     }
 }

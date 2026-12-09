@@ -36,12 +36,12 @@ import javax.swing.JPanel;
 public final class YearDayPanel extends JPanel {
 
     public interface Colors {
-        Color TEXT_NORMAL = Color.LIGHT_GRAY.darker();
-        Color TEXT_TODAY = Color.BLUE;
+        Color TEXT_NORMAL = CalendarStyle.TEXT;
+        Color TEXT_TODAY = Color.WHITE;
 
-        Color BG_NORMAL = Color.WHITE;
-        Color BG_HAS_EVENT = Color.ORANGE;
-        Color BG_MONTH_TITLES = Color.LIGHT_GRAY;
+        Color BG_NORMAL = CalendarStyle.SURFACE;
+        Color BG_HAS_EVENT = CalendarStyle.EVENT;
+        Color BG_MONTH_TITLES = CalendarStyle.HEADER;
     }
     private final static DateFormat DF = new SimpleDateFormat("d");
     private final Map<Date, List<CalEvent>> eventMap;
@@ -80,6 +80,7 @@ public final class YearDayPanel extends JPanel {
         // text color
         if (DateUtils.isToday(date)) {
             label.setForeground(Colors.TEXT_TODAY);
+            setBackground(CalendarStyle.ACCENT);
         } else {
             label.setForeground(Colors.TEXT_NORMAL);
         }

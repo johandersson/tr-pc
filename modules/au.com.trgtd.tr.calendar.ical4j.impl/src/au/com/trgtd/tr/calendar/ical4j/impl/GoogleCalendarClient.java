@@ -8,6 +8,7 @@ import com.eclipsesource.json.Json;
 import com.eclipsesource.json.JsonArray;
 import com.eclipsesource.json.JsonObject;
 import com.eclipsesource.json.JsonValue;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -24,14 +25,22 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import net.fortuna.ical4j.data.ParserException;
+import net.fortuna.ical4j.model.Component;
+import net.fortuna.ical4j.model.ComponentList;
 import net.fortuna.ical4j.model.DateTime;
+import net.fortuna.ical4j.model.Property;
+import net.fortuna.ical4j.model.TimeZoneRegistryFactory;
 import net.fortuna.ical4j.model.component.VEvent;
 import net.fortuna.ical4j.model.property.Description;
 import net.fortuna.ical4j.model.property.Location;
 import net.fortuna.ical4j.model.property.RecurrenceId;
+import net.fortuna.ical4j.model.property.Status;
 import net.fortuna.ical4j.model.property.Uid;
 
 final class GoogleCalendarClient {
@@ -100,13 +109,11 @@ final class GoogleCalendarClient {
 
     static net.fortuna.ical4j.model.Calendar fetch(String calendarId, LocalDate today, PageFetcher fetcher)
             throws IOException {
-        ZonedDateTime start = today.atStartOfDay(ZoneId.systemDefault());
         String base = API_URL + "calendars/" + encode(calendarId).replace("+", "%20")
-                + "/events?singleEvents=true&showDeleted=false&orderBy=startTime&maxResults=2500"
-                + "&timeMin=" + encode(DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(start))
-                + "&timeMax=" + encode(DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(start.plusYears(1)));
+                + "/events?singleEvents=false&showDeleted=true&maxResults=2500";
         net.fortuna.ical4j.model.Calendar result = new net.fortuna.ical4j.model.Calendar();
         Set<String> pageTokens = new HashSet<>();
+        JsonArray events = new JsonArray();
         String token = null;
         do {
             String url = base + (token == null ? "" : "&pageToken=" + encode(token));
@@ -119,11 +126,55 @@ final class GoogleCalendarClient {
                 if (!items.isArray()) {
                     throw new IOException("Google returned an invalid calendar response.");
                 }
-                addEvents(result, items.asArray());
+                for (JsonValue item : items.asArray()) {
+                    events.add(item);
+                }
             }
             token = nextPageToken(response, pageTokens);
         } while (token != null);
-        return result;
+        addEvents(result, events);
+        return withinImportWindow(result, today);
+    }
+
+    private static net.fortuna.ical4j.model.Calendar withinImportWindow(
+            net.fortuna.ical4j.model.Calendar calendar, LocalDate today) {
+        ZonedDateTime start = today.atStartOfDay(ZoneId.systemDefault());
+        java.util.Date from = java.util.Date.from(start.toInstant());
+        java.util.Date to = java.util.Date.from(start.plusYears(1).toInstant());
+        Set<String> selectedSeries = new HashSet<>();
+        for (Object value : calendar.getComponents(Component.VEVENT)) {
+            VEvent event = (VEvent) value;
+            if (event.getRecurrenceId() != null
+                    || (event.getProperty(Property.RRULE) == null && event.getProperty(Property.RDATE) == null)) {
+                continue;
+            }
+            ComponentList components = new ComponentList();
+            for (Object candidate : calendar.getComponents()) {
+                if (candidate instanceof Component component
+                        && (Component.VTIMEZONE.equals(component.getName())
+                        || component instanceof VEvent other
+                        && event.getUid().getValue().equals(other.getUid().getValue()))) {
+                    components.add(component);
+                }
+            }
+            if (!ImportedCalendarOccurrencesProvider.expand(
+                    new net.fortuna.ical4j.model.Calendar(calendar.getProperties(), components), from, to).isEmpty()) {
+                selectedSeries.add(event.getUid().getValue());
+            }
+        }
+        ComponentList kept = new ComponentList();
+        for (Object value : calendar.getComponents()) {
+            Component component = (Component) value;
+            if (!(component instanceof VEvent event)
+                    || selectedSeries.contains(event.getUid().getValue())
+                    || event.getRecurrenceId() == null && event.getProperty(Property.RRULE) == null
+                    && event.getProperty(Property.RDATE) == null && event.getStartDate() != null
+                    && event.getStartDate().getDate().before(to)
+                    && event.getEndDate(true).getDate().after(from)) {
+                kept.add(component);
+            }
+        }
+        return new net.fortuna.ical4j.model.Calendar(calendar.getProperties(), kept);
     }
 
     private static String nextPageToken(JsonObject response, Set<String> pageTokens) throws IOException {
@@ -158,20 +209,40 @@ final class GoogleCalendarClient {
     static void addEvents(net.fortuna.ical4j.model.Calendar calendar, JsonArray items)
             throws IOException {
         try {
+            Map<String, String> seriesUids = new HashMap<>();
             for (JsonValue item : items) {
                 JsonObject event = item.asObject();
-                if ("cancelled".equals(event.getString("status", ""))) {
+                if (event.get("recurrence") != null) {
+                    seriesUids.put(event.getString("id", ""), event.getString("iCalUID", event.getString("id", "")));
+                }
+            }
+            for (JsonValue item : items) {
+                JsonObject event = item.asObject();
+                boolean cancelled = "cancelled".equals(event.getString("status", ""));
+                String seriesId = event.getString("recurringEventId", null);
+                if (cancelled && seriesId == null) {
                     continue;
                 }
-                String id = event.getString("iCalUID", "");
+                String id = seriesId == null ? event.getString("iCalUID", "")
+                        : seriesUids.getOrDefault(seriesId, event.getString("iCalUID", seriesId));
                 if (id.isEmpty()) {
                     id = event.getString("recurringEventId", event.getString("id", ""));
                 }
                 if (id.isEmpty()) {
                     throw new IOException("Google returned an event without an ID.");
                 }
+                if (cancelled) {
+                    VEvent converted = new VEvent();
+                    converted.getProperties().add(new Uid(id));
+                    converted.getProperties().add(new RecurrenceId(eventDate(event.get("originalStartTime"))));
+                    converted.getProperties().add(new Status("CANCELLED"));
+                    calendar.getComponents().add(converted);
+                    continue;
+                }
                 net.fortuna.ical4j.model.Date start = eventDate(event.get("start"));
                 net.fortuna.ical4j.model.Date end = eventDate(event.get("end"));
+                addTimeZone(calendar, start);
+                addTimeZone(calendar, end);
                 VEvent converted = new VEvent(start, end, event.getString("summary", "Imported calendar event"));
                 converted.getProperties().add(new Uid(id));
                 String description = event.getString("description", "");
@@ -185,10 +256,38 @@ final class GoogleCalendarClient {
                 if (event.get("recurringEventId") != null) {
                     converted.getProperties().add(new RecurrenceId(eventDate(event.get("originalStartTime"))));
                 }
+                JsonValue recurrence = event.get("recurrence");
+                if (recurrence != null) {
+                    StringBuilder definition = new StringBuilder("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\n");
+                    for (JsonValue line : recurrence.asArray()) {
+                        String rule = line.asString();
+                        if (!rule.matches("(RRULE|RDATE|EXRULE|EXDATE)[:;][^\\r\\n]+")) {
+                            throw new IOException("Google returned an unsupported recurrence property.");
+                        }
+                        definition.append(rule).append("\r\n");
+                    }
+                    definition.append("END:VEVENT\r\nEND:VCALENDAR\r\n");
+                    var parsed = ICalendarImporter.readCalendar(new ByteArrayInputStream(
+                            definition.toString().getBytes(StandardCharsets.UTF_8)));
+                    VEvent rules = (VEvent) parsed.getComponent(Component.VEVENT);
+                    converted.getProperties().addAll(rules.getProperties());
+                }
                 calendar.getComponents().add(converted);
             }
+        } catch (ParserException ex) {
+            throw new IOException("Google returned invalid calendar recurrence rules.", ex);
         } catch (IllegalArgumentException | UnsupportedOperationException | NullPointerException ex) {
             throw new IOException("Google returned an invalid calendar event.", ex);
+        }
+    }
+
+    private static void addTimeZone(net.fortuna.ical4j.model.Calendar calendar,
+            net.fortuna.ical4j.model.Date date) {
+        if (date instanceof DateTime time && time.getTimeZone() != null) {
+            var zone = time.getTimeZone().getVTimeZone();
+            if (!calendar.getComponents().contains(zone)) {
+                calendar.getComponents().add(zone);
+            }
         }
     }
 
@@ -216,7 +315,16 @@ final class GoogleCalendarClient {
                     instant = LocalDateTime.parse(dateTime).atZone(ZoneId.of(zone)).toInstant();
                 }
                 DateTime result = new DateTime(java.util.Date.from(instant));
-                result.setUtc(true);
+                String zoneId = object.getString("timeZone", "");
+                if (zoneId.isEmpty()) {
+                    result.setUtc(true);
+                } else {
+                    var zone = TimeZoneRegistryFactory.getInstance().createRegistry().getTimeZone(zoneId);
+                    if (zone == null) {
+                        throw new IOException("Google returned an unsupported event time zone: " + zoneId);
+                    }
+                    result.setTimeZone(zone);
+                }
                 return result;
             }
         } catch (java.time.DateTimeException | ParseException ex) {

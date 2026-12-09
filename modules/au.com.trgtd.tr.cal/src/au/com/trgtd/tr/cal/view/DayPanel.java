@@ -33,7 +33,7 @@ public final class DayPanel extends JPanel {
     public DayPanel(AllDayPanel allDayPanel, DayTimePanel dayTimePanel, DayGridPanel dayGridPanel) {
         this.dayGridPanel = dayGridPanel;
         setOpaque(false);
-        setLayout(new MigLayout("fill", "0[40!]0[grow]0", "0[grow]3[grow]0"));
+        setLayout(new MigLayout("fill", "0[64!]0[grow]0", "0[grow]3[grow]0"));
         add(allDayPanel, "skip, grow, wrap");
         add(dayTimePanel, "align right, growy");
         add(dayGridPanel, "grow");

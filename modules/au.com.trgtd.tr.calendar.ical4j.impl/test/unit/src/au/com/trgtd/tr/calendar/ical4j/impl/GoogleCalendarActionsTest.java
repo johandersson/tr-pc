@@ -18,6 +18,7 @@ import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import javax.swing.plaf.basic.BasicHTML;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static org.junit.Assume.assumeFalse;
@@ -35,6 +36,21 @@ public class GoogleCalendarActionsTest {
         assertTrue(boxes.get().get(0).getText().contains("primary"));
         assertTrue(boxes.get().get(1).getText().contains("shared"));
         assertNull(choose(calendars, false, new AtomicReference<>()));
+    }
+
+    @Test
+    public void calendarNamesAreDisplayedAsPlainText() throws Exception {
+        assumeFalse(GraphicsEnvironment.isHeadless());
+        String name = "<html><b>Shared calendar</b></html>";
+        var calendars = List.of(
+                new GoogleCalendarClient.CalendarInfo("primary", "Personal", true),
+                new GoogleCalendarClient.CalendarInfo("shared", name, false));
+        AtomicReference<List<JCheckBox>> boxes = new AtomicReference<>();
+        assertEquals(calendars, choose(calendars, true, boxes));
+        JCheckBox shared = boxes.get().get(1);
+        assertEquals(name, shared.getText());
+        assertNull("Calendar names must not create Swing HTML renderers",
+                shared.getClientProperty(BasicHTML.propertyKey));
     }
 
     private static List<GoogleCalendarClient.CalendarInfo> choose(

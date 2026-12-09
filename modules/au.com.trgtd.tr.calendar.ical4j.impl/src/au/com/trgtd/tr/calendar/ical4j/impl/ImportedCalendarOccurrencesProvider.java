@@ -39,8 +39,12 @@ public final class ImportedCalendarOccurrencesProvider implements Provider {
         }
         String raw = ((ActionStateScheduled) action.getState()).getImportedCalendarSeries();
         try {
-            return expand(ICalendarImporter.readCalendar(
+            List<Occurrence> occurrences = expand(ICalendarImporter.readCalendar(
                     new ByteArrayInputStream(raw.getBytes(StandardCharsets.UTF_8))), from, to);
+            Date scheduled = ((ActionStateScheduled) action.getState()).getDate();
+            return action.getRecurrence() != null && scheduled != null
+                    ? occurrences.stream().filter(occurrence -> !occurrence.start().before(scheduled)).toList()
+                    : occurrences;
         } catch (IOException | ParserException ex) {
             throw new IllegalStateException("Cannot parse imported calendar series", ex);
         }

@@ -20,7 +20,6 @@ package au.com.trgtd.tr.cal.view;
 import au.com.trgtd.tr.prefs.cal.CalendarPrefs;
 import java.awt.*;
 import javax.swing.JPanel;
-import javax.swing.UIManager;
 import org.openide.util.NbBundle;
 
 /**
@@ -34,10 +33,10 @@ public final class DayTimePanel extends JPanel {
     private final static String MSG_NOON = NbBundle.getMessage(DayTimePanel.class, "noon");
 
     private interface Fonts {
-        Font time = UIManager.getFont("Label.font").deriveFont(Font.PLAIN).deriveFont(10.0f);
+        Font time = au.com.trgtd.tr.cal.utils.Fonts.EVENT_TIME;
     }
     private interface Colors {
-        Color time = Color.GRAY;
+        Color time = CalendarStyle.MUTED;
     }    
 
     private final int begHr;
@@ -60,6 +59,7 @@ public final class DayTimePanel extends JPanel {
         final double hours = 1 + endHr - begHr;
         final double hourHeight = H / hours;         
         final Graphics2D g2 = (Graphics2D)g.create();        
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g2.setColor(Colors.time);
         g2.setFont(Fonts.time);
         for (int i = 0; i < hours; i++) {
@@ -68,6 +68,7 @@ public final class DayTimePanel extends JPanel {
             int y = (int)Math.round(i * hourHeight) + 5;
             g2.drawString(s, x, y);
         }
+        g2.dispose();
     }
     
     private String getHourString(int index) {

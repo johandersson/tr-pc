@@ -41,10 +41,10 @@ public final class DatePanel extends JPanel {
 
     private interface Fonts {
         final Font PLAIN = UIManager.getFont("Label.font").deriveFont(Font.PLAIN);
-        final Font DATE = PLAIN;        
+        final Font DATE = PLAIN.deriveFont(Font.BOLD, Math.max(20f, PLAIN.getSize2D()));
     }
     private interface Colors {
-        final Color DATE = Color.DARK_GRAY;
+        final Color DATE = CalendarStyle.ACCENT;
     }
 
     private final static String MSG_WEEK = NbBundle.getMessage(DatePanel.class, "week").toLowerCase();
@@ -106,6 +106,7 @@ public final class DatePanel extends JPanel {
     }
 
     private void initThisPanel() {
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 4, 8, 4));
         dateLabel.setForeground(Colors.DATE);
         dateLabel.setFont(Fonts.DATE);
         setLayout(new BorderLayout());

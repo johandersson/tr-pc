@@ -43,14 +43,18 @@ not update or delete existing actions when Google events change. Disconnect
 removes the saved local connection; revoke access in your Google Account if
 you also want to remove Google's authorization.
 
-For iCalendar files, a recurring series is imported as one scheduled action;
-its occurrences are shown in the calendar and dashboard. Completing the action
-does not complete future occurrences or automatically create a new action.
-Google Calendar imports select the next unfinished occurrence on or after today;
-import again after completing it. Neither creates a native ThinkingRock
-recurring action. Multi-day Google events may require more than one scheduled
-action. Existing actions are not removed. Duplicate detection uses the import
-marker in each action's notes; keep that marker for later imports.
+Both iCalendar files and Google Calendar import recurring series as ThinkingRock
+recurring actions, with one unfinished scheduled action per series. Completing it
+creates the next occurrence automatically, following the original calendar dates
+(not the completion date), exceptions and time zones. Future occurrences also
+appear in the calendar and dashboard without creating extra scheduled-list entries.
+Google imports retain the series definition, so its recurrence can continue beyond
+the initial one-year import window. Imported rules are managed in the source
+calendar, not the native repeat-rule wizard; Modify Recurrence lets you remove
+recurrence locally. Reimport does not update existing series.
+Previously imported actions are not converted or deleted automatically.
+Duplicate detection uses the import marker in each action's notes; keep that
+marker for later imports.
 
 ### OAuth client for release builds
 

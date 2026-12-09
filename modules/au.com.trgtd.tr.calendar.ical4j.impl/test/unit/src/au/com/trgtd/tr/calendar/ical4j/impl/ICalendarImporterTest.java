@@ -30,6 +30,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 import tr.model.Data;
+import tr.model.DataLookup;
 import tr.model.action.Action;
 import tr.model.action.ActionStateScheduled;
 import tr.model.project.Project;
@@ -182,9 +183,9 @@ public class ICalendarImporterTest {
         assertEquals(1, result.imported());
         assertEquals(1, importCalendar(data, ics).duplicates());
         assertEquals(1, actions(data).size());
-        actions(data).get(0).setDone(true);
+        completeFirst(data);
         assertEquals(1, importCalendar(data, ics).duplicates());
-        assertEquals(1, actions(data).size());
+        assertEquals(2, actions(data).size());
     }
 
     @Test
@@ -212,11 +213,11 @@ public class ICalendarImporterTest {
         assertEquals(1, repeated.duplicates());
         assertEquals(1, actions(data).size());
 
-        actions(data).get(0).setDone(true);
+        completeFirst(data);
         ICalendarImporter.ImportResult afterCompletion = ICalendarImporter.importCalendar(
                 data, new ByteArrayInputStream(ics.getBytes(StandardCharsets.UTF_8)), later);
         assertEquals(1, afterCompletion.duplicates());
-        assertEquals(1, actions(data).size());
+        assertEquals(2, actions(data).size());
     }
 
     @Test
@@ -475,14 +476,14 @@ public class ICalendarImporterTest {
         assertEquals(1, importCalendar(data, ics).imported());
         assertEquals("Moved review", actions(data).get(0).getDescription());
         assertEquals(1, importCalendar(data, ics).duplicates());
-        actions(data).get(0).setDone(true);
+        completeFirst(data);
         LocalDate movedDay = Instant.parse("2026-11-07T11:00:00Z")
                 .atZone(ZoneId.systemDefault()).toLocalDate();
         Date later = Date.from(movedDay.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant());
         var result = ICalendarImporter.importCalendar(data,
                 new ByteArrayInputStream(ics.getBytes(StandardCharsets.UTF_8)), later, false);
         assertEquals(1, result.duplicates());
-        assertEquals(1, actions(data).size());
+        assertEquals(2, actions(data).size());
     }
 
     @Test
@@ -532,9 +533,9 @@ public class ICalendarImporterTest {
                 END:VCALENDAR
                 """;
         assertEquals(1, importCalendar(data, ics).imported());
-        actions(data).get(0).setDone(true);
+        completeFirst(data);
         assertEquals(1, importCalendar(data, ics).duplicates());
-        assertEquals(1, actions(data).size());
+        assertEquals(2, actions(data).size());
     }
 
     @Test
@@ -620,6 +621,16 @@ public class ICalendarImporterTest {
         assertEquals(1, result.skipped());
         assertTrue(actions(data).isEmpty());
         assertEquals(changedBefore, data.hasChanged());
+    }
+
+    private static void completeFirst(Data data) {
+        Data original = DataLookup.instance().lookup(Data.class);
+        DataLookup.instance().setData(data);
+        try {
+            actions(data).get(0).setDone(true);
+        } finally {
+            DataLookup.instance().setData(original);
+        }
     }
 
     private static ICalendarImporter.ImportResult importCalendar(Data data, String ics)

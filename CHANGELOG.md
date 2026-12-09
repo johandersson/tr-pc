@@ -15,10 +15,15 @@ ThinkingRock. See [LICENSE](LICENSE).
 ### New features
 
 - **Google Calendar import.** Connect an account and manually import upcoming
-  events from one or more selected calendars. iCalendar imports keep one
-  scheduled action per recurring series and show its occurrences in the calendar
-  and dashboard.
+  events from one or more selected calendars. Google and iCalendar imports
+  create recurring actions that generate their next occurrence on completion,
+  keeping one unfinished scheduled action per series and projecting future
+  occurrences in the calendar and dashboard.
 - Dashboard due and overdue tasks appear before scheduled and missed tasks.
+- Calendar views use larger text, softly colored days, clearer today highlights,
+  and rounded event cards while retaining Areas of Focus colors.
+- Google Calendar names are displayed as plain text, preventing shared-calendar
+  labels from loading embedded HTML resources.
 - Open note file and web links with Windows default applications when running under WSL;
   report launcher failures instead of silently ignoring them.
 - Fixed prematurely truncated tab titles across Windows, Linux and macOS.

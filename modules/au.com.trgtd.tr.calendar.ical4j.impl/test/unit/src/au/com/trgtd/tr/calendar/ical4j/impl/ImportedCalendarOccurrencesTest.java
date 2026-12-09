@@ -11,6 +11,7 @@ import java.util.TimeZone;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import tr.model.Data;
+import tr.model.DataLookup;
 import tr.model.action.Action;
 import tr.model.action.ActionStateScheduled;
 import tr.model.action.ImportedCalendarOccurrences;
@@ -68,11 +69,52 @@ public class ImportedCalendarOccurrencesTest {
                 occurrences.get(2).identity());
         assertEquals(date("2026-04-03T08:00:00Z"), occurrences.get(3).start());
         assertFalse(occurrences.get(0).allDay());
-        action.setDone(true);
-        assertEquals(occurrences, ImportedCalendarOccurrences.between(action,
-                date("2026-03-27T09:30:00Z"), date("2026-04-04T00:00:00Z")));
+        assertNotNull(action.getRecurrence());
         assertTrue(ImportedCalendarOccurrences.between(action, date("2026-03-27T10:00:00Z"),
                 date("2026-03-31T08:00:00Z")).isEmpty());
+    }
+
+    @Test
+    public void completionGeneratesOneNextActionUntilSeriesEnds() throws Exception {
+        Data original = DataLookup.instance().lookup(Data.class);
+        Data data = new Data();
+        DataLookup.instance().setData(data);
+        try {
+            String ics = """
+                    BEGIN:VCALENDAR
+                    VERSION:2.0
+                    BEGIN:VEVENT
+                    UID:completion@test
+                    DTSTART;TZID=Europe/Stockholm:20260327T100000
+                    DTEND;TZID=Europe/Stockholm:20260327T110000
+                    RRULE:FREQ=DAILY;COUNT=4
+                    EXDATE;TZID=Europe/Stockholm:20260328T100000
+                    SUMMARY:Recurring
+                    END:VEVENT
+                    END:VCALENDAR
+                    """;
+            ICalendarImporter.importCalendar(data, new ByteArrayInputStream(ics.getBytes(StandardCharsets.UTF_8)),
+                    date("2026-03-01T00:00:00Z"));
+            Action first = data.getRootActions().getChildren(Action.class).get(0);
+            var recurrence = first.getRecurrence();
+            assertNotNull(recurrence);
+            first.setDone(true);
+            var actions = data.getRootActions().getChildren(Action.class);
+            assertEquals(2, actions.size());
+            Action second = actions.get(1);
+            assertSame(recurrence, second.getRecurrence());
+            assertEquals(date("2026-03-29T08:00:00Z"), ((ActionStateScheduled) second.getState()).getDate());
+            assertEquals(2, ImportedCalendarOccurrences.between(second,
+                    date("2026-03-01T00:00:00Z"), date("2026-04-01T00:00:00Z")).size());
+            second.setDone(true);
+            Action third = data.getRootActions().getChildren(Action.class).get(2);
+            assertEquals(date("2026-03-30T08:00:00Z"), ((ActionStateScheduled) third.getState()).getDate());
+            third.setDone(true);
+            assertEquals(3, data.getRootActions().getChildren(Action.class).size());
+            assertTrue(data.getRootActions().getChildren(Action.class).stream().allMatch(Action::isDone));
+        } finally {
+            DataLookup.instance().setData(original);
+        }
     }
 
     @Test

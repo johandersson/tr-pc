@@ -32,7 +32,6 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.UIManager;
 import net.miginfocom.swing.MigLayout;
 
 /**
@@ -43,13 +42,12 @@ import net.miginfocom.swing.MigLayout;
 public class WeekPanel extends JPanel {
     
     private interface Fonts {
-        Font DATE_NORMAL = UIManager.getFont("Label.font").deriveFont(Font.PLAIN).deriveFont(12.0f);
-        Font DATE_TODAY = UIManager.getFont("Label.font").deriveFont(Font.PLAIN).deriveFont(12.0f);
+        Font DATE_NORMAL = au.com.trgtd.tr.cal.utils.Fonts.DAY_TITLE;
+        Font DATE_TODAY = DATE_NORMAL;
     }
     private interface Colors {
-        Color BLUE_3 = new Color(0, 104, 139);        
-        Color DATE_NORMAL = Color.GRAY;
-        Color DATE_TODAY = BLUE_3;
+        Color DATE_NORMAL = CalendarStyle.TEXT;
+        Color DATE_TODAY = Color.WHITE;
     }    
     
     private final DateFormat DF = new SimpleDateFormat(" d EEEE");
@@ -79,7 +77,7 @@ public class WeekPanel extends JPanel {
         }
 
         setOpaque(false);
-        setLayout(new MigLayout("fill", "0[40!]0[fill, grow]0", "0[]0[grow]3[grow]0"));        
+        setLayout(new MigLayout("fill", "0[64!]0[fill, grow]0", "0[]0[grow]3[grow]0"));
         add(panelDates, "skip, grow, wrap");
         add(panelLists, "skip, grow, wrap");
         add(panelTimes, "align right, growy");
@@ -91,10 +89,12 @@ public class WeekPanel extends JPanel {
         for (Day day = firstDay; !day.after(lastDay); day = day.next()) {
             if (DateUtils.isToday(day.getDate())) {               
                 dateLabels[i].setFont(Fonts.DATE_TODAY);
-                dateLabels[i].setForeground(Colors.DATE_TODAY);            
+                dateLabels[i].setForeground(Colors.DATE_TODAY);
+                dateLabels[i].setBackground(CalendarStyle.ACCENT);
             } else {
                 dateLabels[i].setFont(Fonts.DATE_NORMAL);
-                dateLabels[i].setForeground(Colors.DATE_NORMAL);            
+                dateLabels[i].setForeground(Colors.DATE_NORMAL);
+                dateLabels[i].setBackground(CalendarStyle.HEADER);
             }
             dateLabels[i++].setDate(day.getDate());
         }        
@@ -122,6 +122,9 @@ public class WeekPanel extends JPanel {
         private Date date;
         public DateLabel() {
             super(" ");
+            setOpaque(true);
+            setHorizontalAlignment(JLabel.CENTER);
+            setBorder(javax.swing.BorderFactory.createEmptyBorder(9, 3, 9, 3));
         }
         public Date getDate() {
             return date;

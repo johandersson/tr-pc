@@ -43,10 +43,10 @@ public class YearMonthPanel extends JPanel {
 
     public interface Fonts {
         final Font NORMAL = UIManager.getFont("Label.font");
-        final Font DATE = NORMAL.deriveFont(10.0f);
+        final Font DATE = au.com.trgtd.tr.cal.utils.Fonts.EVENT_TEXT;
         final Font TEXT = NORMAL.deriveFont(10.0f);
         final Font MORE = NORMAL.deriveFont(10.0f).deriveFont(Font.ITALIC);
-        final Font MONTH = NORMAL.deriveFont(12.0f).deriveFont(Font.BOLD);
+        final Font MONTH = au.com.trgtd.tr.cal.utils.Fonts.DAY_NUMBER.deriveFont(Font.BOLD);
     }
     private final static DateFormat DF_MONTH_FULL = new SimpleDateFormat("MMMM");
     private final static DateFormat DF_DAY_MED = new SimpleDateFormat("EEE");
@@ -160,13 +160,13 @@ public class YearMonthPanel extends JPanel {
         int l = col == 0 ? 1 : 0; // left only if first column
         int b = 1;
         int r = 1;
-        return BorderFactory.createMatteBorder(t, l, b, r, Color.LIGHT_GRAY);
+        return BorderFactory.createMatteBorder(t, l, b, r, CalendarStyle.LINE);
     }
 
     private JPanel makeMonthTitle() {
         JLabel label = new JLabel(" " + DF_MONTH_FULL.format(date));
         label.setOpaque(false);
-        label.setForeground(Color.GRAY);
+        label.setForeground(CalendarStyle.ACCENT);
         label.setFont(Fonts.MONTH);
 
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -187,7 +187,7 @@ public class YearMonthPanel extends JPanel {
     private JLabel makeDayTitle(Date date) {
         JLabel label = new JLabel(DF_DAY_MED.format(date), JLabel.CENTER);
         label.setOpaque(false);
-        label.setForeground(Color.GRAY);
+        label.setForeground(CalendarStyle.MUTED);
         label.setFont(Fonts.DATE);
         return label;
     }

@@ -43,13 +43,10 @@ import javax.swing.JLayeredPane;
 public class DayGridPanel extends JLayeredPane {
 
     private interface Colors {
-        Color AZURE_X = new Color(241, 255, 255);
-        Color BRDR_LINE = new Color(8 * 26, 8 * 26, 8 * 26);
-        Color HOUR_LINE = new Color(8 * 26, 8 * 26, 8 * 26);
-        Color MINS_LINE = new Color(8 * 28, 8 * 28, 8 * 28);
-        Color TODAYS_BG = AZURE_X;
-        Color NORMAL_BG = Color.WHITE;
-        Color TIME_LINE = Color.RED;
+        Color BRDR_LINE = CalendarStyle.LINE;
+        Color HOUR_LINE = CalendarStyle.LINE;
+        Color MINS_LINE = new Color(232, 236, 245);
+        Color TIME_LINE = new Color(222, 68, 109);
     }
     private interface Strokes {
         Stroke DASH = new BasicStroke(1.0f, // Width
@@ -114,7 +111,7 @@ public class DayGridPanel extends JLayeredPane {
 
     private void setBackground() {
         Color oldBG = this.getBackground();
-        Color newBG = DateUtils.isToday(dateCtlr.getDate()) ? Colors.TODAYS_BG : Colors.NORMAL_BG;
+        Color newBG = CalendarStyle.dayBackground(dateCtlr.getDate());
         if (!Utils.equal(oldBG, newBG)) {
             setBackground(newBG);            
         }
@@ -279,7 +276,8 @@ public class DayGridPanel extends JLayeredPane {
         if (gridMins < 1) {
             return 0;
         }
-        return (int) Math.round((30 / gridMins) * getHeight());
+        return Math.max(getFontMetrics(au.com.trgtd.tr.cal.utils.Fonts.EVENT_TEXT).getHeight() + 8,
+                (int) Math.round((30 / gridMins) * getHeight()));
     }
     
     private int getGridHours() {
@@ -337,9 +335,11 @@ public class DayGridPanel extends JLayeredPane {
             y = (int) Math.round(h * hourHeight);
             y+= (int) Math.round(m * minHeight);
             g2.setColor(Colors.TIME_LINE);
-            g2.setStroke(Strokes.LINE);
-            g2.drawLine(0, y, W, y);            
+            g2.setStroke(new BasicStroke(2f));
+            g2.drawLine(0, y, W, y);
+            g2.fillOval(0, y - 4, 8, 8);
         }
+        g2.dispose();
     }
 
     private void paintAll() {

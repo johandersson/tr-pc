@@ -148,7 +148,10 @@ final class GoogleCalendarActions {
             }
             String label = calendar.primary()
                     ? MessageFormat.format(text("GoogleCalendar.primary"), name) : name;
-            JCheckBox box = new JCheckBox(label, calendar.primary());
+            JCheckBox box = new JCheckBox();
+            box.putClientProperty("html.disable", Boolean.TRUE);
+            box.setText(label);
+            box.setSelected(calendar.primary());
             boxes.add(box);
             choices.add(box);
         }
@@ -188,7 +191,7 @@ final class GoogleCalendarActions {
                         return;
                     }
                     ICalendarImporter.ImportResult result =
-                            ICalendarImporter.importCalendar(data, calendar, new Date(), false);
+                            ICalendarImporter.importSeriesCalendar(data, calendar, new Date(), false);
                     JOptionPane.showMessageDialog(WindowManager.getDefault().getMainWindow(),
                             MessageFormat.format(text("GoogleCalendar.result"),
                                     result.imported(), result.duplicates(), result.skipped()),

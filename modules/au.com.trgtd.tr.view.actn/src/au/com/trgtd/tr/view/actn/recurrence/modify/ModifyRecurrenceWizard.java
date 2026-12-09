@@ -30,6 +30,7 @@ import org.openide.WizardDescriptor;
 import tr.model.Data;
 import tr.model.DataLookup;
 import tr.model.action.Action;
+import tr.model.action.ActionStateScheduled;
 import tr.model.action.Recurrence;
 import tr.model.action.Recurrence.Basis;
 import tr.model.action.RecurrenceRemover;
@@ -65,6 +66,17 @@ public class ModifyRecurrenceWizard {
         }
         Recurrence recurrence = action.getRecurrence();
         if (recurrence == null) {
+            return;
+        }
+        if (recurrence.getImportedCalendarSeries() != null) {
+            int choice = javax.swing.JOptionPane.showConfirmDialog(null,
+                    org.openide.util.NbBundle.getMessage(ModifyRecurrenceWizard.class, "imported.recurrence.remove"),
+                    org.openide.util.NbBundle.getMessage(ModifyRecurrenceWizard.class, "modify.recurrence"),
+                    javax.swing.JOptionPane.YES_NO_OPTION, javax.swing.JOptionPane.QUESTION_MESSAGE);
+            if (choice == javax.swing.JOptionPane.YES_OPTION) {
+                action.setRecurrence(null);
+                ((ActionStateScheduled) action.getState()).setImportedCalendarSeries(null);
+            }
             return;
         }
         WizardDescriptor.Iterator<WizardDescriptor> iterator = new ModifyRecurrenceWizardIterator(action, recurrence);

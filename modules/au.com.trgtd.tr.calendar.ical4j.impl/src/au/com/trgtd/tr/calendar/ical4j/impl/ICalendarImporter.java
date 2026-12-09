@@ -57,6 +57,7 @@ import net.fortuna.ical4j.util.TimeZones;
 import tr.model.Data;
 import tr.model.action.Action;
 import tr.model.action.ActionStateScheduled;
+import tr.model.action.Recurrence;
 import tr.model.project.Project;
 
 final class ICalendarImporter {
@@ -115,7 +116,7 @@ final class ICalendarImporter {
                 TimeZoneRegistryFactory.getInstance().createRegistry()).build(input);
     }
 
-    private static ImportResult importSeriesCalendar(Data data,
+    static ImportResult importSeriesCalendar(Data data,
             net.fortuna.ical4j.model.Calendar calendar, Date now, boolean importHistoricalEvents) {
         Map<String, Boolean> existing = existingImportKeys(data);
         ComponentList ordinary = new ComponentList();
@@ -189,6 +190,10 @@ final class ICalendarImporter {
                     UID_MARKER_PREFIX + uid + "|series]"));
             ((ActionStateScheduled) action.getState()).setImportedCalendarSeries(raw);
             if (data.getRootActions().add(action)) {
+                Recurrence recurrence = new Recurrence(data.getNextID(), action);
+                recurrence.setBasis(Recurrence.Basis.DONE_DATE);
+                recurrence.setImportedCalendarSeries(raw);
+                action.setRecurrence(recurrence);
                 imported++;
                 existing.put(uid + "|series", false);
             } else {

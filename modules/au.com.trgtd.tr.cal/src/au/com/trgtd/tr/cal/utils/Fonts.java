@@ -29,12 +29,10 @@ public interface Fonts {
 
     public final Font NORMAL = UIManager.getFont("Label.font");
     
-//    public final Font EVENT_TIME = NORMAL.deriveFont(9.0f);
-//    public final Font EVENT_TEXT = NORMAL.deriveFont(9.0f);
-    public final Font EVENT_TIME = NORMAL.deriveFont(10.0f);
-    public final Font EVENT_TEXT = NORMAL.deriveFont(10.0f);
+    public final Font EVENT_TIME = NORMAL.deriveFont(Math.max(12.0f, NORMAL.getSize2D()));
+    public final Font EVENT_TEXT = EVENT_TIME;
     
-    public final Font DAY_TITLE  = NORMAL.deriveFont(10.0f).deriveFont(Font.BOLD);
-    public final Font DAY_NUMBER = NORMAL.deriveFont(12.0f);
+    public final Font DAY_TITLE  = EVENT_TEXT.deriveFont(Font.BOLD);
+    public final Font DAY_NUMBER = NORMAL.deriveFont(Math.max(14.0f, NORMAL.getSize2D()));
     
 }

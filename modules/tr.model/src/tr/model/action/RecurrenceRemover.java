@@ -135,6 +135,9 @@ public class RecurrenceRemover extends Thread {
             }
             if (removeAll || recurrence.getID() == recurrenceID) {
                 state.setRecurrence(null);
+                if (recurrence.getImportedCalendarSeries() != null) {
+                    state.setImportedCalendarSeries(null);
+                }
             }
         }
     }
