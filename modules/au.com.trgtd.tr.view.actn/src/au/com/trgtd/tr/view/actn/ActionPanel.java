@@ -40,7 +40,7 @@ import au.com.trgtd.tr.view.contexts.ContextsComboBoxModel;
 import au.com.trgtd.tr.view.criteria.EnergyComboBoxModel;
 import au.com.trgtd.tr.view.criteria.PriorityComboBoxModel;
 import au.com.trgtd.tr.view.criteria.TimeComboBoxModel;
-import au.com.trgtd.tr.view.notes.NotesViewField;
+import au.com.trgtd.tr.view.notes.NotesEditorPanel;
 import au.com.trgtd.tr.view.notes.NotesViewLabel;
 import au.com.trgtd.tr.view.topics.TopicsComboBox;
 import au.com.trgtd.tr.view.topics.TopicsComboBoxModel;
@@ -173,7 +173,7 @@ public final class ActionPanel extends JPanel implements Observer {
             energyCombo.setSelectedItem(null);
             priorityCombo.setSelectedItem(null);
             notesViewLabel.setNotable(null);
-            notesViewField.setNotable(null);
+            notesEditorPanel.setNotable(null);
             createdDateField.setDate(null);
             startDateField.setDate(null);
             dueDateField.setDate(null);
@@ -236,7 +236,7 @@ public final class ActionPanel extends JPanel implements Observer {
             energyCombo.setSelectedItem(action.getEnergy());
             priorityCombo.setSelectedItem(action.getPriority());
             notesViewLabel.setNotable(action);
-            notesViewField.setNotable(action);
+            notesEditorPanel.setNotable(action);
             createdDateField.setDate(action.getCreated());
             startDateField.setDate(action.getStartDate());
             dueDateField.setDate(action.getDueDate());
@@ -302,7 +302,7 @@ public final class ActionPanel extends JPanel implements Observer {
         }
 
         notesViewLabel.setEnabled(enabled);
-        notesViewField.setEnabled(enabled);
+        notesEditorPanel.setEnabled(enabled);
         createdDateLabel.setEnabled(enabled);
         createdDateField.setEnabled(enabled && ActionPrefs.isEditCreateDate());
         startDateLabel.setEnabled(enabled);
@@ -1022,10 +1022,10 @@ public final class ActionPanel extends JPanel implements Observer {
      */
     @Override
     public void update(Observable obs, Object arg) {
-        if (action == null) {
-            return;
-        }
         EventQueue.invokeLater(() -> {
+            if (action == null) {
+                return;
+            }
             // for postpone action date
             dueDateField.setDate(action.getDueDate());
             startDateField.setDate(action.getStartDate());
@@ -1112,7 +1112,9 @@ if (ass.getDate() == null) {
         timeCombo = new TRComboBox<>();
         priorityCombo = new TRComboBox<>();
         notesViewLabel = new NotesViewLabel();
-        notesViewField = new NotesViewField();
+        notesEditorPanel = new NotesEditorPanel();
+        notesEditorPanel.setPreferredSize(new Dimension(10, 120));
+        notesEditorPanel.setMinimumSize(new Dimension(10, 70));
         createdDateLabel = new TRLabel();
         startDateLabel = new TRLabel();
         dueDateLabel = new TRLabel();
@@ -1309,10 +1311,10 @@ if (ass.getDate() == null) {
 
         if (ViewUtils.isAquaLaF()) {
             panel.add(notesViewLabel, "align right top, gaptop 4, growy 0");
-            panel.add(notesViewField, "span, gapleft 3, gapright 3, align left, grow");
+            panel.add(notesEditorPanel, "span, gapleft 3, gapright 3, align left, grow");
         } else {
             panel.add(notesViewLabel, "align right top, growy 0");
-            panel.add(notesViewField, "span, align left, grow");
+            panel.add(notesEditorPanel, "span, align left, grow");
         }
 
         return panel;
@@ -1701,7 +1703,7 @@ if (ass.getDate() == null) {
     private DateField followupField;
     private TRLabel followupLabel;
     private NotesViewLabel notesViewLabel;
-    private NotesViewField notesViewField;
+    private NotesEditorPanel notesEditorPanel;
     private TRComboBox<Value> priorityCombo;
     private TRLabel priorityLabel;
     private TRButton recurrenceButton;

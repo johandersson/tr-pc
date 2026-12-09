@@ -56,6 +56,7 @@ import au.com.trgtd.tr.view.projects.AddActionAction;
 import au.com.trgtd.tr.view.projects.EditCookie;
 import au.com.trgtd.tr.view.projects.EditorTopComponent;
 import au.com.trgtd.tr.view.projects.ProjectNode;
+import au.com.trgtd.tr.view.projects.ProjectTreeSelection;
 import au.com.trgtd.tr.view.projects.ProjectiseAction;
 import au.com.trgtd.tr.view.ToggleHideDoneAction;
 
@@ -349,8 +350,8 @@ public class SingleActionsTopComponent extends Window
         requestVisible();
 
         try {
-            getTreeView().expandNode(rootNode);
-            manager.setSelectedNodes(new Node[]{node});
+            ProjectTreeSelection.reveal(getTreeView(), manager, node);
+            requestActive();
 
             ViewCookie cookie = node.getCookie(ViewCookie.class);
             if (cookie != null) {

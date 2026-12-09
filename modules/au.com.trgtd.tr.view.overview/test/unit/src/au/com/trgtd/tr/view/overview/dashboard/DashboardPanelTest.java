@@ -23,6 +23,7 @@ import java.awt.event.MouseWheelEvent;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
@@ -35,13 +36,335 @@ import tr.model.action.ActionStateDelegated;
 import tr.model.action.ActionStateInactive;
 import tr.model.action.ActionStateScheduled;
 import tr.model.action.ImportedCalendarOccurrences.Occurrence;
+import tr.model.context.Context;
 import tr.model.future.Future;
 import tr.model.project.Project;
 import tr.model.thought.Thought;
 import tr.model.topic.Topic;
 import static org.junit.Assert.*;
+import static org.junit.Assume.assumeFalse;
 
 public class DashboardPanelTest {
+
+    @Test
+    public void listedTextKeepsTheSameMetricsAcrossPlatformFontDefaults() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Data original = DataLookup.instance().lookup(Data.class);
+            java.awt.Font originalFont = javax.swing.UIManager.getFont("Label.font");
+            Object originalCustomSize = javax.swing.UIManager.get("customFontSize");
+            try {
+                Data data = new Data();
+                Action action = new Action(data);
+                action.setDescription("Consistent dashboard typography");
+                data.getRootActions().add(action);
+                DataLookup.instance().setData(data);
+                javax.swing.UIManager.put("customFontSize", 0);
+                java.awt.Dimension expectedSize = null;
+                for (java.awt.Font font : List.of(
+                        new java.awt.Font(java.awt.Font.DIALOG, java.awt.Font.PLAIN, 11),
+                        new java.awt.Font(java.awt.Font.DIALOG, java.awt.Font.BOLD, 15),
+                        new java.awt.Font(java.awt.Font.DIALOG, java.awt.Font.PLAIN, 13))) {
+                    javax.swing.UIManager.put("Label.font", font);
+                    DashboardPanel panel = new DashboardPanel();
+                    panel.refresh();
+                    JLabel row = labels(panel).stream()
+                            .filter(label -> label.getText().contains("Consistent dashboard typography"))
+                            .findFirst().orElseThrow();
+                    assertEquals(java.awt.Font.PLAIN, row.getFont().getStyle());
+                    assertEquals(12f, row.getFont().getSize2D(), 0f);
+                    if (expectedSize == null) {
+                        expectedSize = row.getPreferredSize();
+                    } else {
+                        assertEquals("Native default font weight/size must not change row layout",
+                                expectedSize, row.getPreferredSize());
+                    }
+                }
+                javax.swing.UIManager.put("customFontSize", 18);
+                DashboardPanel panel = new DashboardPanel();
+                panel.refresh();
+                JLabel row = labels(panel).stream()
+                        .filter(label -> label.getText().contains("Consistent dashboard typography"))
+                        .findFirst().orElseThrow();
+                assertEquals("Explicit application font sizing must remain available",
+                        18f, row.getFont().getSize2D(), 0f);
+            } finally {
+                javax.swing.UIManager.put("Label.font", originalFont);
+                javax.swing.UIManager.put("customFontSize", originalCustomSize);
+                DataLookup.instance().setData(original);
+            }
+        });
+    }
+
+    @Test
+    public void sectionCardsPaintSoftShadowsOutsideTheirBackground() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Data original = DataLookup.instance().lookup(Data.class);
+            try {
+                DataLookup.instance().setData(new Data());
+                DashboardPanel panel = new DashboardPanel();
+                panel.refresh();
+                for (String key : List.of("dashboard.attention", "dashboard.group.plan", "dashboard.group.act",
+                        "dashboard.group.followup", "dashboard.group.review")) {
+                    Component card = group(panel, key);
+                    card.setSize(320, 200);
+                    layout(card);
+                    java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(
+                            card.getWidth(), card.getHeight(), java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                    var graphics = image.createGraphics();
+                    try {
+                        card.paint(graphics);
+                    } finally {
+                        graphics.dispose();
+                    }
+                    assertEquals("The card surface must stop before the shadow gutter",
+                            card.getBackground().getRGB(), image.getRGB(8, 8));
+                    int maxShadowAlpha = 0;
+                    for (int y = 0; y < image.getHeight(); y++) {
+                        for (int x = 0; x < image.getWidth(); x++) {
+                            if (x >= image.getWidth() - 3 || y >= image.getHeight() - 3) {
+                                maxShadowAlpha = Math.max(maxShadowAlpha, image.getRGB(x, y) >>> 24);
+                            }
+                        }
+                    }
+                    assertTrue("A visible, low-opacity shadow must occupy the outer gutter: " + maxShadowAlpha,
+                            maxShadowAlpha > 0 && maxShadowAlpha <= 50);
+                    assertEquals("The outer corner must not become an opaque background rectangle",
+                            0, image.getRGB(image.getWidth() - 1, 0) >>> 24);
+                }
+            } finally {
+                DataLookup.instance().setData(original);
+            }
+        });
+    }
+
+    @Test
+    public void fileShortcutsOnlyAppearForReadReviewAndPreserveLabelsAndTargets() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Data original = DataLookup.instance().lookup(Data.class);
+            try {
+                Data data = new Data();
+                Action reading = new Action(data);
+                reading.setContext(data.getContextManager().list().stream()
+                        .filter(context -> context.hasName("Read/Review")).findFirst().orElseThrow());
+                reading.setDescription("File-reading action");
+                reading.setNotes("[file:///C:/Documents/Review guide.pdf|Review <PDF>]\n"
+                        + "file:/tmp/review.txt\n"
+                        + "[file://server/shared/Guide%20notes.pdf|Team guide]\n"
+                        + "[file:///C:/Documents/Review%20guide.pdf|Duplicate]\n"
+                        + "https://example.com/read\n"
+                        + "file:relative.txt file:// file:/tmp/%ZZ notes://private");
+                data.getRootActions().add(reading);
+                Action other = new Action(data);
+                other.setDescription("Online action");
+                other.setContext(data.getContextManager().list().stream()
+                        .filter(context -> context.hasName("Online")).findFirst().orElseThrow());
+                other.setNotes(reading.getNotes());
+                data.getRootActions().add(other);
+                DataLookup.instance().setData(data);
+                List<String> opened = new ArrayList<>();
+                List<Action> selected = new ArrayList<>();
+                DashboardPanel panel = new DashboardPanel(uri -> fail("Not a call"), selected::add,
+                        future -> fail("Not a someday item"), opened::add);
+                panel.refresh();
+                List<JLabel> shortcuts = fileShortcuts(panel);
+                assertEquals("Only distinct valid Read/Review file links should appear", 3, shortcuts.size());
+                assertEquals("Web shortcuts must still appear alongside file shortcuts", 1, webShortcuts(panel).size());
+                assertTrue(shortcuts.stream().anyMatch(label -> label.getText().contains("Review &lt;PDF&gt;")));
+                for (JLabel shortcut : shortcuts) {
+                    click(shortcut);
+                }
+                assertEquals(List.of("file:///C:/Documents/Review%20guide.pdf", "file:/tmp/review.txt",
+                        "file://server/shared/Guide%20notes.pdf"), opened);
+                assertTrue("File shortcuts must not navigate away from the dashboard", selected.isEmpty());
+                reading.setContext(Context.getDefault());
+                panel.refresh();
+                assertTrue(fileShortcuts(panel).isEmpty());
+                click(labels(panel).stream().filter(label -> label.getText().contains("File-reading action"))
+                        .findFirst().orElseThrow());
+                assertEquals(List.of(reading), selected);
+            } finally {
+                DataLookup.instance().setData(original);
+            }
+        });
+    }
+
+    @Test
+    public void browserShortcutsAreOnlyShownForReadReviewAndKeepTaskNavigation() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Data original = DataLookup.instance().lookup(Data.class);
+            try {
+                Data data = new Data();
+                Action reading = new Action(data);
+                reading.setContext(data.getContextManager().list().stream()
+                        .filter(context -> context.hasName("Read/Review")).findFirst().orElseThrow());
+                reading.setDescription("Read https://example.com/guide?x=1&y=2");
+                reading.setNotes("https://example.com/guide?x=1&y=2\n"
+                        + "[http://example.org/review|Review <guide>]\n"
+                        + "file:/tmp/private.txt notes://private javascript:alert(1)\n"
+                        + "http:///missing-host https://example.com/%ZZ");
+                data.getRootActions().add(reading);
+                for (String name : List.of("Online", "Calls")) {
+                    Action other = new Action(data);
+                    other.setDescription("Other " + name + " task");
+                    other.setNotes("https://example.com/not-read-review");
+                    other.setContext(data.getContextManager().list().stream()
+                            .filter(context -> context.hasName(name)).findFirst().orElseThrow());
+                    data.getRootActions().add(other);
+                }
+                DataLookup.instance().setData(data);
+                List<String> opened = new ArrayList<>();
+                List<Action> selected = new ArrayList<>();
+                DashboardPanel panel = new DashboardPanel(uri -> fail("Not a call"), selected::add,
+                        future -> fail("Not a someday item"), opened::add);
+                panel.refresh();
+                List<JLabel> shortcuts = webShortcuts(panel);
+                assertEquals("Only the two distinct reading URLs should be browser shortcuts", 2, shortcuts.size());
+                assertTrue(shortcuts.stream().anyMatch(label -> label.getText().contains("Review &lt;guide&gt;")));
+                for (JLabel shortcut : shortcuts) {
+                    click(shortcut);
+                }
+                assertEquals(List.of("https://example.com/guide?x=1&y=2", "http://example.org/review"), opened);
+                assertTrue("Browser shortcuts must not navigate away from the dashboard", selected.isEmpty());
+                click(labels(panel).stream().filter(label -> label.getText().contains("Read https://"))
+                        .findFirst().orElseThrow());
+                assertEquals(List.of(reading), selected);
+                ActionStateScheduled scheduled = new ActionStateScheduled();
+                scheduled.setDate(java.util.Date.from(java.time.LocalDate.now().plusDays(1)
+                        .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()));
+                reading.setState(scheduled);
+                panel.refresh();
+                assertEquals("Scheduled Read/Review rows must use the same shortcut policy",
+                        2, webShortcuts(panel).size());
+            } finally {
+                DataLookup.instance().setData(original);
+            }
+        });
+    }
+
+    @Test
+    public void changingAwayFromReadReviewRemovesShortcutsButKeepsTheTaskClickable() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Data original = DataLookup.instance().lookup(Data.class);
+            try {
+                Data data = new Data();
+                Context reading = data.getContextManager().list().stream()
+                        .filter(context -> context.hasName("Read/Review")).findFirst().orElseThrow();
+                reading.setName(" @rEaD/ReViEw ");
+                Action action = new Action(data);
+                action.setContext(reading);
+                action.setDescription("Context-changing action");
+                action.setNotes("[https://example.com/read|Read this]");
+                data.getRootActions().add(action);
+                DataLookup.instance().setData(data);
+                List<Action> selected = new ArrayList<>();
+                DashboardPanel panel = new DashboardPanel(uri -> {}, selected::add, future -> {},
+                        url -> fail("Do not launch a browser"));
+                panel.refresh();
+                assertEquals(1, webShortcuts(panel).size());
+                action.setContext(Context.getDefault());
+                panel.refresh();
+                assertTrue(webShortcuts(panel).isEmpty());
+                click(labels(panel).stream().filter(label -> label.getText().contains("Context-changing action"))
+                        .findFirst().orElseThrow());
+                assertEquals(List.of(action), selected);
+            } finally {
+                DataLookup.instance().setData(original);
+            }
+        });
+    }
+
+    @Test
+    public void hoveringLinksDoesNotMoveDashboardCardsOrRows() throws Exception {
+        assumeFalse(java.awt.GraphicsEnvironment.isHeadless());
+        SwingUtilities.invokeAndWait(() -> {
+            Data original = DataLookup.instance().lookup(Data.class);
+            JFrame frame = new JFrame();
+            try {
+                Data data = new Data();
+                Project project = new Project(data);
+                project.setDescription("Web planning");
+                data.getRootProjects().add(project);
+                Action action = new Action(data);
+                action.setDescription("Open https://example.com/calendar?view=week&filter=all "
+                        + "and review upcoming appointments");
+                project.add(action);
+                DataLookup.instance().setData(data);
+                DashboardPanel panel = new DashboardPanel(uri -> {}, selected -> {}, future -> {});
+                panel.refresh();
+                JScrollPane scroll = new JScrollPane(panel);
+                frame.add(scroll);
+                frame.setVisible(true);
+                for (int width : new int[]{1000, 600, 480}) {
+                    frame.setSize(width, 600);
+                    frame.validate();
+                    paintDashboard(scroll, panel);
+                    // Painting establishes the wrapped HTML rows' size hints.
+                    scroll.validate();
+                    layout(panel);
+                    List<Component> observed = new ArrayList<>(labels(panel));
+                    for (String key : List.of("dashboard.group.plan", "dashboard.group.act",
+                            "dashboard.group.followup", "dashboard.group.review")) {
+                        observed.add(group(panel, key));
+                    }
+                    var bounds = observed.stream().map(component -> boundsIn(component, panel)).toList();
+                    List<JLabel> links = labels(panel).stream()
+                            .filter(label -> label.getCursor().getType() == java.awt.Cursor.HAND_CURSOR)
+                            .toList();
+                    assertTrue(links.stream().anyMatch(label -> label.getText().contains("https://")));
+                    for (JLabel link : links) {
+                        for (int event : new int[]{MouseEvent.MOUSE_ENTERED, MouseEvent.MOUSE_EXITED}) {
+                            link.dispatchEvent(new MouseEvent(link, event,
+                                    System.currentTimeMillis(), 0, 1, 1, 0, false));
+                            paintDashboard(scroll, panel);
+                            for (int i = 0; i < observed.size(); i++) {
+                                assertEquals("Hovering " + link.getText() + " at width " + width
+                                        + " must not move " + observed.get(i).getClass().getSimpleName(),
+                                        bounds.get(i), boundsIn(observed.get(i), panel));
+                            }
+                        }
+                    }
+                }
+            } finally {
+                frame.dispose();
+                DataLookup.instance().setData(original);
+            }
+        });
+    }
+
+    @Test
+    public void logicalGroupsStayInTwoEqualColumnsWithinTheViewport() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Data original = DataLookup.instance().lookup(Data.class);
+            try {
+                DataLookup.instance().setData(new Data());
+                DashboardPanel panel = new DashboardPanel();
+                panel.refresh();
+                JScrollPane scroll = new JScrollPane(panel);
+                for (int width : new int[]{1000, 600, 480}) {
+                    scroll.setSize(width, 600);
+                    scroll.doLayout();
+                    scroll.getViewport().doLayout();
+                    layout(panel);
+                    var plan = boundsIn(group(panel, "dashboard.group.plan"), panel);
+                    var act = boundsIn(group(panel, "dashboard.group.act"), panel);
+                    var followUp = boundsIn(group(panel, "dashboard.group.followup"), panel);
+                    var review = boundsIn(group(panel, "dashboard.group.review"), panel);
+                    assertEquals(plan.x, act.x);
+                    assertEquals(followUp.x, review.x);
+                    assertEquals(plan.y, followUp.y);
+                    assertEquals(plan.width, followUp.width);
+                    assertTrue(plan.x + plan.width < followUp.x);
+                    assertTrue(plan.y + plan.height < act.y);
+                    assertTrue(followUp.y + followUp.height < review.y);
+                    assertTrue(review.x + review.width <= scroll.getViewport().getExtentSize().width);
+                    assertEquals(scroll.getViewport().getExtentSize().width, panel.getWidth());
+                    assertFalse(scroll.getHorizontalScrollBar().isVisible());
+                }
+            } finally {
+                DataLookup.instance().setData(original);
+            }
+        });
+    }
 
     @Test
     public void topicSquaresUseBackgroundColorAndKeepRowNavigation() throws Exception {
@@ -179,7 +502,7 @@ public class DashboardPanelTest {
                 scroll.setSize(480, 260);
                 scroll.doLayout();
                 scroll.getViewport().doLayout();
-                panel.doLayout();
+                layout(panel);
                 assertTrue(scroll.getVerticalScrollBar().isVisible());
                 for (int type : new int[]{MouseWheelEvent.WHEEL_UNIT_SCROLL, MouseWheelEvent.WHEEL_BLOCK_SCROLL}) {
                     scroll.getVerticalScrollBar().setValue(0);
@@ -206,8 +529,8 @@ public class DashboardPanelTest {
                 panel.refresh();
                 for (String key : List.of("dashboard.calls", "dashboard.calls.none")) {
                     String text = NbBundle.getMessage(DashboardPanel.class, key);
-                    assertTrue(key, List.of(panel.getComponents()).stream()
-                            .anyMatch(c -> c instanceof JLabel label && label.getText().contains(text)));
+                    assertTrue(key, labels(panel).stream()
+                            .anyMatch(label -> label.getText().contains(text)));
                 }
             } finally {
                 DataLookup.instance().setData(original);
@@ -236,7 +559,7 @@ public class DashboardPanelTest {
                 panel.refresh();
                 boolean inCalls = false;
                 int rows = 0;
-                for (Component component : panel.getComponents()) {
+                for (Component component : labels(panel)) {
                     if (component instanceof JLabel label) {
                         if (label.getText().equals(NbBundle.getMessage(
                                 DashboardPanel.class, "dashboard.calls") + " (15)")) {
@@ -272,8 +595,8 @@ public class DashboardPanelTest {
                 for (String key : List.of("dashboard.waiting", "dashboard.waiting.none",
                         "dashboard.someday", "dashboard.someday.none")) {
                     String text = NbBundle.getMessage(DashboardPanel.class, key);
-                    assertTrue(key, List.of(panel.getComponents()).stream()
-                            .anyMatch(c -> c instanceof JLabel label && label.getText().contains(text)));
+                    assertTrue(key, labels(panel).stream()
+                            .anyMatch(label -> label.getText().contains(text)));
                 }
             } finally {
                 DataLookup.instance().setData(original);
@@ -299,7 +622,7 @@ public class DashboardPanelTest {
                 DashboardPanel panel = new DashboardPanel(uri -> {}, action -> {}, selected::add);
                 panel.refresh();
                 int rows = 0;
-                for (Component component : panel.getComponents()) {
+                for (Component component : labels(panel)) {
                     if (component instanceof JLabel label && (label.getText().contains("Waiting &lt;&amp;&gt;")
                             || label.getText().contains("Someday &lt;&amp;&gt;"))) {
                         rows++;
@@ -332,7 +655,7 @@ public class DashboardPanelTest {
                 DashboardPanel panel = new DashboardPanel();
                 panel.refresh();
                 assertEquals(8, countSomedayRows(panel));
-                for (Component component : panel.getComponents()) {
+                for (Component component : labels(panel)) {
                     if (component instanceof JLabel label && label.getText().contains(
                             NbBundle.getMessage(DashboardPanel.class, "dashboard.show.all", 12))) {
                         click(label);
@@ -347,8 +670,8 @@ public class DashboardPanelTest {
     }
 
     private static long countSomedayRows(DashboardPanel panel) {
-        return List.of(panel.getComponents()).stream()
-                .filter(c -> c instanceof JLabel label && label.getText().contains("Someday-row-")).count();
+        return labels(panel).stream()
+                .filter(label -> label.getText().contains("Someday-row-")).count();
     }
 
     @Test
@@ -370,7 +693,7 @@ public class DashboardPanelTest {
                 boolean inCalls = false;
                 int phoneLinks = 0;
                 boolean actionLink = false;
-                for (Component component : panel.getComponents()) {
+                for (Component component : labels(panel)) {
                     if (component instanceof JLabel label) {
                         if (label.getText().equals(NbBundle.getMessage(DashboardPanel.class, "dashboard.calls") + " (1)")) {
                             inCalls = true;
@@ -406,7 +729,7 @@ public class DashboardPanelTest {
                 DashboardPanel panel = new DashboardPanel(uri -> fail("Not a call"), selected::add,
                         future -> fail("Not a someday item"));
                 panel.refresh();
-                for (Component component : panel.getComponents()) {
+                for (Component component : labels(panel)) {
                     if (component instanceof JLabel label && label.getText().contains("Navigate to Do ASAP")) {
                         click(label);
                     }
@@ -435,7 +758,7 @@ public class DashboardPanelTest {
                 DashboardPanel panel = new DashboardPanel(uri -> fail("Not a call"), selected::add, future -> fail("Not a someday item"));
                 panel.refresh();
 
-                for (Component component : panel.getComponents()) {
+                for (Component component : labels(panel)) {
                     if (component instanceof JLabel label
                             && label.getText().contains("Scheduled dashboard action")) {
                         click(label);
@@ -562,6 +885,49 @@ public class DashboardPanelTest {
         return labels;
     }
 
+    private static List<JLabel> webShortcuts(DashboardPanel panel) {
+        return labels(panel).stream().filter(label -> label.getToolTipText() != null
+                && (label.getToolTipText().startsWith("http://")
+                || label.getToolTipText().startsWith("https://"))).toList();
+    }
+
+    private static List<JLabel> fileShortcuts(DashboardPanel panel) {
+        return labels(panel).stream().filter(label -> label.getToolTipText() != null
+                && label.getToolTipText().regionMatches(true, 0, "file:", 0, 5)).toList();
+    }
+
+    private static Component group(DashboardPanel panel, String key) {
+        String title = NbBundle.getMessage(DashboardPanel.class, key);
+        return labels(panel).stream().filter(label -> label.getText().equals(title))
+                .findFirst().orElseThrow().getParent();
+    }
+
+    private static java.awt.Rectangle boundsIn(Component component, Component ancestor) {
+        return SwingUtilities.convertRectangle(component.getParent(), component.getBounds(), ancestor);
+    }
+
+    private static void layout(Component component) {
+        if (component instanceof java.awt.Container container) {
+            container.doLayout();
+            for (Component child : container.getComponents()) {
+                layout(child);
+            }
+        }
+    }
+
+    private static void paintDashboard(JScrollPane scroll, DashboardPanel panel) {
+        scroll.validate();
+        layout(panel);
+        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(
+                panel.getWidth(), panel.getHeight(), java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        var graphics = image.createGraphics();
+        try {
+            panel.paint(graphics);
+        } finally {
+            graphics.dispose();
+        }
+    }
+
     @Test
     public void attentionJumpShowsStalledProjectRowsNotJustTheHeading() throws Exception {
         Data[] original = new Data[1];
@@ -590,24 +956,24 @@ public class DashboardPanelTest {
                 pane.setSize(480, 260);
                 pane.doLayout();
                 pane.getViewport().doLayout();
-                panel.doLayout();
+                layout(panel);
                 String stalledHeading = NbBundle.getMessage(DashboardPanel.class, "dashboard.stalled") + " (15)";
                 heading[0] = labels(panel).stream()
                         .filter(label -> label.getText().equals(stalledHeading)).findFirst().orElseThrow();
                 firstProject[0] = labels(panel).stream()
                         .filter(label -> label.getText().contains("Stalled-row-")).findFirst().orElseThrow();
-                assertTrue(heading[0].getY() > pane.getViewport().getExtentSize().height);
+                assertTrue(boundsIn(heading[0], panel).y > pane.getViewport().getExtentSize().height);
                 String warning = NbBundle.getMessage(DashboardPanel.class, "dashboard.attention.stalled");
                 click(labels(panel).stream().filter(label -> label.getText().contains(warning))
                         .findFirst().orElseThrow());
             });
             SwingUtilities.invokeAndWait(() -> {
                 var viewport = scroll[0].getViewport();
-                int expectedY = Math.min(heading[0].getY(),
+                int expectedY = Math.min(boundsIn(heading[0], dashboard[0]).y,
                         dashboard[0].getHeight() - viewport.getExtentSize().height);
                 assertEquals(expectedY, viewport.getViewPosition().y);
                 assertTrue("The first project must be fully visible",
-                        viewport.getViewRect().contains(firstProject[0].getBounds()));
+                        viewport.getViewRect().contains(boundsIn(firstProject[0], dashboard[0])));
             });
         } finally {
             SwingUtilities.invokeAndWait(() -> DataLookup.instance().setData(original[0]));
@@ -645,7 +1011,8 @@ public class DashboardPanelTest {
                     assertEquals(collapsed ? 10 : count, rows.size());
                     assertEquals(collapsed, showAll != null);
                     if (collapsed) {
-                        assertTrue(panel.getComponentZOrder(showAll) > panel.getComponentZOrder(rows.getLast()));
+                        assertTrue(showAll.getParent().getComponentZOrder(showAll)
+                                > showAll.getParent().getComponentZOrder(rows.getLast()));
                         click(showAll);
                         rows = nextActionRows(panel);
                         assertEquals(count, rows.size());
@@ -662,7 +1029,7 @@ public class DashboardPanelTest {
 
     private static List<JLabel> nextActionRows(DashboardPanel panel) {
         List<JLabel> rows = new ArrayList<>();
-        for (Component component : panel.getComponents()) {
+        for (Component component : labels(panel)) {
             if (component instanceof JLabel label && label.getText().contains("Next-action-row-")) {
                 assertTrue(label.getText().contains("&lt;&amp;&gt;"));
                 assertTrue(label.getMouseListeners().length > 0);
@@ -674,7 +1041,7 @@ public class DashboardPanelTest {
 
     private static JLabel showAllLink(DashboardPanel panel, int count) {
         String text = NbBundle.getMessage(DashboardPanel.class, "dashboard.show.all", count);
-        for (Component component : panel.getComponents()) {
+        for (Component component : labels(panel)) {
             if (component instanceof JLabel label && label.getText().contains(text)) {
                 return label;
             }

@@ -30,6 +30,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.FocusListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -42,9 +43,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Logger;
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import org.openide.awt.Toolbar;
 import org.openide.util.Lookup;
 import org.openide.util.NbBundle;
+import tr.model.Item.Notable;
 
 /**
  * Component for editable text with hyper-link code recognition and rendering.
@@ -56,6 +60,22 @@ public final class NotesEditorPanel extends JPanel {
     /** Constructs a new instance. */
     public NotesEditorPanel() {
         notesField = new NotesEditorField();
+        notesField.addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent event) {
+                notesChanged();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent event) {
+                notesChanged();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent event) {
+                notesChanged();
+            }
+        });
         notesField.addKeyListener(new NotesKeyListener());
         dateAction = new DateAction();
         editAction = new EditAction();
@@ -338,6 +358,44 @@ public final class NotesEditorPanel extends JPanel {
         notesField.scrollToTop();
     }
 
+    /** Binds inline edits to an item; a null item clears and disables the editor. */
+    public void setNotable(Notable notable) {
+        if (this.notable == notable && notable != null) {
+            return;
+        }
+        if (this.notable != null) {
+            this.notable.removePropertyChangeListener(Notable.PROP_NOTES, notesListener);
+        }
+        this.notable = notable;
+        if (notable != null) {
+            notable.addPropertyChangeListener(Notable.PROP_NOTES, notesListener);
+        }
+        updatingNotes = true;
+        try {
+            reset(notable == null ? "" : notable.getNotes());
+        } finally {
+            updatingNotes = false;
+        }
+        setEnabled(notable != null);
+    }
+
+    private void notesChanged() {
+        if (!updatingNotes && notable != null) {
+            notable.setNotes(getText());
+        }
+    }
+
+    private void refreshBoundNotes() {
+        if (notable != null && !getText().equals(notable.getNotes())) {
+            updatingNotes = true;
+            try {
+                setText(notable.getNotes());
+            } finally {
+                updatingNotes = false;
+            }
+        }
+    }
+
     /**
      * Enables or disables the field.
      * @param enabled If true the field is enabled otherwise it is disabled.
@@ -401,4 +459,9 @@ public final class NotesEditorPanel extends JPanel {
     private final Action dateAction;
     private final Action timeAction;
     private final JToolBar toolbar;
+    private Notable notable;
+    private boolean updatingNotes;
+    // Model notifications can arrive during a document edit or from a background import.
+    private final PropertyChangeListener notesListener =
+            event -> SwingUtilities.invokeLater(this::refreshBoundNotes);
 }

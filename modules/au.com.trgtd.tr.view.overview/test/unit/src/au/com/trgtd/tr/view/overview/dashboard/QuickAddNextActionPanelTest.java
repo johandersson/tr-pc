@@ -13,6 +13,7 @@ import java.awt.event.FocusEvent;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -23,6 +24,7 @@ import java.util.concurrent.TimeUnit;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTextArea;
@@ -317,6 +319,35 @@ public class QuickAddNextActionPanelTest {
             assertEquals(1, data.getRootActions().size());
             assertEquals(2, data.getThoughtManager().size());
             assertEquals(1, refreshes[0]);
+        });
+    }
+
+    @Test
+    public void activatingOverviewDoesNotRemoveAPressedDashboardLink() throws Exception {
+        assumeFalse(GraphicsEnvironment.isHeadless());
+        withData(data -> {
+            Action action = new Action(data);
+            action.setDescription("Keep this dashboard link attached");
+            data.getRootActions().add(action);
+            OverviewTopComponent overview = OverviewTopComponent.getDefault();
+            JFrame frame = new JFrame();
+            try {
+                frame.add(overview);
+                frame.setSize(1100, 800);
+                frame.setVisible(true);
+                DashboardPanel dashboard = find(overview, DashboardPanel.class).get(0);
+                dashboard.refresh();
+                JLabel link = find(dashboard, JLabel.class).stream()
+                        .filter(label -> label.getText().contains(action.getDescription()))
+                        .findFirst().orElseThrow();
+                link.dispatchEvent(new MouseEvent(link, MouseEvent.MOUSE_PRESSED,
+                        System.currentTimeMillis(), 0, 1, 1, 1, false, MouseEvent.BUTTON1));
+                overview.componentActivated();
+                assertTrue("Activation must not replace the link before the mouse is released",
+                        SwingUtilities.isDescendingFrom(link, dashboard));
+            } finally {
+                frame.dispose();
+            }
         });
     }
 

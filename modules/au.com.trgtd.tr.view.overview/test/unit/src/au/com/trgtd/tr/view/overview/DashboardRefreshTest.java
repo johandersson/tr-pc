@@ -224,8 +224,15 @@ public class DashboardRefreshTest {
     }
 
     private boolean hasLabelContaining(String text) {
-        for (Component component : dashboard.getComponents()) {
+        return hasLabelContaining(dashboard, text);
+    }
+
+    private static boolean hasLabelContaining(Container parent, String text) {
+        for (Component component : parent.getComponents()) {
             if (component instanceof JLabel label && label.getText().contains(text)) {
+                return true;
+            }
+            if (component instanceof Container container && hasLabelContaining(container, text)) {
                 return true;
             }
         }

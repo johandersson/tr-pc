@@ -29,6 +29,7 @@ import java.util.logging.Logger;
 import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
+import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.EditorKit;
 import javax.swing.text.html.HTMLEditorKit;
@@ -136,6 +137,10 @@ final class NotesEditorField extends JScrollPane {
         if (isHTMLMode()) {
             htmlField.setText(text);
         }
+    }
+
+    void addDocumentListener(DocumentListener listener) {
+        textField.getDocument().addDocumentListener(listener);
     }
 
     public void insert(String text) {

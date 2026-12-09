@@ -455,6 +455,9 @@ public class ProjectNode extends AbstractNode implements Observer, EditCookie,
      */
     @Override
     public Node find(Action findAction) {
+        if (!findAction.isWithin(project)) {
+            return null;
+        }
         Node result = null;
         for (Node node : getChildren().getNodes()) {
             if (node instanceof ActionFinder actionFinder) {
@@ -476,6 +479,9 @@ public class ProjectNode extends AbstractNode implements Observer, EditCookie,
     public Node find(Project findProject) {
         if (project.getID() == findProject.getID()) {
             return this;
+        }
+        if (!findProject.isWithin(project)) {
+            return null;
         }
         Node result = null;
         for (Node node : getChildren().getNodes()) {

@@ -20,6 +20,21 @@ ThinkingRock. See [LICENSE](LICENSE).
   keeping one unfinished scheduled action per series and projecting future
   occurrences in the calendar and dashboard.
 - Dashboard due and overdue tasks appear before scheduled and missed tasks.
+- Dashboard sections are arranged in two columns: planning and next actions on
+  the left, follow-ups and reviews on the right, with attention alerts above.
+- Dashboard links remain clickable when the overview gains focus, and opening
+  actions or projects no longer searches unrelated project-tree branches.
+- Dashboard navigation activates the destination tree and explicitly reveals
+  the selected row, even when revisiting an already-selected action.
+- Dashboard links use a subtle hover highlight without changing fonts, preventing
+  section cards from shifting when hovering long web addresses.
+- Dashboard text uses consistent compact sizing across platforms, respects custom
+  font sizes, and section cards have subtle bottom/right shadows.
+- Dashboard browser and file shortcuts from action descriptions and notes are
+  shown only for the Read/Review context; action titles still navigate normally
+  in all contexts.
+- Action editors support inline notes editing with the existing link tools and
+  preview toggle; calendar-dialog edits still apply only when confirmed.
 - Calendar views use larger text, softly colored days, clearer today highlights,
   and rounded event cards while retaining Areas of Focus colors.
 - Google Calendar names are displayed as plain text, preventing shared-calendar

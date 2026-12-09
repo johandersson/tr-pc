@@ -34,7 +34,7 @@ import au.com.trgtd.tr.view.contexts.ContextsComboBoxModel;
 import au.com.trgtd.tr.view.criteria.EnergyComboBoxModel;
 import au.com.trgtd.tr.view.criteria.PriorityComboBoxModel;
 import au.com.trgtd.tr.view.criteria.TimeComboBoxModel;
-import au.com.trgtd.tr.view.notes.NotesViewField;
+import au.com.trgtd.tr.view.notes.NotesEditorPanel;
 import au.com.trgtd.tr.view.notes.NotesViewLabel;
 import au.com.trgtd.tr.view.topics.TopicsComboBox;
 import au.com.trgtd.tr.view.topics.TopicsComboBoxModel;
@@ -165,7 +165,7 @@ public final class ActionEditPanel extends JPanel {
 //        notesViewField.setNotable(ctlr);
         
         notesViewLabel.setNotable(notable);
-        notesViewField.setNotable(notable);
+        notesEditorPanel.setNotable(notable);
         
         
         
@@ -214,7 +214,7 @@ public final class ActionEditPanel extends JPanel {
         durationHourSpinner.setEnabled(enabled);
         durationMinuteSpinner.setEnabled(enabled);
         notesViewLabel.setEnabled(enabled);
-        notesViewField.setEnabled(enabled);
+        notesEditorPanel.setEnabled(enabled);
         createdDateLabel.setEnabled(enabled);
         createdDateField.setEnabled(enabled && ActionPrefs.isEditCreateDate());
         startDateLabel.setEnabled(enabled);
@@ -595,7 +595,9 @@ public final class ActionEditPanel extends JPanel {
         timeCombo = new TRComboBox<>();
         priorityCombo = new TRComboBox<>();
         notesViewLabel = new NotesViewLabel();
-        notesViewField = new NotesViewField();
+        notesEditorPanel = new NotesEditorPanel();
+        notesEditorPanel.setPreferredSize(new Dimension(10, 120));
+        notesEditorPanel.setMinimumSize(new Dimension(10, 70));
         createdDateLabel = new TRLabel();
         startDateLabel = new TRLabel();
         dueDateLabel = new TRLabel();
@@ -794,10 +796,10 @@ public final class ActionEditPanel extends JPanel {
 
         if (ViewUtils.isAquaLaF()) {
             panel.add(notesViewLabel, "align right top, gaptop 4, growy 0");
-            panel.add(notesViewField, "span, gapleft 3, gapright 3, align left, grow");
+            panel.add(notesEditorPanel, "span, gapleft 3, gapright 3, align left, grow");
         } else {
             panel.add(notesViewLabel, "align right top, growy 0");
-            panel.add(notesViewField, "span, align left, grow");
+            panel.add(notesEditorPanel, "span, align left, grow");
         }
 
         return panel;
@@ -1024,7 +1026,7 @@ public final class ActionEditPanel extends JPanel {
     private DateField followupField;
     private TRLabel followupLabel;
     private NotesViewLabel notesViewLabel;
-    private NotesViewField notesViewField;
+    private NotesEditorPanel notesEditorPanel;
     private TRComboBox<Value> priorityCombo;
     private TRLabel priorityLabel;
     private DateField scheduledDateField;

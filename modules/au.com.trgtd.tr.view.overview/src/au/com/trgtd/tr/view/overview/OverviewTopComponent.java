@@ -90,8 +90,10 @@ public final class OverviewTopComponent extends Window {
         dashboardColumn.setContinuousLayout(true);
         dashboardColumn.setBorder(BorderFactory.createEmptyBorder());
         dashboardColumn.setMinimumSize(new Dimension(0, 0));
+        canvas.setPreferredSize(new Dimension(320, 480));
+        dashboardColumn.setPreferredSize(new Dimension(800, 480));
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, canvas, dashboardColumn);
-        split.setResizeWeight(0.6);
+        split.setResizeWeight(0.25);
         split.setBorder(BorderFactory.createEmptyBorder());
         add(split, BorderLayout.CENTER);
 //      canvas.setURI(Resource.getOverviewURL().toExternalForm());
@@ -195,7 +197,7 @@ public final class OverviewTopComponent extends Window {
 
     @Override
     public void componentActivated() {
-        refresh();
+        // Rebuilding here can remove a link between its mouse press and release.
         SwingUtilities.invokeLater(() -> {
             if (TopComponent.getRegistry().getActivated() == this) {
                 takeFocus();

@@ -21,6 +21,10 @@ import java.awt.Desktop;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
@@ -35,6 +39,7 @@ import org.apache.commons.text.StringEscapeUtils;
 public class NotesUtils {
     
     private static final Logger LOG = Logger.getLogger("tr.view.notes.utils");
+    private static final Pattern LINK_SEGMENTS = Pattern.compile("\\[[^\\[\\]]+\\]|[\\S]+");
     
     private final static String[] SCHEMES = {
         "http://",
@@ -82,8 +87,7 @@ public class NotesUtils {
         int lastEnd = 0;
         
         // match: [...] or contiguous non-whitespace
-        Pattern pattern = Pattern.compile("\\[[^\\[\\]]+\\]|[\\S]+");
-        Matcher matcher = pattern.matcher(string);
+        Matcher matcher = LINK_SEGMENTS.matcher(string);
         while (matcher.find()) {
             
             String skipped = string.substring(lastEnd, matcher.start());
@@ -104,6 +108,55 @@ public class NotesUtils {
         sb.append(skipped);
         
         return sb.toString();
+    }
+
+    /**
+     * Finds distinct HTTP/HTTPS and file links using the notes' plain and bracketed link syntax.
+     * Bracketed links may include a display label after a vertical bar.
+     */
+    public static List<NotesLink> findExternalLinks(String... texts) {
+        List<NotesLink> links = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (String text : texts) {
+            if (text == null) {
+                continue;
+            }
+            Matcher matcher = LINK_SEGMENTS.matcher(text);
+            while (matcher.find()) {
+                String segment = matcher.group();
+                boolean bracketed = segment.startsWith("[");
+                if (bracketed) {
+                    segment = segment.substring(1, segment.length() - 1);
+                }
+                int separator = bracketed ? segment.indexOf('|') : -1;
+                String url = (separator < 0 ? segment : segment.substring(0, separator)).strip();
+                boolean file = url.regionMatches(true, 0, "file:/", 0, 6);
+                if (!file && !url.regionMatches(true, 0, "http://", 0, 7)
+                        && !url.regionMatches(true, 0, "https://", 0, 8)) {
+                    continue;
+                }
+                try {
+                    // Legacy bracketed file links can contain unescaped spaces.
+                    URI uri = new URI(file ? url.replace(" ", "%20") : url);
+                    if (file && (uri.getPath() == null || !uri.getPath().startsWith("/"))) {
+                        LOG.fine("Ignoring file link without an absolute path");
+                        continue;
+                    }
+                    if (!file && uri.getHost() == null) {
+                        LOG.fine("Ignoring web link without a valid host");
+                        continue;
+                    }
+                    String target = uri.toString();
+                    if (seen.add(target)) {
+                        links.add(new NotesLink(target,
+                                separator < 0 ? null : segment.substring(separator + 1)));
+                    }
+                } catch (URISyntaxException ex) {
+                    LOG.fine("Ignoring malformed external link");
+                }
+            }
+        }
+        return links;
     }
     
     /**

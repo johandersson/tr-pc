@@ -11,6 +11,7 @@ dependencies {
     api(project(":tr.model"))
 
     implementation(project(":au.com.trgtd.tr.resource"))
+    implementation(project(":au.com.trgtd.tr.runtime"))
     implementation(project(":au.com.trgtd.tr.swing"))
     implementation(project(":au.com.trgtd.tr.view"))
     implementation(project(":au.com.trgtd.tr.view.actns"))
