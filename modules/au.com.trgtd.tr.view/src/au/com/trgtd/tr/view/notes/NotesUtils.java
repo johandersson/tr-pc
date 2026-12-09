@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -30,6 +31,7 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.commons.text.StringEscapeUtils;
+import org.openide.util.NbBundle;
 
 /**
  * Static utility methods.
@@ -37,9 +39,11 @@ import org.apache.commons.text.StringEscapeUtils;
  * @author Jeremy Moore
  */
 public class NotesUtils {
+    public static final int MAX_CHARACTERS = 50_000;
     
     private static final Logger LOG = Logger.getLogger("tr.view.notes.utils");
-    private static final Pattern LINK_SEGMENTS = Pattern.compile("\\[[^\\[\\]]+\\]|[\\S]+");
+    private static final Pattern LINK_SEGMENTS = Pattern.compile(
+            "\\[/?[biu]\\]|\\[[^\\[\\]]+\\]|(?:(?!\\[/?[biu]\\])\\S)++");
     
     private final static String[] SCHEMES = {
         "http://",
@@ -68,11 +72,19 @@ public class NotesUtils {
      */
     public static String text2html(String text) {
         text = (text == null) ? "" : text;
+        boolean truncated = text.length() > MAX_CHARACTERS;
+        if (truncated) {
+            int end = Character.isHighSurrogate(text.charAt(MAX_CHARACTERS - 1))
+                    ? MAX_CHARACTERS - 1 : MAX_CHARACTERS;
+            text = text.substring(0, end);
+        }
         text = StringEscapeUtils.escapeXml10(text);
         text = convertURLs(text);
         text = preserveWhitespace(text);
         text = fixProblems(text);
-        return "<html><body>" + text + "</body></html>";
+        String notice = truncated ? "<br><i>" + StringEscapeUtils.escapeXml10(
+                NbBundle.getMessage(NotesUtils.class, "notes.preview.limit", MAX_CHARACTERS)) + "</i>" : "";
+        return "<html><body>" + text + notice + "</body></html>";
     }
     
     /**
@@ -83,6 +95,7 @@ public class NotesUtils {
     private static String convertURLs(String string) {
         
         StringBuilder sb = new StringBuilder();
+        ArrayDeque<String> formats = new ArrayDeque<>();
         
         int lastEnd = 0;
         
@@ -95,7 +108,23 @@ public class NotesUtils {
             
             String segment = string.substring(matcher.start(), matcher.end());
             
-            if (segment.startsWith("[")) {
+            if (segment.equals("[b]") || segment.equals("[i]") || segment.equals("[u]")) {
+                if (formats.size() < 16) {
+                    String tag = segment.substring(1, 2);
+                    formats.push(tag);
+                    sb.append('<').append(tag).append('>');
+                } else {
+                    sb.append(segment);
+                }
+            } else if (segment.equals("[/b]") || segment.equals("[/i]") || segment.equals("[/u]")) {
+                String tag = segment.substring(2, 3);
+                if (!formats.isEmpty() && formats.peek().equals(tag)) {
+                    formats.pop();
+                    sb.append("</").append(tag).append('>');
+                } else {
+                    sb.append(segment);
+                }
+            } else if (segment.startsWith("[")) {
                 sb.append(processBracketed(segment));
             } else {
                 sb.append(processNotBracketed(segment));
@@ -106,6 +135,9 @@ public class NotesUtils {
         
         String skipped = string.substring(lastEnd, string.length());
         sb.append(skipped);
+        while (!formats.isEmpty()) {
+            sb.append("</").append(formats.pop()).append('>');
+        }
         
         return sb.toString();
     }
@@ -122,7 +154,13 @@ public class NotesUtils {
                 continue;
             }
             Matcher matcher = LINK_SEGMENTS.matcher(text);
+            int limit = Math.min(text.length(), MAX_CHARACTERS);
+            matcher.region(0, limit);
             while (matcher.find()) {
+                if (text.length() > limit && matcher.end() == limit
+                        && !Character.isWhitespace(text.charAt(limit))) {
+                    continue;
+                }
                 String segment = matcher.group();
                 boolean bracketed = segment.startsWith("[");
                 if (bracketed) {

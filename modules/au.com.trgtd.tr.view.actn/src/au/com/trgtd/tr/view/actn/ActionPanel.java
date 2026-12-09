@@ -1113,8 +1113,9 @@ if (ass.getDate() == null) {
         priorityCombo = new TRComboBox<>();
         notesViewLabel = new NotesViewLabel();
         notesEditorPanel = new NotesEditorPanel();
-        notesEditorPanel.setPreferredSize(new Dimension(10, 120));
-        notesEditorPanel.setMinimumSize(new Dimension(10, 70));
+        Dimension notesMinimum = notesEditorPanel.getMinimumSize();
+        notesEditorPanel.setPreferredSize(new Dimension(10, Math.max(120, notesMinimum.height)));
+        notesEditorPanel.setMinimumSize(new Dimension(10, Math.max(70, notesMinimum.height)));
         createdDateLabel = new TRLabel();
         startDateLabel = new TRLabel();
         dueDateLabel = new TRLabel();

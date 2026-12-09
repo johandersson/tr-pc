@@ -28,6 +28,24 @@ Main changes in 2026:
 
 See [CHANGELOG.md](CHANGELOG.md) for all important changes.
 
+## Notes
+
+Notes editors provide **B**, **I**, and **U** buttons for bold, italic, and
+underline. Select text and click a button, or use Ctrl+B/I/U (Command+B/I/U on
+macOS). Edit mode shows compact `[b]bold[/b]`, `[i]italic[/i]`, and
+`[u]underlined[/u]` markers; the existing Edit/View toggle previews the result.
+Web and file links continue to work. This is lightweight formatting, not full
+RTF import/export: notes remain ordinary text in the existing TRX format, with
+no embedded images, objects, or font tables.
+
+Every notes editor shows a live character count against a **50,000-character**
+limit, including formatting markers. Oversized edits are rejected as a whole,
+not truncated. Existing or imported longer notes remain intact and can be
+shortened or edited without growing. Previews and dashboard link scans examine
+at most 50,000 characters, with an explicit notice when a preview is shortened.
+This bounds interactive rendering; it is not a size limit on the entire TRX
+file. Normal recovery backups are unchanged.
+
 ## Google Calendar
 
 Use **File > Google Calendar > Connect Account** to sign in and grant read-only

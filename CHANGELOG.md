@@ -35,6 +35,11 @@ ThinkingRock. See [LICENSE](LICENSE).
   in all contexts.
 - Action editors support inline notes editing with the existing link tools and
   preview toggle; calendar-dialog edits still apply only when confirmed.
+- Notes support compact bold, italic and underline markers with toolbar buttons
+  and preview rendering, without changing the TRX schema or embedding RTF data.
+  All notes editors show a live 50,000-character limit and reject oversized
+  typing, pastes and formatting without truncation. Existing longer notes remain
+  intact and editable without growth; previews and link scans are bounded.
 - Calendar views use larger text, softly colored days, clearer today highlights,
   and rounded event cards while retaining Areas of Focus colors.
 - Google Calendar names are displayed as plain text, preventing shared-calendar

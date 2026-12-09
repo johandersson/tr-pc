@@ -34,6 +34,27 @@ import static org.junit.Assert.*;
 public class XStreamDataStoreTest {
 
     @Test
+    public void formattedNotesStayCompactAndSurviveTrxRoundTrip() throws Exception {
+        Data data = new Data();
+        Action action = new Action(data);
+        data.getRootActions().add(action);
+        Path file = Files.createTempFile("formatted-notes", ".trx");
+        try {
+            XStreamWrapper.instance().store(data, file.toFile());
+            long baseline = Files.size(file);
+            String notes = "[b]" + "x".repeat(49_993) + "[/b]";
+            action.setNotes(notes);
+            XStreamWrapper.instance().store(data, file.toFile());
+            assertTrue("Formatting must not introduce an RTF blob or substantial storage overhead",
+                    Files.size(file) - baseline <= notes.length() + 1024);
+            Data restored = readStoredData(file);
+            assertEquals(notes, restored.getRootActions().getChildren(Action.class).get(0).getNotes());
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
     public void importedCalendarSeriesSurvivesDataFileRoundTrip() throws Exception {
         Data data = new Data();
         Action action = new Action(data);
@@ -50,26 +71,7 @@ public class XStreamDataStoreTest {
         Path file = Files.createTempFile("calendar-series", ".trx");
         try {
             XStreamWrapper.instance().store(data, file.toFile());
-            XStream serializer = new XStream(new StaxDriver());
-            serializer.allowTypesByWildcard(new String[]{"tr.model.**"});
-            serializer.alias("data", Data.class);
-            serializer.alias("action", Action.class);
-            serializer.alias("actionStateScheduled", ActionStateScheduled.class);
-            serializer.alias("actionStateASAP", tr.model.action.ActionStateASAP.class);
-            serializer.alias("actionStateDelegated", tr.model.action.ActionStateDelegated.class);
-            serializer.alias("actionStateInactive", tr.model.action.ActionStateInactive.class);
-            serializer.alias("topic", tr.model.topic.Topic.class);
-            serializer.alias("context", tr.model.context.Context.class);
-            serializer.alias("project", tr.model.project.Project.class);
-            serializer.alias("projects", tr.model.project.ProjectProjects.class);
-            serializer.alias("actions", tr.model.project.ProjectSingleActions.class);
-            serializer.alias("info", tr.model.information.Information.class);
-            serializer.alias("future", tr.model.future.Future.class);
-            serializer.alias("thought", tr.model.thought.Thought.class);
-            serializer.alias("list", tr.model.util.Manager.class);
-            serializer.alias("criterion", tr.model.criteria.Criterion.class);
-            serializer.alias("value", tr.model.criteria.Value.class);
-            Data restored = (Data) serializer.fromXML(Files.readString(file));
+            Data restored = readStoredData(file);
             ActionStateScheduled loaded = (ActionStateScheduled)
                     restored.getRootActions().getChildren(Action.class).get(0).getState();
             assertEquals(series, loaded.getImportedCalendarSeries());
@@ -79,6 +81,29 @@ public class XStreamDataStoreTest {
         } finally {
             Files.deleteIfExists(file);
         }
+    }
+
+    private static Data readStoredData(Path file) throws java.io.IOException {
+        XStream serializer = new XStream(new StaxDriver());
+        serializer.allowTypesByWildcard(new String[]{"tr.model.**"});
+        serializer.alias("data", Data.class);
+        serializer.alias("action", Action.class);
+        serializer.alias("actionStateScheduled", ActionStateScheduled.class);
+        serializer.alias("actionStateASAP", tr.model.action.ActionStateASAP.class);
+        serializer.alias("actionStateDelegated", tr.model.action.ActionStateDelegated.class);
+        serializer.alias("actionStateInactive", tr.model.action.ActionStateInactive.class);
+        serializer.alias("topic", tr.model.topic.Topic.class);
+        serializer.alias("context", tr.model.context.Context.class);
+        serializer.alias("project", tr.model.project.Project.class);
+        serializer.alias("projects", tr.model.project.ProjectProjects.class);
+        serializer.alias("actions", tr.model.project.ProjectSingleActions.class);
+        serializer.alias("info", tr.model.information.Information.class);
+        serializer.alias("future", tr.model.future.Future.class);
+        serializer.alias("thought", tr.model.thought.Thought.class);
+        serializer.alias("list", tr.model.util.Manager.class);
+        serializer.alias("criterion", tr.model.criteria.Criterion.class);
+        serializer.alias("value", tr.model.criteria.Value.class);
+        return (Data) serializer.fromXML(Files.readString(file));
     }
 
     @Test

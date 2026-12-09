@@ -31,6 +31,9 @@ import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.DocumentFilter;
 import javax.swing.text.EditorKit;
 import javax.swing.text.html.HTMLEditorKit;
 
@@ -43,6 +46,26 @@ final class NotesEditorField extends JScrollPane {
         setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         textField = new NotesTextField();
+        ((AbstractDocument) textField.getDocument()).setDocumentFilter(new DocumentFilter() {
+            @Override
+            public void insertString(FilterBypass bypass, int offset, String text, AttributeSet attributes)
+                    throws BadLocationException {
+                replace(bypass, offset, 0, text, attributes);
+            }
+
+            @Override
+            public void replace(FilterBypass bypass, int offset, int length, String text, AttributeSet attributes)
+                    throws BadLocationException {
+                int current = bypass.getDocument().getLength();
+                long updated = (long) current - length + (text == null ? 0 : text.length());
+                if (loading || updated <= NotesUtils.MAX_CHARACTERS || updated <= current) {
+                    bypass.replace(offset, length, text, attributes);
+                } else {
+                    limitRejected = true;
+                    firePropertyChange("notesLimitRejected", false, true);
+                }
+            }
+        });
         htmlField = new NotesHTMLField();
         htmlField.addMouseListener(new MouseAdapter() {
             @Override
@@ -101,7 +124,9 @@ final class NotesEditorField extends JScrollPane {
         final Point p = getViewport().getViewPosition();
 
         setViewportView(textField);
+        boolean previous = editing;
         editing = true;
+        firePropertyChange("notesTextMode", previous, true);
 
         SwingUtilities.invokeLater(() -> {
             getViewport().setViewPosition(p);
@@ -113,7 +138,9 @@ final class NotesEditorField extends JScrollPane {
 
         htmlField.setText(textField.getText());
         setViewportView(htmlField);
+        boolean previous = editing;
         editing = false;
+        firePropertyChange("notesTextMode", previous, false);
         
         SwingUtilities.invokeLater(() -> {
             getViewport().setViewPosition(p);
@@ -133,7 +160,12 @@ final class NotesEditorField extends JScrollPane {
     }
 
     public void setText(String text) {
-        textField.setText(text);
+        loading = true;
+        try {
+            textField.setText(text);
+        } finally {
+            loading = false;
+        }
         if (isHTMLMode()) {
             htmlField.setText(text);
         }
@@ -141,6 +173,22 @@ final class NotesEditorField extends JScrollPane {
 
     void addDocumentListener(DocumentListener listener) {
         textField.getDocument().addDocumentListener(listener);
+    }
+
+    int getCharacterCount() {
+        return textField.getDocument().getLength();
+    }
+
+    void formatSelection(String tag) {
+        int start = textField.getSelectionStart();
+        String selected = textField.getSelectedText();
+        String prefix = "[" + tag + "]";
+        String content = selected == null ? "" : selected;
+        limitRejected = false;
+        textField.replaceSelection(prefix + content + "[/" + tag + "]");
+        if (!limitRejected) {
+            textField.select(start + prefix.length(), start + prefix.length() + content.length());
+        }
     }
 
     public void insert(String text) {
@@ -203,27 +251,18 @@ final class NotesEditorField extends JScrollPane {
                 return;
             }
             String text = getText();
-            // prepend space to string if non-whitespace before caret position.
-            try {
-                String charBeforePos = text.substring(caretPos - 1, caretPos);
-                if (charBeforePos.matches("\\S")) { // non-whitespace
-                    string = " " + string;
-                }
-            } catch (Exception e) {
+            if (caretPos > 0 && !Character.isWhitespace(text.charAt(caretPos - 1))) {
+                string = " " + string;
             }
-            // append space to string if non-whitespace at caret position.
-            try {
-                String charAtPos = text.substring(caretPos, caretPos + 1);
-                if (charAtPos.matches("\\S")) { // non-whitespace
-                    string = string + " ";
-                }
-            } catch (Exception e) {
+            if (caretPos < text.length() && !Character.isWhitespace(text.charAt(caretPos))) {
+                string = string + " ";
             }
             // insert the string at the caret position
             try {
                 this.getDocument().insertString(caretPos, string, null);
 
             } catch (BadLocationException ble) {
+                LOG.log(java.util.logging.Level.WARNING, "Could not insert notes text", ble);
             }
         }
     }
@@ -304,5 +343,7 @@ final class NotesEditorField extends JScrollPane {
     private final NotesTextField textField;
     private final NotesHTMLField htmlField;
     private boolean editing;
+    private boolean loading;
+    private boolean limitRejected;
 
 }

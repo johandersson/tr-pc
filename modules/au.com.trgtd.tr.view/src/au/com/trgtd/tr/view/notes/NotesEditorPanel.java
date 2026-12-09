@@ -26,6 +26,7 @@ import au.com.trgtd.tr.view.notes.spi.NotesLinker;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.FocusListener;
 import java.awt.event.KeyAdapter;
@@ -41,6 +42,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.logging.Logger;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -82,6 +84,11 @@ public final class NotesEditorPanel extends JPanel {
         fileAction = new FileAction();
         timeAction = new TimeAction();
         urlAction = new URLAction();
+        formattingActions = List.of(new FormattingAction("B", "b", "notes.bold"),
+                new FormattingAction("I", "i", "notes.italic"),
+                new FormattingAction("U", "u", "notes.underline"));
+        notesField.addPropertyChangeListener("notesLimitRejected", event -> updateCounter(true));
+        notesField.addPropertyChangeListener("notesTextMode", event -> updateFormattingActions());
         linkerActionMap = new HashMap<>();
         linkersLookup = Lookup.getDefault().lookupResult(NotesLinker.class);
         linkers = linkersLookup.allInstances();
@@ -89,7 +96,13 @@ public final class NotesEditorPanel extends JPanel {
         setLayout(new BorderLayout());
         setPreferredSize(new Dimension(800, 600));
         add(toolbar, GUIPrefs.getBorderLayoutButtonsPosition());
-        add(notesField, BorderLayout.CENTER);
+        JPanel content = new JPanel(new BorderLayout(0, 2));
+        counter.setHorizontalAlignment(SwingConstants.TRAILING);
+        counter.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 4));
+        content.add(notesField, BorderLayout.CENTER);
+        content.add(counter, BorderLayout.SOUTH);
+        add(content, BorderLayout.CENTER);
+        updateCounter(false);
         setEditable(true);
     }
 
@@ -106,6 +119,19 @@ public final class NotesEditorPanel extends JPanel {
     private class NotesKeyListener extends KeyAdapter {
         @Override
         public void keyPressed(KeyEvent e) {
+            if ((e.isControlDown() || e.isMetaDown()) && !e.isAltDown() && !e.isShiftDown()) {
+                int index = switch (e.getKeyCode()) {
+                    case KeyEvent.VK_B -> 0;
+                    case KeyEvent.VK_I -> 1;
+                    case KeyEvent.VK_U -> 2;
+                    default -> -1;
+                };
+                if (index >= 0 && formattingActions.get(index).isEnabled()) {
+                    formattingActions.get(index).actionPerformed(null);
+                    e.consume();
+                    return;
+                }
+            }
             if (e.isControlDown() && e.isShiftDown()) {
                 if (e.getKeyCode() == KeyEvent.VK_E) {
                     editAction.actionPerformed(null);
@@ -165,6 +191,14 @@ public final class NotesEditorPanel extends JPanel {
         tb.setFloatable(false);
         tb.setOrientation(GUIPrefs.getToolBarOrientation());
         tb.add(editAction);
+        for (Action formatting : formattingActions) {
+            AbstractButton button = tb.add(formatting);
+            if ("b".equals(formatting.getValue(Action.ACTION_COMMAND_KEY))) {
+                button.setFont(button.getFont().deriveFont(Font.BOLD));
+            } else if ("i".equals(formatting.getValue(Action.ACTION_COMMAND_KEY))) {
+                button.setFont(button.getFont().deriveFont(Font.ITALIC));
+            }
+        }
         tb.add(urlAction);
         tb.add(fileAction);
         tb.add(dateAction);
@@ -226,6 +260,23 @@ public final class NotesEditorPanel extends JPanel {
             } else {
                 notesField.setTextMode();
             }
+            requestFocusInWindow();
+        }
+    }
+
+    private final class FormattingAction extends AbstractAction {
+        private final String tag;
+
+        FormattingAction(String label, String tag, String message) {
+            super(label);
+            this.tag = tag;
+            putValue(ACTION_COMMAND_KEY, tag);
+            putValue(SHORT_DESCRIPTION, NbBundle.getMessage(NotesEditorPanel.class, message));
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent event) {
+            notesField.formatSelection(tag);
             requestFocusInWindow();
         }
     }
@@ -380,8 +431,30 @@ public final class NotesEditorPanel extends JPanel {
     }
 
     private void notesChanged() {
+        updateCounter(false);
         if (!updatingNotes && notable != null) {
             notable.setNotes(getText());
+        }
+    }
+
+    private void updateCounter(boolean rejected) {
+        int count = notesField.getCharacterCount();
+        boolean warning = rejected || count >= NotesUtils.MAX_CHARACTERS;
+        String text = NbBundle.getMessage(NotesEditorPanel.class, "notes.count",
+                count, NotesUtils.MAX_CHARACTERS);
+        if (rejected || count > NotesUtils.MAX_CHARACTERS) {
+            text += " " + NbBundle.getMessage(NotesEditorPanel.class,
+                    count > NotesUtils.MAX_CHARACTERS ? "notes.over.limit" : "notes.limit.reached");
+        }
+        counter.setText(text);
+        counter.setForeground(warning ? new java.awt.Color(160, 45, 35) : getForeground());
+        counter.setToolTipText(NbBundle.getMessage(NotesEditorPanel.class, "notes.limit.hint",
+                NotesUtils.MAX_CHARACTERS));
+    }
+
+    private void updateFormattingActions() {
+        for (Action action : formattingActions) {
+            action.setEnabled(isEnabled() && notesField.isTextMode());
         }
     }
 
@@ -407,6 +480,7 @@ public final class NotesEditorPanel extends JPanel {
             button.setEnabled(enabled);
         }
         super.setEnabled(enabled);
+        updateFormattingActions();
     }
 
     public void setEditable(boolean editable) {
@@ -459,6 +533,8 @@ public final class NotesEditorPanel extends JPanel {
     private final Action dateAction;
     private final Action timeAction;
     private final JToolBar toolbar;
+    private final List<Action> formattingActions;
+    private final JLabel counter = new JLabel();
     private Notable notable;
     private boolean updatingNotes;
     // Model notifications can arrive during a document edit or from a background import.
