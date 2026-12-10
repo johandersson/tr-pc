@@ -39,6 +39,8 @@ public class ReferenceNotesEditingTest {
                 panel = new ReferencePanel();
                 panel.initModel(first);
                 NotesEditorPanel notes = find(panel, NotesEditorPanel.class);
+                assertFalse(notes.isEditable());
+                notes.setTextMode();
                 JEditorPane input = find(notes, JEditorPane.class);
                 assertTrue(input.isEditable());
                 assertEquals(first.getNotes(), input.getText());
@@ -63,10 +65,13 @@ public class ReferenceNotesEditingTest {
                 assertEquals(NotesUtils.MAX_CHARACTERS, first.getNotes().length());
                 assertTrue(find(notes, JLabel.class).getText().contains("(edit rejected)"));
                 panel.initModel(second);
+                assertFalse(notes.isEditable());
+                notes.setTextMode();
                 assertEquals("Other reference notes", input.getText());
                 assertEquals("Other reference notes", second.getNotes());
                 assertEquals(NotesUtils.MAX_CHARACTERS, first.getNotes().length());
                 panel.initModel(null);
+                notes.setTextMode();
                 assertEquals("", input.getText());
                 assertFalse(input.isEnabled());
             } finally {
@@ -93,6 +98,8 @@ public class ReferenceNotesEditingTest {
                 dialog.setNotes(reference.getNotes());
                 data.setChanged(false);
                 NotesEditorPanel notes = find(dialog, NotesEditorPanel.class);
+                assertFalse(notes.isEditable());
+                notes.setTextMode();
                 JEditorPane input = find(notes, JEditorPane.class);
                 input.selectAll();
                 button(notes, "u").doClick(0);

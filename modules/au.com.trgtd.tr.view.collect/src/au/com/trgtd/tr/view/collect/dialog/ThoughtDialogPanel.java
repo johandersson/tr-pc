@@ -120,7 +120,7 @@ public class ThoughtDialogPanel extends JPanel {
     }
 
     public void setNotes(String notes) {
-        notesField.setText(notes);
+        notesField.reset(notes);
     }
 
     public String getNotes() {

@@ -41,7 +41,6 @@ import au.com.trgtd.tr.view.criteria.EnergyComboBoxModel;
 import au.com.trgtd.tr.view.criteria.PriorityComboBoxModel;
 import au.com.trgtd.tr.view.criteria.TimeComboBoxModel;
 import au.com.trgtd.tr.view.notes.NotesEditorPanel;
-import au.com.trgtd.tr.view.notes.NotesViewLabel;
 import au.com.trgtd.tr.view.topics.TopicsComboBox;
 import au.com.trgtd.tr.view.topics.TopicsComboBoxModel;
 import java.awt.BorderLayout;
@@ -172,7 +171,6 @@ public final class ActionPanel extends JPanel implements Observer {
             timeCombo.setSelectedItem(null);
             energyCombo.setSelectedItem(null);
             priorityCombo.setSelectedItem(null);
-            notesViewLabel.setNotable(null);
             notesEditorPanel.setNotable(null);
             createdDateField.setDate(null);
             startDateField.setDate(null);
@@ -235,7 +233,6 @@ public final class ActionPanel extends JPanel implements Observer {
             timeCombo.setSelectedItem(action.getTime());
             energyCombo.setSelectedItem(action.getEnergy());
             priorityCombo.setSelectedItem(action.getPriority());
-            notesViewLabel.setNotable(action);
             notesEditorPanel.setNotable(action);
             createdDateField.setDate(action.getCreated());
             startDateField.setDate(action.getStartDate());
@@ -1111,7 +1108,7 @@ if (ass.getDate() == null) {
         timeLabel = new TRLabel();
         timeCombo = new TRComboBox<>();
         priorityCombo = new TRComboBox<>();
-        notesViewLabel = new NotesViewLabel();
+        notesViewLabel = new TRLabel(getMsg("PanelAction.notes"));
         notesEditorPanel = new NotesEditorPanel();
         Dimension notesMinimum = notesEditorPanel.getMinimumSize();
         notesEditorPanel.setPreferredSize(new Dimension(10, Math.max(120, notesMinimum.height)));
@@ -1703,7 +1700,7 @@ if (ass.getDate() == null) {
     private TRLabel energyLabel;
     private DateField followupField;
     private TRLabel followupLabel;
-    private NotesViewLabel notesViewLabel;
+    private TRLabel notesViewLabel;
     private NotesEditorPanel notesEditorPanel;
     private TRComboBox<Value> priorityCombo;
     private TRLabel priorityLabel;

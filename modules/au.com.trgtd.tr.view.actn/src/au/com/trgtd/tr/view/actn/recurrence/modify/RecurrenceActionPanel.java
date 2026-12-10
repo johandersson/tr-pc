@@ -17,8 +17,7 @@
  */
 package au.com.trgtd.tr.view.actn.recurrence.modify;
  
-import au.com.trgtd.tr.view.notes.NotesViewField;
-import au.com.trgtd.tr.view.notes.NotesViewLabel;
+import au.com.trgtd.tr.view.notes.NotesEditorPanel;
 import javax.swing.JPanel;
 import org.openide.util.NbBundle;
 import tr.model.Data;
@@ -67,9 +66,7 @@ public final class RecurrenceActionPanel extends JPanel {
         timeComboBox.setSelectedItem(recurrence.getTime());
         energyComboBox.setSelectedItem(recurrence.getEnergy());
         priorityComboBox.setSelectedItem(recurrence.getPriority());
-        notesViewLabel.setNotable(recurrence);
         notesViewField.setNotable(recurrence);
-        notesViewField.setEditable(false);
     }
 
     @Override
@@ -125,8 +122,8 @@ public final class RecurrenceActionPanel extends JPanel {
         energyComboBox = new au.com.trgtd.tr.view.criteria.EnergyComboBox();
         priorityLabel = new javax.swing.JLabel();
         priorityComboBox = new au.com.trgtd.tr.view.criteria.PriorityComboBox();
-        notesViewLabel = new NotesViewLabel();
-        notesViewField = new NotesViewField(true);
+        notesViewLabel = new javax.swing.JLabel();
+        notesViewField = new NotesEditorPanel();
         topicsComboBox = new au.com.trgtd.tr.view.topics.TopicsComboBox();
 
         setMaximumSize(new java.awt.Dimension(1024, 768));
@@ -280,6 +277,7 @@ public final class RecurrenceActionPanel extends JPanel {
         });
 
         notesViewLabel.setHorizontalAlignment(javax.swing.SwingConstants.TRAILING);
+        org.openide.awt.Mnemonics.setLocalizedText(notesViewLabel, org.openide.util.NbBundle.getMessage(RecurrenceActionPanel.class, "notes"));
         notesViewLabel.setMaximumSize(new java.awt.Dimension(100, 23));
         notesViewLabel.setMinimumSize(new java.awt.Dimension(100, 23));
         notesViewLabel.setPreferredSize(new java.awt.Dimension(100, 23));
@@ -445,8 +443,8 @@ public final class RecurrenceActionPanel extends JPanel {
     private au.com.trgtd.tr.swing.time.MinuteSpinner durationMinSpinner;
     private au.com.trgtd.tr.view.criteria.EnergyComboBox energyComboBox;
     private javax.swing.JLabel energyLabel;
-    private au.com.trgtd.tr.view.notes.NotesViewField notesViewField;
-    private au.com.trgtd.tr.view.notes.NotesViewLabel notesViewLabel;
+    private au.com.trgtd.tr.view.notes.NotesEditorPanel notesViewField;
+    private javax.swing.JLabel notesViewLabel;
     private au.com.trgtd.tr.view.criteria.PriorityComboBox priorityComboBox;
     private javax.swing.JLabel priorityLabel;
     private au.com.trgtd.tr.swing.time.HourSpinner schdHourSpinner;

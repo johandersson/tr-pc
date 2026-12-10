@@ -36,6 +36,8 @@ public class ActionNotesEditingTest {
                 panel = new ActionPanel();
                 panel.initModel(first);
                 NotesEditorPanel notes = find(panel, NotesEditorPanel.class);
+                assertFalse(notes.isEditable());
+                notes.setTextMode();
                 JEditorPane input = find(notes, JEditorPane.class);
                 assertTrue(input.isEditable());
                 assertEquals(first.getNotes(), input.getText());
@@ -50,6 +52,8 @@ public class ActionNotesEditingTest {
                 notes.setTextMode();
                 assertTrue(find(notes, JEditorPane.class).isEditable());
                 panel.initModel(second);
+                assertFalse(notes.isEditable());
+                notes.setTextMode();
                 assertEquals(edited, first.getNotes());
                 assertEquals("Second action notes", notes.getText());
                 input.setText("Edited second action");
@@ -125,6 +129,7 @@ public class ActionNotesEditingTest {
                 data.setChanged(false);
                 ActionCtlr cancelled = new ActionCtlr(action);
                 NotesEditorPanel cancelledEditor = find(new ActionEditPanel(cancelled), NotesEditorPanel.class);
+                cancelledEditor.setTextMode();
                 find(cancelledEditor, JEditorPane.class).setText("Cancelled draft");
                 assertEquals("Cancelled draft", cancelled.getNotes());
                 assertEquals("Original notes", action.getNotes());
@@ -134,6 +139,7 @@ public class ActionNotesEditingTest {
 
                 ActionCtlr accepted = new ActionCtlr(action);
                 NotesEditorPanel acceptedEditor = find(new ActionEditPanel(accepted), NotesEditorPanel.class);
+                acceptedEditor.setTextMode();
                 find(acceptedEditor, JEditorPane.class).setText("Accepted inline notes");
                 accepted.commit();
                 assertEquals("Accepted inline notes", action.getNotes());

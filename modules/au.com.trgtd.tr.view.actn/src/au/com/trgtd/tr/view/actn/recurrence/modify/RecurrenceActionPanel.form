@@ -437,9 +437,12 @@
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="priorityComboBoxActionPerformed"/>
       </Events>
     </Component>
-    <Component class="au.com.trgtd.tr.view.notes.NotesViewLabel" name="notesViewLabel">
+    <Component class="javax.swing.JLabel" name="notesViewLabel">
       <Properties>
         <Property name="horizontalAlignment" type="int" value="11"/>
+        <Property name="text" type="java.lang.String" editor="org.netbeans.modules.i18n.form.FormI18nStringEditor">
+          <ResourceString bundle="au/com/trgtd/tr/view/actn/recurrence/modify/Bundle.properties" key="notes" replaceFormat="org.openide.util.NbBundle.getMessage(RecurrenceActionPanel.class, &quot;notes&quot;)"/>
+        </Property>
         <Property name="maximumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
           <Dimension value="[100, 23]"/>
         </Property>
@@ -450,14 +453,8 @@
           <Dimension value="[100, 23]"/>
         </Property>
       </Properties>
-      <AuxValues>
-        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new NotesViewLabel()"/>
-      </AuxValues>
     </Component>
-    <Component class="au.com.trgtd.tr.view.notes.NotesViewField" name="notesViewField">
-      <AuxValues>
-        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new NotesViewField(true)"/>
-      </AuxValues>
+    <Component class="au.com.trgtd.tr.view.notes.NotesEditorPanel" name="notesViewField">
     </Component>
     <Component class="au.com.trgtd.tr.view.topics.TopicsComboBox" name="topicsComboBox">
       <Properties>

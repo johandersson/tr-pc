@@ -20,7 +20,7 @@ package au.com.trgtd.tr.view.goals;
 import au.com.trgtd.tr.prefs.dates.DatesPrefs;
 import au.com.trgtd.tr.swing.TRLabel;
 import au.com.trgtd.tr.view.ViewUtils;
-import au.com.trgtd.tr.view.ui.view.NotesView;
+import au.com.trgtd.tr.view.notes.NotesEditorPanel;
 import au.com.trgtd.tr.view.ui.view.TopicView;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -37,6 +37,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import net.miginfocom.swing.MigLayout;
 import org.openide.util.NbBundle;
+import tr.model.Item.Notable;
 import tr.model.goals.ctrl.GoalCtrl;
 import tr.model.goals.ctrl.LevelCtrl;
 
@@ -103,7 +104,10 @@ public class ProjectGoalPanel extends JScrollPane {
         brainstormField = new TextAreaView();
 
         notesLabel = new Label(NbBundle.getMessage(CLASS, "notes"));
-        notesField = new NotesView();
+        notesField = new NotesEditorPanel();
+        Dimension notesMinimum = notesField.getMinimumSize();
+        notesField.setPreferredSize(new Dimension(10, Math.max(120, notesMinimum.height)));
+        notesField.setMinimumSize(new Dimension(10, Math.max(70, notesMinimum.height)));
     }
 
     private void initLayout() {
@@ -207,6 +211,9 @@ public class ProjectGoalPanel extends JScrollPane {
 
     public void initModel(GoalCtrl newGoalCtrl) {
 
+        if (goalCtrl != newGoalCtrl) {
+            notesModel = newGoalCtrl == null ? null : new GoalNotes(newGoalCtrl);
+        }
         // remove listeners to current model
         if (goalCtrl != null) {
             goalCtrl.removePropertyChangeListener(changeListener);
@@ -262,7 +269,7 @@ public class ProjectGoalPanel extends JScrollPane {
         obstaclesField.setText(goalCtrl.getObstacles());
         supportField.setText(goalCtrl.getSupport());
         brainstormField.setText(goalCtrl.getBrainstorming());
-        notesField.setNotable(goalCtrl);
+        notesField.setNotable(notesModel);
         startDate.setText(format(goalCtrl.getStartDate()));
         endDate.setText(format(goalCtrl.getEndDate()));
         
@@ -275,9 +282,42 @@ public class ProjectGoalPanel extends JScrollPane {
     private final PropertyChangeListener changeListener = new PropertyChangeListener() {
         @Override
         public void propertyChange(PropertyChangeEvent evt) {
-            initModel(goalCtrl);
+            if (!GoalCtrl.PROP_NOTES.equals(evt.getPropertyName())) {
+                initModel(goalCtrl);
+            }
         }
     };
+
+    private static final class GoalNotes implements Notable {
+        private final GoalCtrl goal;
+
+        private GoalNotes(GoalCtrl goal) {
+            this.goal = goal;
+        }
+
+        @Override
+        public String getNotes() {
+            return goal.getNotes();
+        }
+
+        @Override
+        public void setNotes(String notes) {
+            if (!goal.getNotes().equals(notes)) {
+                goal.setNotes(notes);
+                goal.update();
+            }
+        }
+
+        @Override
+        public void addPropertyChangeListener(String property, PropertyChangeListener listener) {
+            goal.addPropertyChangeListener(property, listener);
+        }
+
+        @Override
+        public void removePropertyChangeListener(String property, PropertyChangeListener listener) {
+            goal.removePropertyChangeListener(property, listener);
+        }
+    }
 
     private final static Class CLASS = ProjectGoalPanel.class;
     private final static Color COLOR_PANEL_BG = ViewUtils.COLOR_PANEL_BG;
@@ -287,6 +327,7 @@ public class ProjectGoalPanel extends JScrollPane {
     
     private JPanel panel;
     private GoalCtrl goalCtrl;
+    private Notable notesModel;
     private LevelCtrl levelCtrl;
     private Label descrLabel;
     private TextFieldView descrView;
@@ -312,7 +353,7 @@ public class ProjectGoalPanel extends JScrollPane {
     private Label brainstormLabel;
     private TextAreaView brainstormField;
     private Label notesLabel;
-    private NotesView notesField;
+    private NotesEditorPanel notesField;
     private Label startLabel;
     private TextFieldView startDate;
     private Label endLabel;

@@ -17,18 +17,12 @@
  */
 package au.com.trgtd.tr.view.reference.linker;
 
-import au.com.trgtd.tr.view.notes.NotesViewField;
+import au.com.trgtd.tr.view.notes.NotesEditorPanel;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Point;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JRootPane;
-import javax.swing.JScrollPane;
-import javax.swing.SwingUtilities;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
@@ -50,8 +44,7 @@ class RefViewerPanel extends JPanel {
     private JLabel topicLabel;
     private JLabel topicField;
     private JLabel notesLabel;
-    private NotesViewField notesField;
-    private JScrollPane notesPanel;
+    private NotesEditorPanel notesField;
     private Information ref;
 
     /** Constructs a new instance. */
@@ -70,24 +63,7 @@ class RefViewerPanel extends JPanel {
         topicField = new Field();
         notesLabel = new Label(NbBundle.getMessage(CLASS, "ref.notes"));
         notesLabel.setBorder(new EmptyBorder(4, 0, 0, 0));
-        notesField = new NotesViewField(false);
-        notesField.setFocusable(true); // needs to be focusable to copy text
-        notesField.setEnabled(true);
-        notesField.setKeymap(null); // disable keyboard - enter key for ok button
-        notesField.addKeyListener(new KeyAdapter() {
-
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                    e.consume();
-                    activateOkButton();
-                }
-            }
-        });
-        notesPanel = new JScrollPane(notesField);
-        notesPanel.setBorder(new LineBorder(Color.LIGHT_GRAY, 1));
-        notesPanel.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-        notesPanel.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        notesField = new NotesEditorPanel();
     }
 
     public ImageIcon getIcon() {
@@ -102,14 +78,7 @@ class RefViewerPanel extends JPanel {
         add(topicLabel, "align right");
         add(topicField, "align left, wrap");
         add(notesLabel, "align right top");
-        add(notesPanel, "grow");
-    }
-
-    private void activateOkButton() {
-        JRootPane rp = getRootPane();
-        if (rp != null) {
-            rp.getDefaultButton().doClick();
-        }
+        add(notesField, "grow");
     }
 
     public void reset(Information ref) {
@@ -129,10 +98,6 @@ class RefViewerPanel extends JPanel {
             topicField.setBackground(ref.getTopic().getBackground());
             topicField.setOpaque(!ref.getTopic().getBackground().equals(Color.WHITE));
             notesField.setNotable(ref);
-            // scroll notes to top
-            SwingUtilities.invokeLater(() -> {
-                notesPanel.getViewport().setViewPosition(new Point(0, 0));
-            });
         }
     }
 

@@ -30,7 +30,6 @@ import org.openide.util.Utilities;
 import tr.model.topic.Topic;
 import au.com.trgtd.tr.view.ViewUtils;
 import au.com.trgtd.tr.view.notes.NotesEditorPanel;
-import au.com.trgtd.tr.view.notes.NotesViewLabel;
 import au.com.trgtd.tr.view.topics.TopicsComboBox;
 import au.com.trgtd.tr.view.topics.TopicsComboBoxModel;
 import java.awt.Dimension;
@@ -66,13 +65,11 @@ public class ReferencePanel extends JPanel {
         if (ref == null) {
             descrField.setText("");
             topicCombo.setSelectedIndex(0);
-            notesLabel.setNotable(null);
             notesField.setNotable(null);
             setEnabled(false);
         } else {
             descrField.setText(ref.getDescription());
             topicCombo.setSelectedItem(ref.getTopic());
-            notesLabel.setNotable(ref);
             notesField.setNotable(ref);
             setEnabled(true);
         }
@@ -160,7 +157,7 @@ public class ReferencePanel extends JPanel {
     private void initComponents() {
         descrLabel = new TRLabel(NbBundle.getMessage(getClass(), "Reference.description"));
         descrField = new TRTextField();
-        notesLabel = new NotesViewLabel();
+        notesLabel = new TRLabel(NbBundle.getMessage(getClass(), "Reference.notes"));
         notesField = new NotesEditorPanel();
         Dimension notesMinimum = notesField.getMinimumSize();
         notesField.setPreferredSize(new Dimension(10, Math.max(120, notesMinimum.height)));
@@ -186,7 +183,7 @@ public class ReferencePanel extends JPanel {
     private Information ref;
     private TRLabel descrLabel;
     private TRTextField descrField;
-    private NotesViewLabel notesLabel;
+    private TRLabel notesLabel;
     private NotesEditorPanel notesField;
     private TRLabel topicLabel;
     private JComboBox<Topic> topicCombo;

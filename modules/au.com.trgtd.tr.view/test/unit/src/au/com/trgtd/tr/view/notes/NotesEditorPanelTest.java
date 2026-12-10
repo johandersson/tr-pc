@@ -6,6 +6,7 @@ package au.com.trgtd.tr.view.notes;
 
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.event.MouseEvent;
 import java.text.NumberFormat;
 import javax.swing.AbstractButton;
 import javax.swing.JEditorPane;
@@ -20,6 +21,7 @@ public class NotesEditorPanelTest {
         SwingUtilities.invokeAndWait(() -> {
             NotesEditorPanel panel = new NotesEditorPanel();
             panel.setText("Hello world");
+            panel.setTextMode();
             JEditorPane input = find(panel, JEditorPane.class);
             input.select(0, 5);
             button(panel, "b").doClick(0);
@@ -44,6 +46,7 @@ public class NotesEditorPanelTest {
         SwingUtilities.invokeAndWait(() -> {
             NotesEditorPanel panel = new NotesEditorPanel();
             panel.setText("x".repeat(NotesUtils.MAX_CHARACTERS - 2));
+            panel.setTextMode();
             JEditorPane input = find(panel, JEditorPane.class);
             input.setCaretPosition(input.getDocument().getLength());
             input.replaceSelection("yz");
@@ -74,6 +77,7 @@ public class NotesEditorPanelTest {
             panel.setText(legacy);
             assertEquals(legacy, panel.getText());
             assertTrue(find(panel, JLabel.class).getText().contains("(over limit)"));
+            panel.setTextMode();
             JEditorPane input = find(panel, JEditorPane.class);
             input.setCaretPosition(input.getDocument().getLength());
             input.replaceSelection("extra");
@@ -82,6 +86,25 @@ public class NotesEditorPanelTest {
             input.replaceSelection("");
             assertEquals(NotesUtils.MAX_CHARACTERS - 100, panel.getText().length());
             assertCounter(panel, NotesUtils.MAX_CHARACTERS - 100);
+        });
+    }
+
+    @Test
+    public void previewIsTheDefaultAndResetReturnsToPreview() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            NotesEditorPanel panel = new NotesEditorPanel();
+            assertFalse(panel.isEditable());
+            panel.setText("[b]Preview[/b]");
+            assertFalse(find(panel, JEditorPane.class).isEditable());
+            assertFalse(button(panel, "b").isEnabled());
+            JEditorPane preview = find(panel, JEditorPane.class);
+            preview.dispatchEvent(new MouseEvent(preview, MouseEvent.MOUSE_CLICKED,
+                    System.currentTimeMillis(), 0, 5, 5, 2, false));
+            assertTrue(panel.isEditable());
+            panel.reset("[i]Next[/i]");
+            assertFalse(panel.isEditable());
+            assertEquals("[i]Next[/i]", panel.getText());
+            assertFalse(button(panel, "b").isEnabled());
         });
     }
 

@@ -35,7 +35,6 @@ import au.com.trgtd.tr.view.criteria.EnergyComboBoxModel;
 import au.com.trgtd.tr.view.criteria.PriorityComboBoxModel;
 import au.com.trgtd.tr.view.criteria.TimeComboBoxModel;
 import au.com.trgtd.tr.view.notes.NotesEditorPanel;
-import au.com.trgtd.tr.view.notes.NotesViewLabel;
 import au.com.trgtd.tr.view.topics.TopicsComboBox;
 import au.com.trgtd.tr.view.topics.TopicsComboBoxModel;
 import java.awt.BorderLayout;
@@ -161,10 +160,6 @@ public final class ActionEditPanel extends JPanel {
         priorityCombo.setSelectedItem(ctlr.getPriority());
         
         
-//        notesViewLabel.setNotable(ctlr);
-//        notesViewField.setNotable(ctlr);
-        
-        notesViewLabel.setNotable(notable);
         notesEditorPanel.setNotable(notable);
         
         
@@ -594,7 +589,7 @@ public final class ActionEditPanel extends JPanel {
         timeLabel = new TRLabel();
         timeCombo = new TRComboBox<>();
         priorityCombo = new TRComboBox<>();
-        notesViewLabel = new NotesViewLabel();
+        notesViewLabel = new TRLabel(NbBundle.getMessage(NotesEditorPanel.class, "notes.label"));
         notesEditorPanel = new NotesEditorPanel();
         Dimension notesMinimum = notesEditorPanel.getMinimumSize();
         notesEditorPanel.setPreferredSize(new Dimension(10, Math.max(120, notesMinimum.height)));
@@ -1026,7 +1021,7 @@ public final class ActionEditPanel extends JPanel {
     private TRLabel energyLabel;
     private DateField followupField;
     private TRLabel followupLabel;
-    private NotesViewLabel notesViewLabel;
+    private TRLabel notesViewLabel;
     private NotesEditorPanel notesEditorPanel;
     private TRComboBox<Value> priorityCombo;
     private TRLabel priorityLabel;

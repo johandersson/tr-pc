@@ -46,7 +46,11 @@ class RefViewer {
 
     public void view(Information ref) {
         panel.reset(ref);
-        DialogDisplayer.getDefault().notify(descriptor);
+        try {
+            DialogDisplayer.getDefault().notify(descriptor);
+        } finally {
+            panel.reset(null);
+        }
     }
 
     private final static Class CLASS = RefViewer.class;

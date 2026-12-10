@@ -65,7 +65,7 @@ public final class NewRecurrenceVisualPanel1 extends JPanel {
         priorityComboBox.setSelectedItem(recurrence.getPriority());
         priorityComboBox.setEnabled(data.getPriorityCriterion().isUse());
         priorityLabel.setEnabled(data.getPriorityCriterion().isUse());
-        notesEditorPane.setText(recurrence.getNotes());
+        notesEditorPane.reset(recurrence.getNotes());
         notesEditorPane.setEditable(true);
     }    
 	

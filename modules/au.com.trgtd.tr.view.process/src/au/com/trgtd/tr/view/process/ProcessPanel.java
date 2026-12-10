@@ -291,8 +291,8 @@ public final class ProcessPanel extends JPanel implements Observer, ProcessCooki
                     statusCombo.setSelectedItem(StatusEnum.SCHEDULED);
                     break;
             }
-            notesField.setText("");
-            notesFieldNA.setText("");
+            notesField.reset("");
+            notesFieldNA.reset("");
 
             // done and created
             doneCheckBox.setSelected(false);
@@ -307,8 +307,8 @@ public final class ProcessPanel extends JPanel implements Observer, ProcessCooki
             goalRadioButton.setSelected(false);
             goalLevelCombo.setSelectedItem(null);
             superGoalText.setText("");
-            notesField.setText(action.getNotes());
-            notesFieldNA.setText(action.getNotes());
+            notesField.reset(action.getNotes());
+            notesFieldNA.reset(action.getNotes());
 
             // Actionable
             successText.setText(action.getSuccess());
@@ -816,7 +816,6 @@ public final class ProcessPanel extends JPanel implements Observer, ProcessCooki
         if (deleteRadioButton.isSelected()) {
             notesLabelNA.setEnabled(false);
             notesFieldNA.setEnabled(false);
-            notesFieldNA.setEditable(false);
         } else {
             notesLabelNA.setEnabled(true);
             notesFieldNA.setEnabled(true);

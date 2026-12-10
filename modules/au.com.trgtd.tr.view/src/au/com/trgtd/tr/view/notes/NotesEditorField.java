@@ -70,13 +70,14 @@ final class NotesEditorField extends JScrollPane {
         htmlField.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) {
+                if (htmlField.isEnabled() && e.getClickCount() == 2) {
                     e.consume();
                     setTextMode();
+                    textField.requestFocusInWindow();
                 }
             }
         });
-        setTextMode();
+        setHTMLMode();
     }
 
     @Override

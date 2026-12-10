@@ -104,6 +104,7 @@ public final class NotesEditorPanel extends JPanel {
         add(content, BorderLayout.CENTER);
         updateCounter(false);
         setEditable(true);
+        updateFormattingActions();
     }
 
     @Override
@@ -404,8 +405,8 @@ public final class NotesEditorPanel extends JPanel {
     }
 
     public void reset(String notes) {
-        notesField.setTextMode();
         notesField.setText(notes);
+        notesField.setHTMLMode();
         notesField.scrollToTop();
     }
 

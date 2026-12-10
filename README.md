@@ -33,7 +33,8 @@ See [CHANGELOG.md](CHANGELOG.md) for all important changes.
 Notes editors provide **B**, **I**, and **U** buttons for bold, italic, and
 underline. Select text and click a button, or use Ctrl+B/I/U (Command+B/I/U on
 macOS). Edit mode shows compact `[b]bold[/b]`, `[i]italic[/i]`, and
-`[u]underlined[/u]` markers; the existing Edit/View toggle previews the result.
+`[u]underlined[/u]` markers. Notes open in preview mode; use the Edit/View
+toggle or double-click the preview to edit them inline.
 Web and file links continue to work. This is lightweight formatting, not full
 RTF import/export: notes remain ordinary text in the existing TRX format, with
 no embedded images, objects, or font tables.
