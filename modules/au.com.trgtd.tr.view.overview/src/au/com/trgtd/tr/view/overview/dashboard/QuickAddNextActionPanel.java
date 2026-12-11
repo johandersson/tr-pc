@@ -16,7 +16,10 @@ import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.Date;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.swing.AbstractAction;
@@ -25,6 +28,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
@@ -47,10 +51,19 @@ public final class QuickAddNextActionPanel extends JPanel {
     private final JTextArea editor = new JTextArea(6, 0);
     private final JTextArea status = new JTextArea(3, 0);
     private final Runnable afterSave;
+    private final Predicate<String> confirmContext;
 
     public QuickAddNextActionPanel(Runnable afterSave) {
+        this(afterSave, null);
+    }
+
+    QuickAddNextActionPanel(Runnable afterSave, Predicate<String> confirmContext) {
         super(new BorderLayout(0, 6));
         this.afterSave = afterSave;
+        this.confirmContext = confirmContext != null ? confirmContext : name ->
+                JOptionPane.showConfirmDialog(this, msg("quickadd.create.context.message", name),
+                        msg("quickadd.create.context.title"), JOptionPane.YES_NO_OPTION,
+                        JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION;
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1, 0, 0, 0, javax.swing.UIManager.getColor("Separator.foreground")),
                 BorderFactory.createEmptyBorder(10, 12, 12, 12)));
@@ -107,13 +120,15 @@ public final class QuickAddNextActionPanel extends JPanel {
         }
         String[] lines = editor.getText().split("\\R", -1);
         List<Capture> captures = new ArrayList<>();
+        List<Context> contexts = new ArrayList<>(data.getContextManager().list());
+        List<Context> newContexts = new ArrayList<>();
         LocalDate today = LocalDate.now();
         for (int i = 0; i < lines.length; i++) {
             String text = lines[i].strip();
             if (text.isEmpty()) {
                 continue;
             }
-            Capture capture = parse(text, data, today, lines.length > 1 ? i + 1 : 0);
+            Capture capture = parse(text, contexts, newContexts, today, lines.length > 1 ? i + 1 : 0);
             if (capture == null) {
                 return;
             }
@@ -123,8 +138,35 @@ public final class QuickAddNextActionPanel extends JPanel {
             showMessage(msg("quickadd.empty"));
             return;
         }
+        for (Context context : newContexts) {
+            if (!confirmContext.test(context.getName())) {
+                showMessage(msg("quickadd.create.context.declined", context.getName()));
+                return;
+            }
+        }
+        if (DataLookup.instance().lookup(Data.class) != data) {
+            showMessage(msg("quickadd.data.changed"));
+            return;
+        }
+        Map<Context, Context> created = new IdentityHashMap<>();
+        for (Context pending : newContexts) {
+            Context context = data.getContextManager().list().stream()
+                    .filter(existing -> existing.hasName(pending.getName()))
+                    .findFirst().orElse(null);
+            if (context == null) {
+                context = new Context(data.getNextID());
+                context.setName(pending.getName());
+                if (!data.getContextManager().add(context)) {
+                    showMessage(msg("quickadd.create.context.failed", pending.getName()));
+                    return;
+                }
+            }
+            created.put(pending, context);
+        }
         for (int i = 0; i < captures.size(); i++) {
-            if (!add(data, captures.get(i))) {
+            Capture capture = captures.get(i);
+            Context context = created.getOrDefault(capture.context(), capture.context());
+            if (!add(data, capture, context)) {
                 if (i > 0) {
                     editor.setText(String.join("\n", captures.subList(i, captures.size())
                             .stream().map(Capture::original).toList()));
@@ -139,9 +181,9 @@ public final class QuickAddNextActionPanel extends JPanel {
         afterSave.run();
     }
 
-    private Capture parse(String text, Data data, LocalDate today, int line) {
+    private Capture parse(String text, List<Context> contexts, List<Context> newContexts,
+            LocalDate today, int line) {
         Context selected = Context.getDefault();
-        List<Context> contexts = data.getContextManager().list();
         StringBuilder description = new StringBuilder();
         Matcher markers = CONTEXT_MARKER.matcher(text);
         int copiedUntil = 0;
@@ -171,8 +213,20 @@ public final class QuickAddNextActionPanel extends JPanel {
                 while (end < text.length() && !Character.isWhitespace(text.charAt(end))) {
                     end++;
                 }
-                showLineError(line, msg("quickadd.unknown.context", text.substring(markers.start(), end)));
-                return null;
+                String name = text.substring(markers.end(), end);
+                if (name.isEmpty()) {
+                    showLineError(line, msg("quickadd.unknown.context", "@"));
+                    return null;
+                }
+                matched = new Context(-1);
+                matched.setName(name);
+                if (matched.getName().isBlank()) {
+                    showLineError(line, msg("quickadd.invalid.context", name));
+                    return null;
+                }
+                matchedEnd = end;
+                contexts.add(matched);
+                newContexts.add(matched);
             }
             if (hasContext && !selected.equals(matched)) {
                 showLineError(line, msg("quickadd.multiple.contexts"));
@@ -211,15 +265,15 @@ public final class QuickAddNextActionPanel extends JPanel {
         return new Capture(text, title, hasContext ? selected : null, scheduledDate);
     }
 
-    private boolean add(Data data, Capture capture) {
-        if (capture.context() == null) {
+    private boolean add(Data data, Capture capture, Context context) {
+        if (context == null) {
             Thought thought = new Thought(data.getNextID());
             thought.setDescription(capture.original());
             return data.getThoughtManager().add(thought);
         }
         Action action = new Action(data);
         action.setDescription(capture.description());
-        action.setContext(capture.context());
+        action.setContext(context);
         if (capture.scheduledDate() == null) {
             action.setState(new ActionStateASAP());
         } else {

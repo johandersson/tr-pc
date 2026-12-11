@@ -47,6 +47,36 @@ import static org.junit.Assume.assumeFalse;
 public class DashboardPanelTest {
 
     @Test
+    public void upcomingUnscheduledDueActionsAppearInPlanningAndOpenTheirAction() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Data original = DataLookup.instance().lookup(Data.class);
+            try {
+                Data data = new Data();
+                Action action = new Action(data);
+                action.setDescription("Unscheduled deadline");
+                action.setDueDate(java.util.Date.from(java.time.LocalDate.now().plusDays(1)
+                        .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()));
+                data.getRootActions().add(action);
+                DataLookup.instance().setData(data);
+                List<Action> selected = new ArrayList<>();
+                DashboardPanel panel = new DashboardPanel(uri -> fail("Not a call"), selected::add,
+                        future -> fail("Not a someday item"));
+                panel.refresh();
+
+                Component plan = group(panel, "dashboard.group.plan");
+                JLabel row = labels(plan).stream()
+                        .filter(label -> label.getText().contains("Unscheduled deadline"))
+                        .findFirst().orElseThrow();
+                click(row);
+                assertEquals(List.of(action), selected);
+                assertTrue(action.isStateASAP());
+            } finally {
+                DataLookup.instance().setData(original);
+            }
+        });
+    }
+
+    @Test
     public void listedTextKeepsTheSameMetricsAcrossPlatformFontDefaults() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             Data original = DataLookup.instance().lookup(Data.class);

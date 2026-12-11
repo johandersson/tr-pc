@@ -201,6 +201,34 @@ public class DashboardModelTest {
     }
 
     @Test
+    public void upcomingDueDatesIncludeUnscheduledActionsWithinTheWindow() {
+        Data data = new Data();
+        Context context = Context.getDefault();
+        Action lastDay = nextAction(data, context, "Last day", NOW.plusDays(2).withHour(23));
+        Action tomorrow = nextAction(data, context, "Tomorrow", NOW.plusDays(1).withHour(0));
+        nextAction(data, context, "Outside", NOW.plusDays(3).withHour(0));
+        Action done = nextAction(data, context, "Done", NOW.plusDays(1));
+        done.setDone(true);
+        Action scheduled = scheduled(data, NOW.plusDays(1));
+        scheduled.setDueDate(date(NOW.plusDays(1)));
+        data.getRootActions().add(scheduled);
+        Project project = project(data, "Project");
+        Action projectAction = new Action(data);
+        projectAction.setDescription("Earlier on last day");
+        projectAction.setDueDate(date(NOW.plusDays(2)));
+        project.add(projectAction);
+        data.getRootProjects().add(project);
+
+        DashboardModel model = DashboardModel.build(data, date(NOW), 2);
+
+        assertEquals(List.of(tomorrow, projectAction, lastDay), model.dueUpcoming);
+        assertTrue(model.nextActions.containsAll(model.dueUpcoming));
+        assertEquals(List.of(scheduled),
+                model.upcoming.stream().map(DashboardModel.ScheduledRow::action).toList());
+        assertTrue(DashboardModel.build(data, date(NOW), 0).dueUpcoming.isEmpty());
+    }
+
+    @Test
     public void nextActionsSortByContextThenDueDateWithUndatedLast() {
         Data data = new Data();
         Context home = new Context(data.getNextID());

@@ -23,6 +23,12 @@ public final class ProjectTreeSelection {
     private ProjectTreeSelection() {
     }
 
+    public static void revealProject(TreeView view, ExplorerManager manager, Node node)
+            throws PropertyVetoException {
+        reveal(view, manager, node);
+        view.expandNode(node);
+    }
+
     public static void reveal(TreeView view, ExplorerManager manager, Node node)
             throws PropertyVetoException {
         ArrayDeque<Node> ancestors = new ArrayDeque<>();

@@ -181,6 +181,8 @@ public final class DashboardPanel extends JPanel implements Scrollable {
                 actionNavigation, null);
         section(plan, "dueToday", msg("dashboard.due.today"), model.dueToday,
                 a -> escape(a.getDescription()) + projectSuffix(a), actionNavigation, null);
+        section(plan, "dueUpcoming", msg("dashboard.due.upcoming", DashboardPanel.UPCOMING_DAYS), model.dueUpcoming,
+                a -> dueDate(a) + escape(a.getDescription()) + projectSuffix(a), actionNavigation, null);
         section(plan, "today", msg("dashboard.today"), model.today,
                 a -> time(a, false) + escape(a.description()) + projectSuffix(a.action()),
                 a -> actionNavigation.accept(a.action()),

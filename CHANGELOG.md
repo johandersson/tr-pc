@@ -27,12 +27,15 @@ ThinkingRock. See [LICENSE](LICENSE).
   keeping one unfinished scheduled action per series and projecting future
   occurrences in the calendar and dashboard.
 - Dashboard due and overdue tasks appear before scheduled and missed tasks.
+- Dashboard planning also lists upcoming due dates for non-scheduled actions.
 - Dashboard sections are arranged in two columns: planning and next actions on
   the left, follow-ups and reviews on the right, with attention alerts above.
 - Dashboard links remain clickable when the overview gains focus, and opening
   actions or projects no longer searches unrelated project-tree branches.
 - Dashboard navigation activates the destination tree and explicitly reveals
   the selected row, even when revisiting an already-selected action.
+- Opening a project from the dashboard also expands its contents in the project tree.
+- Action deletion confirmations show the affected actions and their details.
 - Dashboard links use a subtle hover highlight without changing fonts, preventing
   section cards from shifting when hovering long web addresses.
 - Dashboard text uses consistent compact sizing across platforms, respects custom
@@ -85,6 +88,7 @@ ThinkingRock. See [LICENSE](LICENSE).
   The input area now initially shows more lines.
 - The Inbox dialog captures one item at a time; dashboard Quick Add continues
   to accept multiple lines.
+- Quick Add offers to create unknown single-word contexts before saving.
 - Project choosers now search current and future project names, including
   collapsed sub-projects, and adapt their initial size to project titles,
   the owner window and available screen space.

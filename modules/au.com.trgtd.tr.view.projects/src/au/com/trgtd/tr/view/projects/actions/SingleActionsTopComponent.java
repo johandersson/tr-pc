@@ -49,6 +49,7 @@ import tr.model.project.Project;
 import au.com.trgtd.tr.prefs.ui.GUIPrefs;
 import au.com.trgtd.tr.util.Utils;
 import au.com.trgtd.tr.view.ReprocessAction;
+import au.com.trgtd.tr.view.ActionDeleteConfirmation;
 import au.com.trgtd.tr.view.ViewUtils;
 import au.com.trgtd.tr.view.Window;
 import au.com.trgtd.tr.view.projects.ActionNode;
@@ -111,7 +112,7 @@ public class SingleActionsTopComponent extends Window
         map.put(DefaultEditorKit.copyAction, ExplorerUtils.actionCopy(manager));
         map.put(DefaultEditorKit.cutAction, ExplorerUtils.actionCut(manager));
         map.put(DefaultEditorKit.pasteAction, ExplorerUtils.actionPaste(manager));
-        map.put("delete", ExplorerUtils.actionDelete(manager, true));
+        map.put("delete", ActionDeleteConfirmation.explorerAction(manager));
 
         try {
             associateLookup(ExplorerUtils.createLookup(manager, map));

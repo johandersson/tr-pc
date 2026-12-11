@@ -70,6 +70,8 @@ public final class DashboardModel {
     public final List<Action> overdue = new ArrayList<>();
     /** Not done, non-scheduled actions due today. */
     public final List<Action> dueToday = new ArrayList<>();
+    /** Not done, non-scheduled actions due in the upcoming days after today. */
+    public final List<Action> dueUpcoming = new ArrayList<>();
     /** Delegated actions with a follow-up date today or earlier. */
     public final List<Action> followUps = new ArrayList<>();
     /** Available non-Calls Do ASAP actions, sorted by context then due date. */
@@ -141,6 +143,7 @@ public final class DashboardModel {
         model.due.sort(Comparator.comparing(Action::getDueDate));
         model.overdue.sort(Comparator.comparing(Action::getDueDate));
         model.dueToday.sort(Comparator.comparing(Action::getDueDate));
+        model.dueUpcoming.sort(DUE_ORDER);
         model.followUps.sort(Comparator.comparing(a -> ((ActionStateDelegated) a.getState()).getDate()));
         return model;
     }
@@ -221,12 +224,16 @@ public final class DashboardModel {
                 }
             }
             Date dueDate = action.getDueDate();
-            if (dueDate != null && dueDate.getTime() < startTomorrow) {
-                due.add(action);
-                if (dueDate.getTime() < startToday) {
-                    overdue.add(action);
-                } else {
-                    dueToday.add(action);
+            if (dueDate != null) {
+                if (dueDate.getTime() < startTomorrow) {
+                    due.add(action);
+                    if (dueDate.getTime() < startToday) {
+                        overdue.add(action);
+                    } else {
+                        dueToday.add(action);
+                    }
+                } else if (dueDate.getTime() < endUpcoming) {
+                    dueUpcoming.add(action);
                 }
             }
         }

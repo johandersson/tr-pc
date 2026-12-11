@@ -34,6 +34,60 @@ import static org.junit.Assume.assumeFalse;
 
 public class ProjectTreeSelectionTest {
     @Test
+    public void selectingAProjectExpandsItsContentsEvenWhenAlreadySelected() throws Exception {
+        assumeFalse(GraphicsEnvironment.isHeadless());
+        class TreePanel extends JPanel implements ExplorerManager.Provider {
+            final ExplorerManager manager = new ExplorerManager();
+            final BeanTreeView view = new BeanTreeView();
+
+            TreePanel(Node root) {
+                super(new BorderLayout());
+                manager.setRootContext(root);
+                add(view, BorderLayout.CENTER);
+                addNotify();
+            }
+
+            @Override
+            public ExplorerManager getExplorerManager() {
+                return manager;
+            }
+        }
+        TreePanel[] panel = new TreePanel[1];
+        Node[] target = new Node[1];
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                Data data = new Data();
+                Project parent = new Project(data);
+                Project project = new Project(data);
+                project.add(new Action(data));
+                parent.add(project);
+                data.getRootProjects().add(parent);
+                ProjectNode root = new ProjectNode(data.getRootProjects(), false);
+                TreePanel ui = panel[0] = new TreePanel(root);
+                target[0] = root.find(project);
+                try {
+                    ui.manager.setSelectedNodes(new Node[]{target[0]});
+                    ui.view.collapseNode(target[0]);
+                    assertFalse(ui.view.isExpanded(target[0]));
+                    ProjectTreeSelection.revealProject(ui.view, ui.manager, target[0]);
+                } catch (PropertyVetoException ex) {
+                    throw new AssertionError(ex);
+                }
+            });
+            SwingUtilities.invokeAndWait(() -> {
+                TreePanel ui = panel[0];
+                assertArrayEquals(new Node[]{target[0]}, ui.manager.getSelectedNodes());
+                assertTrue("The selected project's contents must be expanded", ui.view.isExpanded(target[0]));
+                assertTrue(ui.view.isExpanded(target[0].getParentNode()));
+            });
+        } finally {
+            if (panel[0] != null) {
+                SwingUtilities.invokeAndWait(panel[0]::removeNotify);
+            }
+        }
+    }
+
+    @Test
     public void revisitingSelectedActionCentersItInALongList() throws Exception {
         assumeFalse(GraphicsEnvironment.isHeadless());
         TreeWindow[] window = new TreeWindow[1];

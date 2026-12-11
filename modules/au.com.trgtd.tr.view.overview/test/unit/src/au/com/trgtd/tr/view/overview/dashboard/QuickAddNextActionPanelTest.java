@@ -224,13 +224,13 @@ public class QuickAddNextActionPanelTest {
     @Test
     public void invalidInputKeepsDraftAndDisplaysInlineFeedbackWithoutCreatingRecords() throws Exception {
         withData(data -> {
-            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> fail("Must not save"));
+            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> fail("Must not save"), name -> false);
             for (String[] input : List.of(
                     new String[]{"", "quickadd.empty"},
                     new String[]{" \n ", "quickadd.empty"},
                     new String[]{"@Errands", "quickadd.empty"},
-                    new String[]{"Buy groceries @Errand", "quickadd.unknown.context", "@Errand"},
-                    new String[]{"Buy groceries @ErrandsExtra", "quickadd.unknown.context", "@ErrandsExtra"},
+                    new String[]{"Buy groceries @Errand", "quickadd.create.context.declined", "Errand"},
+                    new String[]{"Buy groceries @ErrandsExtra", "quickadd.create.context.declined", "ErrandsExtra"},
                     new String[]{"Buy groceries @", "quickadd.unknown.context", "@"},
                     new String[]{"Buy @Errands groceries @Home", "quickadd.multiple.contexts"})) {
                 editor(panel).setText(input[0]);
@@ -242,6 +242,94 @@ public class QuickAddNextActionPanelTest {
                 assertEquals(0, data.getRootActions().size());
                 assertEquals(0, data.getThoughtManager().size());
             }
+        });
+    }
+
+    @Test
+    public void confirmedUnknownContextsAreCreatedOnceAndBatchSavesActionsAndInboxItems() throws Exception {
+        withData(data -> {
+            List<String> asked = new ArrayList<>();
+            int[] refreshes = {0};
+            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> refreshes[0]++, name -> {
+                asked.add(name);
+                return true;
+            });
+            editor(panel).setText("First @Studio -tomorrow\nInbox item\nSecond @studio");
+            shortcut(panel);
+            List<Action> actions = data.getRootActions().getChildren(Action.class);
+            assertEquals(List.of("Studio"), asked);
+            assertEquals(2, actions.size());
+            assertEquals("First", actions.get(0).getDescription());
+            assertTrue(actions.get(0).getState() instanceof ActionStateScheduled);
+            assertEquals("Second", actions.get(1).getDescription());
+            assertTrue(actions.get(1).getState() instanceof ActionStateASAP);
+            assertSame(actions.get(0).getContext(), actions.get(1).getContext());
+            assertEquals(1, data.getContextManager().list().stream().filter(c -> c.hasName("Studio")).count());
+            assertEquals("Inbox item", data.getThoughtManager().get(0).getDescription());
+            assertEquals("", editor(panel).getText());
+            assertEquals(1, refreshes[0]);
+        });
+    }
+
+    @Test
+    public void declinedContextOrInvalidBatchPreservesDraftAndCreatesNothing() throws Exception {
+        withData(data -> {
+            List<String> asked = new ArrayList<>();
+            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> fail("Must not save"), name -> {
+                asked.add(name);
+                return !name.equals("Second");
+            });
+            String draft = "Inbox item\nFirst @First\nSecond @Second";
+            editor(panel).setText(draft);
+            shortcut(panel);
+            assertEquals(List.of("First", "Second"), asked);
+            assertEquals(draft, editor(panel).getText());
+            assertEquals(0, data.getRootActions().size());
+            assertEquals(0, data.getThoughtManager().size());
+            assertFalse(data.getContextManager().list().stream().anyMatch(c -> c.hasName("First") || c.hasName("Second")));
+            asked.clear();
+            draft = "First @First\nInvalid @Home -2027-02-29";
+            editor(panel).setText(draft);
+            shortcut(panel);
+            assertTrue(asked.isEmpty());
+            assertEquals(draft, editor(panel).getText());
+            assertFalse(data.getContextManager().list().stream().anyMatch(c -> c.hasName("First")));
+        });
+    }
+
+    @Test
+    public void newContextDoesNotDuplicateOneCreatedWhilePromptIsOpen() throws Exception {
+        withData(data -> {
+            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> {}, name -> {
+                Context existing = new Context(data.getNextID());
+                existing.setName("@STUDIO");
+                data.getContextManager().add(existing);
+                return true;
+            });
+            editor(panel).setText("Do work @Studio");
+            shortcut(panel);
+            assertEquals(1, data.getContextManager().list().stream().filter(c -> c.hasName("Studio")).count());
+            assertTrue(lastAction(data).getContext().hasName("Studio"));
+        });
+    }
+
+    @Test
+    public void changingDataDuringConfirmationKeepsTheDraftWithoutCreatingAnything() throws Exception {
+        withData(data -> {
+            Data replacement = new Data();
+            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> fail("Must not save"), name -> {
+                DataLookup.instance().setData(replacement);
+                return true;
+            });
+            editor(panel).setText("Do work @Studio");
+            shortcut(panel);
+            assertEquals("Do work @Studio", editor(panel).getText());
+            assertEquals(NbBundle.getMessage(QuickAddNextActionPanel.class, "quickadd.data.changed"),
+                    status(panel).getText());
+            assertTrue(data.getContextManager().list().stream().noneMatch(c -> c.hasName("Studio")));
+            assertTrue(replacement.getContextManager().list().stream().noneMatch(c -> c.hasName("Studio")));
+            assertEquals(0, data.getRootActions().size());
+            assertEquals(0, replacement.getRootActions().size());
         });
     }
 
@@ -303,7 +391,7 @@ public class QuickAddNextActionPanelTest {
         withData(data -> {
             int[] refreshes = {0};
             QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> refreshes[0]++);
-            for (String invalid : List.of("Bad @Unknown", "Bad @Home -2027-02-29",
+            for (String invalid : List.of("Bad @Home -2027-02-29",
                     "Bad @Home @Errands", "Bad @Home -today -tomorrow", "@Home")) {
                 String draft = "First thought\n\nValid action @Home\n" + invalid + "\nLast thought";
                 editor(panel).setText(draft);

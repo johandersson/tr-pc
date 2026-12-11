@@ -46,6 +46,7 @@ import tr.model.project.Project;
 import tr.model.project.ProjectProjects;
 import au.com.trgtd.tr.util.Utils;
 import au.com.trgtd.tr.view.CollapseAction;
+import au.com.trgtd.tr.view.ActionDeleteConfirmation;
 import au.com.trgtd.tr.view.ExpandAction;
 import au.com.trgtd.tr.view.ReprocessAction;
 import au.com.trgtd.tr.view.ToggleHideDoneAction;
@@ -118,7 +119,7 @@ public class ProjectsTreeTopComponent extends TopComponent
         map.put(DefaultEditorKit.copyAction, ExplorerUtils.actionCopy(manager));
         map.put(DefaultEditorKit.cutAction, ExplorerUtils.actionCut(manager));
         map.put(DefaultEditorKit.pasteAction, ExplorerUtils.actionPaste(manager));
-        map.put("delete", ExplorerUtils.actionDelete(manager, true));
+        map.put("delete", ActionDeleteConfirmation.explorerAction(manager));
 
         try {
             associateLookup(ExplorerUtils.createLookup(manager, map));
@@ -362,7 +363,7 @@ public class ProjectsTreeTopComponent extends TopComponent
         requestVisible();
 
         try {
-            ProjectTreeSelection.reveal(getTreeView(), manager, node);
+            ProjectTreeSelection.revealProject(getTreeView(), manager, node);
             requestActive();
 
             ViewCookie cookie = node.getCookie(ViewCookie.class);

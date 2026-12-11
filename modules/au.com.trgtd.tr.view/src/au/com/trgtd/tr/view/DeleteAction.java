@@ -19,6 +19,8 @@ package au.com.trgtd.tr.view;
 
 import au.com.trgtd.tr.resource.Resource;
 import java.awt.Frame;
+import java.util.List;
+import java.util.function.Predicate;
 import javax.swing.JOptionPane;
 import org.openide.nodes.Node;
 import org.openide.util.HelpCtx;
@@ -87,23 +89,34 @@ public class DeleteAction extends CookieAction {
 
     @Override
     public void performAction(Node[] nodes) {
+        performAction(nodes, ActionDeleteConfirmation::confirm);
+    }
+
+    void performAction(Node[] nodes, Predicate<List<Action>> confirmation) {
         if (nodes == null || nodes.length == 0) {
             return;
         }
-        String t;
-        String m;
-        if (nodes.length == 1) {
-            DeleteCookie cookie = nodes[0].getCookie(DeleteCookie.class);
-            m = NbBundle.getMessage(getClass(), "confirm.single.delete.message", cookie.toString());
-            t = NbBundle.getMessage(getClass(), "confirm.single.delete.title");
+        List<Action> actions = ActionDeleteConfirmation.actions(nodes);
+        if (!actions.isEmpty()) {
+            if (!confirmation.test(actions)) {
+                return;
+            }
         } else {
-            m = NbBundle.getMessage(getClass(), "confirm.multiple.delete.message", nodes.length );
-            t = NbBundle.getMessage(getClass(), "confirm.multiple.delete.title");
-        }
-        Frame f = WindowManager.getDefault().getMainWindow();
-        int r = JOptionPane.showConfirmDialog(f, m, t, JOptionPane.YES_NO_OPTION);
-        if (r != JOptionPane.YES_OPTION) {
-            return;
+            String t;
+            String m;
+            if (nodes.length == 1) {
+                DeleteCookie cookie = nodes[0].getCookie(DeleteCookie.class);
+                m = NbBundle.getMessage(getClass(), "confirm.single.delete.message", cookie.toString());
+                t = NbBundle.getMessage(getClass(), "confirm.single.delete.title");
+            } else {
+                m = NbBundle.getMessage(getClass(), "confirm.multiple.delete.message", nodes.length);
+                t = NbBundle.getMessage(getClass(), "confirm.multiple.delete.title");
+            }
+            Frame f = WindowManager.getDefault().getMainWindow();
+            int r = JOptionPane.showConfirmDialog(f, m, t, JOptionPane.YES_NO_OPTION);
+            if (r != JOptionPane.YES_OPTION) {
+                return;
+            }
         }
         for (Node node : nodes) {
             DeleteCookie cookie = node.getCookie(DeleteCookie.class);
