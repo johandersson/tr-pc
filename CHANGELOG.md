@@ -35,6 +35,9 @@ ThinkingRock. See [LICENSE](LICENSE).
 - Dashboard navigation activates the destination tree and explicitly reveals
   the selected row, even when revisiting an already-selected action.
 - Opening a project from the dashboard also expands its contents in the project tree.
+- Single-clicking a project folder expands it; double-click still edits it.
+- The About window keeps its ocean image unobscured and offers expandable
+  credits and technical information.
 - Action deletion confirmations show the affected actions and their details.
 - Dashboard links use a subtle hover highlight without changing fonts, preventing
   section cards from shifting when hovering long web addresses.

@@ -53,11 +53,16 @@ import au.com.trgtd.tr.view.ToggleHideDoneAction;
 import au.com.trgtd.tr.view.ViewUtils;
 import au.com.trgtd.tr.view.projects.goals.ToggleShowGoalsAction;
 import java.awt.BorderLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import javax.swing.ActionMap;
 import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
 import javax.swing.text.DefaultEditorKit;
+import javax.swing.tree.TreePath;
 import org.openide.explorer.ExplorerUtils;
 import org.openide.explorer.view.BeanTreeView;
+import org.openide.explorer.view.Visualizer;
 
 /**
  * Top component for the review projects tree.
@@ -88,8 +93,27 @@ public class ProjectsTreeTopComponent extends TopComponent
 
     private void initComponents() {
         setLayout(new BorderLayout());
-        projectsPane = new BeanTreeView();
+        projectsPane = new ProjectTreeView();
         add(projectsPane, BorderLayout.CENTER);
+    }
+
+    static final class ProjectTreeView extends BeanTreeView {
+        ProjectTreeView() {
+            tree.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent event) {
+                    if (event.getClickCount() != 1 || !SwingUtilities.isLeftMouseButton(event)
+                            || event.isConsumed() || event.isControlDown() || event.isShiftDown()
+                            || event.isAltDown() || event.isMetaDown()) {
+                        return;
+                    }
+                    TreePath path = tree.getPathForLocation(event.getX(), event.getY());
+                    if (path != null && Visualizer.findNode(path.getLastPathComponent()) instanceof ProjectNode) {
+                        tree.expandPath(path);
+                    }
+                }
+            });
+        }
     }
 
     private void initialise() {

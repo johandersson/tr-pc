@@ -9,14 +9,21 @@
 package au.com.trgtd.tr.appl;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dialog;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
+import java.awt.GraphicsConfiguration;
+import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
+import java.awt.Rectangle;
+import java.awt.Toolkit;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
+import java.io.File;
+import java.util.Locale;
+import java.util.function.Supplier;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -25,23 +32,28 @@ import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JToggleButton;
 import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+import org.openide.modules.ModuleInfo;
+import org.openide.modules.Places;
+import org.openide.util.Lookup;
 import org.openide.util.NbBundle;
 
 public final class AboutAction extends AbstractAction {
 
     public AboutAction() {
-        super(NbBundle.getMessage(AboutAction.class, "AboutAction.name"));
+        super(msg("AboutAction.name"));
     }
 
     @Override
     public void actionPerformed(ActionEvent event) {
         Window owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getActiveWindow();
-        JDialog dialog = new JDialog(owner,
-                NbBundle.getMessage(AboutAction.class, "AboutAction.title"),
-                Dialog.ModalityType.APPLICATION_MODAL);
+        JDialog dialog = new JDialog(owner, msg("AboutAction.title"), Dialog.ModalityType.APPLICATION_MODAL);
         dialog.getRootPane().putClientProperty("nb.about.dialog", Boolean.TRUE);
-        JButton close = new JButton(NbBundle.getMessage(AboutAction.class, "AboutAction.close"));
+        JButton close = new JButton(msg("AboutAction.close"));
         close.addActionListener(e -> dialog.dispose());
         dialog.setContentPane(createContent(close));
         dialog.getRootPane().setDefaultButton(close);
@@ -54,40 +66,119 @@ public final class AboutAction extends AbstractAction {
     }
 
     static JPanel createContent(JButton close) {
-        JPanel background = new JPanel(new BorderLayout()) {
-            private final ImageIcon image = new ImageIcon(AboutAction.class.getResource("about-ocean.jpg"));
+        return createContent(close, AboutAction::details);
+    }
+
+    static JPanel createContent(JButton close, Supplier<String> detailsText) {
+        JPanel content = new JPanel(new BorderLayout(0, 8));
+        content.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        JLabel summary = new JLabel(msg("AboutAction.summary", Constants.TITLE, Constants.VERSION));
+        summary.setName("about.summary");
+        content.add(summary, BorderLayout.NORTH);
+
+        JPanel image = new JPanel() {
+            private final ImageIcon ocean = new ImageIcon(AboutAction.class.getResource("about-ocean.jpg"));
 
             @Override
             protected void paintComponent(Graphics graphics) {
                 super.paintComponent(graphics);
-                graphics.drawImage(image.getImage(), 0, 0, getWidth(), getHeight(), this);
+                double scale = Math.min((double) getWidth() / ocean.getIconWidth(),
+                        (double) getHeight() / ocean.getIconHeight());
+                int width = (int) Math.round(ocean.getIconWidth() * scale);
+                int height = (int) Math.round(ocean.getIconHeight() * scale);
+                graphics.drawImage(ocean.getImage(), (getWidth() - width) / 2,
+                        (getHeight() - height) / 2, width, height, this);
             }
         };
-        background.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
-        JPanel card = new JPanel(new BorderLayout(0, 12)) {
-            @Override
-            protected void paintComponent(Graphics graphics) {
-                Graphics2D g = (Graphics2D) graphics.create();
-                g.setColor(new Color(255, 255, 255, 230));
-                g.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
-                g.dispose();
-                super.paintComponent(graphics);
+        image.setName("about.image");
+        image.setPreferredSize(new Dimension(620, 410));
+        content.add(image, BorderLayout.CENTER);
+
+        JTextArea text = new JTextArea();
+        text.setName("about.details.text");
+        text.setEditable(false);
+        text.setLineWrap(true);
+        text.setWrapStyleWord(true);
+        text.setFont(text.getFont().deriveFont(Font.PLAIN, Math.max(10f, text.getFont().getSize2D() - 2f)));
+        text.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        text.setCaretPosition(0);
+        JScrollPane details = new JScrollPane(text);
+        details.setName("about.details");
+        details.setPreferredSize(new Dimension(620, 160));
+        details.setVisible(false);
+
+        JToggleButton toggle = new JToggleButton(msg("AboutAction.showDetails"));
+        toggle.setName("about.toggle");
+        toggle.addActionListener(event -> {
+            if (toggle.isSelected()) {
+                text.setText(detailsText.get());
+                text.setCaretPosition(0);
             }
-        };
-        card.setOpaque(false);
-        card.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
-        JLabel text = new JLabel(NbBundle.getMessage(AboutAction.class, "AboutAction.text",
-                Constants.TITLE, Constants.VERSION));
-        text.setForeground(new Color(18, 39, 51));
-        card.add(text, BorderLayout.CENTER);
-        JPanel buttons = new JPanel();
-        buttons.setOpaque(false);
+            details.setVisible(toggle.isSelected());
+            toggle.setText(msg(toggle.isSelected() ? "AboutAction.hideDetails" : "AboutAction.showDetails"));
+            content.revalidate();
+            Window window = SwingUtilities.getWindowAncestor(content);
+            if (window != null && window.isDisplayable()) {
+                window.pack();
+                fitOnScreen(window);
+            }
+        });
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        buttons.add(toggle);
         buttons.add(close);
-        card.add(buttons, BorderLayout.SOUTH);
-        background.add(card);
-        Dimension preferred = background.getPreferredSize();
-        background.setPreferredSize(new Dimension(Math.max(620, preferred.width),
-                Math.max(410, preferred.height)));
-        return background;
+        JPanel footer = new JPanel(new BorderLayout(0, 8));
+        footer.add(details, BorderLayout.CENTER);
+        footer.add(buttons, BorderLayout.SOUTH);
+        content.add(footer, BorderLayout.SOUTH);
+        return content;
+    }
+
+    private static void fitOnScreen(Window window) {
+        GraphicsConfiguration config = window.getGraphicsConfiguration();
+        Rectangle bounds = new Rectangle(config.getBounds());
+        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(config);
+        bounds.x += insets.left;
+        bounds.y += insets.top;
+        bounds.width -= insets.left + insets.right;
+        bounds.height -= insets.top + insets.bottom;
+        window.setSize(Math.min(window.getWidth(), bounds.width), Math.min(window.getHeight(), bounds.height));
+        window.setLocation(Math.max(bounds.x, Math.min(window.getX(), bounds.x + bounds.width - window.getWidth())),
+                Math.max(bounds.y, Math.min(window.getY(), bounds.y + bounds.height - window.getHeight())));
+    }
+
+    static String details() {
+        String unknown = msg("AboutAction.unavailable");
+        String platform = Lookup.getDefault().lookupAll(ModuleInfo.class).stream()
+                .filter(module -> module.getCodeNameBase().equals("org.netbeans.core.startup"))
+                .map(ModuleInfo::getImplementationVersion)
+                .filter(version -> version != null && !version.isBlank())
+                .findFirst().orElse(unknown);
+        File userDirectory = Places.getUserDirectory();
+        return formatDetails(platform, userDirectory, Places.getCacheDirectory());
+    }
+
+    static String formatDetails(String platform, File userDirectory, File cacheDirectory) {
+        String unknown = msg("AboutAction.unavailable");
+        return msg("AboutAction.credits") + "\n\n"
+                + msg("AboutAction.technical") + "\n"
+                + msg("AboutAction.product", Constants.TITLE, Constants.VERSION) + "\n"
+                + msg("AboutAction.java", property("java.version", unknown),
+                        property("java.vm.name", unknown), property("java.vm.version", unknown)) + "\n"
+                + msg("AboutAction.runtime", property("java.runtime.name", unknown),
+                        property("java.runtime.version", unknown)) + "\n"
+                + msg("AboutAction.platform", platform) + "\n"
+                + msg("AboutAction.system", property("os.name", unknown), property("os.version", unknown),
+                        property("os.arch", unknown)) + "\n"
+                + msg("AboutAction.locale", Locale.getDefault(), property("file.encoding", unknown)) + "\n"
+                + msg("AboutAction.userDirectory", userDirectory == null ? unknown : userDirectory.getAbsolutePath()) + "\n"
+                + msg("AboutAction.cacheDirectory", cacheDirectory == null ? unknown : cacheDirectory.getAbsolutePath());
+    }
+
+    private static String property(String name, String fallback) {
+        return System.getProperty(name, fallback);
+    }
+
+    private static String msg(String key, Object... args) {
+        return NbBundle.getMessage(AboutAction.class, key, args);
     }
 }
