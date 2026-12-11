@@ -13,6 +13,11 @@ ThinkingRock. See [LICENSE](LICENSE).
 ## Mind Like Water 1.0 (2026)
 
 - Renamed this ThinkingRock fork to Mind Like Water and refreshed its artwork.
+- Removed the old Australian website address from report footers.
+- Inbox item dialogs and Inbox processing start notes in edit mode; other notes
+  editors still start in preview mode.
+- Upgraded JasperReports to 7.1.1 and migrated all report templates, retaining
+  preview, PDF and spreadsheet export with GPL-compatible dependencies.
 
 ### New features
 

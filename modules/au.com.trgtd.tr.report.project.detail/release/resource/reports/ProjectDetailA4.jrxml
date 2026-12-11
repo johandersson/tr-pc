@@ -1,353 +1,205 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ProjectDetail" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="20" bottomMargin="20">
+<jasperReport bottomMargin="20" columnWidth="535" language="java" leftMargin="30" name="ProjectDetail" pageHeight="842" pageWidth="595" rightMargin="30" topMargin="20">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<import value="net.sf.jasperreports.engine.*"/>
-	<import value="java.util.*"/>
-	<import value="net.sf.jasperreports.engine.data.*"/>
-	<queryString language="xPath">
-		<![CDATA[/data/item]]>
-	</queryString>
-	<field name="index" class="java.lang.String">
-		<fieldDescription><![CDATA[index]]></fieldDescription>
-	</field>
-	<field name="type" class="java.lang.String">
-		<fieldDescription><![CDATA[type]]></fieldDescription>
-	</field>
-	<field name="indent" class="java.lang.String">
-		<fieldDescription><![CDATA[indent]]></fieldDescription>
-	</field>
-	<field name="descr" class="java.lang.String">
-		<fieldDescription><![CDATA[descr]]></fieldDescription>
-	</field>
-	<field name="check" class="java.lang.String">
-		<fieldDescription><![CDATA[check]]></fieldDescription>
-	</field>
-	<field name="due-date" class="java.lang.String">
-		<fieldDescription><![CDATA[due-date]]></fieldDescription>
-	</field>
-	<field name="priority" class="java.lang.String">
-		<fieldDescription><![CDATA[priority]]></fieldDescription>
-	</field>
-	<field name="state" class="java.lang.String">
-		<fieldDescription><![CDATA[state]]></fieldDescription>
-	</field>
-	<field name="start-date" class="java.lang.String">
-		<fieldDescription><![CDATA[start-date]]></fieldDescription>
-	</field>
-	<field name="notes" class="java.lang.String">
-		<fieldDescription><![CDATA[notes]]></fieldDescription>
-	</field>
-	<field name="topic" class="java.lang.String">
-		<fieldDescription><![CDATA[topic]]></fieldDescription>
-	</field>
-	<field name="purpose" class="java.lang.String">
-		<fieldDescription><![CDATA[purpose]]></fieldDescription>
-	</field>
-	<field name="brainstorming" class="java.lang.String">
-		<fieldDescription><![CDATA[brainstorming]]></fieldDescription>
-	</field>
-	<field name="organising" class="java.lang.String">
-		<fieldDescription><![CDATA[organising]]></fieldDescription>
-	</field>
-	<field name="success" class="java.lang.String">
-		<fieldDescription><![CDATA[success]]></fieldDescription>
-	</field>
-	<field name="indent2" class="java.lang.String">
-		<fieldDescription><![CDATA[indent]]></fieldDescription>
-	</field>
+	<import>net.sf.jasperreports.engine.*</import>
+	<import>java.util.*</import>
+	<import>net.sf.jasperreports.engine.data.*</import>
+	<query language="xPath"><![CDATA[/data/item]]></query>
+	<field class="java.lang.String" name="index">
+        <description><![CDATA[index]]></description>
+    </field>
+	<field class="java.lang.String" name="type">
+        <description><![CDATA[type]]></description>
+    </field>
+	<field class="java.lang.String" name="indent">
+        <description><![CDATA[indent]]></description>
+    </field>
+	<field class="java.lang.String" name="descr">
+        <description><![CDATA[descr]]></description>
+    </field>
+	<field class="java.lang.String" name="check">
+        <description><![CDATA[check]]></description>
+    </field>
+	<field class="java.lang.String" name="due-date">
+        <description><![CDATA[due-date]]></description>
+    </field>
+	<field class="java.lang.String" name="priority">
+        <description><![CDATA[priority]]></description>
+    </field>
+	<field class="java.lang.String" name="state">
+        <description><![CDATA[state]]></description>
+    </field>
+	<field class="java.lang.String" name="start-date">
+        <description><![CDATA[start-date]]></description>
+    </field>
+	<field class="java.lang.String" name="notes">
+        <description><![CDATA[notes]]></description>
+    </field>
+	<field class="java.lang.String" name="topic">
+        <description><![CDATA[topic]]></description>
+    </field>
+	<field class="java.lang.String" name="purpose">
+        <description><![CDATA[purpose]]></description>
+    </field>
+	<field class="java.lang.String" name="brainstorming">
+        <description><![CDATA[brainstorming]]></description>
+    </field>
+	<field class="java.lang.String" name="organising">
+        <description><![CDATA[organising]]></description>
+    </field>
+	<field class="java.lang.String" name="success">
+        <description><![CDATA[success]]></description>
+    </field>
+	<field class="java.lang.String" name="indent2">
+        <description><![CDATA[indent]]></description>
+    </field>
 	<filterExpression><![CDATA[Boolean.TRUE]]></filterExpression>
 	<group name="Project">
-		<groupHeader>
-			<band height="47" splitType="Stretch">
-				<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{index}) == 0)]]></printWhenExpression>
-				<textField isBlankWhenNull="true">
-					<reportElement x="2" y="1" width="533" height="12" isRemoveLineWhenBlank="true">
-						<printWhenExpression><![CDATA[Boolean.TRUE]]></printWhenExpression>
-					</reportElement>
-					<textElement markup="styled">
-						<font fontName="DejaVu Sans" size="9" isBold="true" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-					</textElement>
-					<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
+        <groupHeader>
+            <band height="47" splitType="Stretch">
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{index}) == 0)]]></printWhenExpression>
+                <element kind="textField" blankWhenNull="true" bold="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="533" x="2" y="1">
+                    <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
 ($F{start-date} == null ? "" : " Start: " + $F{start-date}) +
 ($F{due-date} == null ? "" : " Due: " + $F{due-date}) +
-($F{priority} == null ? "" : " " + $F{priority})]]></textFieldExpression>
-				</textField>
-				<textField>
-					<reportElement x="10" y="15" width="521" height="12"/>
-					<textElement markup="styled">
-						<font size="9"/>
-					</textElement>
-					<textFieldExpression class="java.lang.String"><![CDATA["\u2302" + $F{topic}]]></textFieldExpression>
-				</textField>
-				<textField isStretchWithOverflow="true">
-					<reportElement x="10" y="32" width="521" height="12"/>
-					<textElement markup="styled">
-						<font fontName="DejaVu Sans" size="9" isBold="false"/>
-					</textElement>
-					<textFieldExpression class="java.lang.String"><![CDATA[($F{purpose} == null ? "" : "Purpose:\n" + $F{purpose} + "\n\n") +
+($F{priority} == null ? "" : " " + $F{priority})]]></expression>
+                    <printWhenExpression><![CDATA[Boolean.TRUE]]></printWhenExpression>
+                </element>
+                <element kind="textField" fontSize="9.0" height="12" markup="styled" width="521" x="10" y="15">
+                    <expression class="java.lang.String"><![CDATA["\u2302" + $F{topic}]]></expression>
+                </element>
+                <element kind="textField" bold="false" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" textAdjust="StretchHeight" width="521" x="10" y="32">
+                    <expression class="java.lang.String"><![CDATA[($F{purpose} == null ? "" : "Purpose:\n" + $F{purpose} + "\n\n") +
 ($F{success} == null ? "" : "Vision:\n" + $F{success} + "\n\n") +
 ($F{brainstorming} == null ? "" : "Brainstorming:\n" + $F{brainstorming} + "\n\n") +
 ($F{organising} == null ? "" : "Organising:\n" + $F{organising} + "\n\n") +
-($F{notes} == null ? "" : "\u270DNotes:\n" + $F{notes})]]></textFieldExpression>
-				</textField>
-			</band>
-		</groupHeader>
-	</group>
-	<background>
-		<band splitType="Stretch"/>
+($F{notes} == null ? "" : "\u270DNotes:\n" + $F{notes})]]></expression>
+                </element>
+            </band>
+        </groupHeader>
+    </group>
+	<background splitType="Stretch">
+
 	</background>
-	<title>
-		<band splitType="Stretch"/>
-	</title>
-	<pageHeader>
-		<band height="30" splitType="Stretch">
-			<staticText>
-				<reportElement key="headingStaticText" x="2" y="6" width="110" height="18"/>
-				<textElement verticalAlignment="Bottom">
-					<font fontName="DejaVu Sans" size="10" isBold="true" isItalic="false" isUnderline="false" pdfFontName="DejaVuSansBold.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<text><![CDATA[Project Detail
+	<title splitType="Stretch"/>
+	<pageHeader height="30" splitType="Stretch">
+        <element kind="staticText" bold="true" fontName="DejaVu Sans" fontSize="10.0" height="18" italic="false" key="headingStaticText" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSansBold.ttf" underline="false" vTextAlign="Bottom" width="110" x="2" y="6">
+            <text><![CDATA[Project Detail
 
 
                 ]]></text>
-			</staticText>
-			<textField pattern="EEE dd MMM yyyy" isBlankWhenNull="false">
-				<reportElement key="dateTextField" x="384" y="6" width="150" height="18"/>
-				<textElement textAlignment="Right" verticalAlignment="Bottom">
-					<font fontName="DejaVu Sans" size="10" isBold="true" pdfFontName="DejaVuSansBold.ttf" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
-			</textField>
-			<line>
-				<reportElement x="2" y="26" width="531" height="1"/>
-			</line>
-		</band>
-	</pageHeader>
-	<columnHeader>
-		<band splitType="Stretch"/>
-	</columnHeader>
+        </element>
+        <element kind="textField" blankWhenNull="false" bold="true" fontName="DejaVu Sans" fontSize="10.0" hTextAlign="Right" height="18" key="dateTextField" pattern="EEE dd MMM yyyy" pdfEmbedded="true" pdfFontName="DejaVuSansBold.ttf" vTextAlign="Bottom" width="150" x="384" y="6">
+            <expression class="java.util.Date"><![CDATA[new java.util.Date()]]></expression>
+        </element>
+        <element kind="line" height="1" width="531" x="2" y="26"/>
+    </pageHeader>
+	<columnHeader splitType="Stretch"/>
 	<detail>
-		<band height="26" splitType="Stretch">
-			<textField isBlankWhenNull="true">
-				<reportElement x="10" y="1" width="535" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 1 && $F{type}.equals("P"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" isBold="true" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
+        <band height="26" splitType="Stretch">
+            <element kind="textField" blankWhenNull="true" bold="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="535" x="10" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
 ($F{start-date} == null ? "" : " Start: " + $F{start-date}) +
 ($F{due-date} == null ? "" : " Due: " + $F{due-date}) +
-($F{priority} == null ? "" : " " + $F{priority})]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="10" y="1" width="535" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 1 && $F{type}.equals("A"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="20" y="13" width="535" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 1 && $F{notes} != null)]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="20" y="1" width="525" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 2 && $F{type}.equals("P"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" isBold="true" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
+($F{priority} == null ? "" : " " + $F{priority})]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 1 && $F{type}.equals("P"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="535" x="10" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 1 && $F{type}.equals("A"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" textAdjust="StretchHeight" width="535" x="20" y="13">
+                <expression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 1 && $F{notes} != null)]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" bold="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="525" x="20" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
 ($F{start-date} == null ? "" : " Start: " + $F{start-date}) +
 ($F{due-date} == null ? "" : " Due: " + $F{due-date}) +
-($F{priority} == null ? "" : " " + $F{priority})]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="20" y="1" width="525" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 2 && $F{type}.equals("A"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="30" y="13" width="525" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 2 && $F{notes} != null)]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="30" y="1" width="515" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 3 && $F{type}.equals("P"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" isBold="true" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
+($F{priority} == null ? "" : " " + $F{priority})]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 2 && $F{type}.equals("P"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="525" x="20" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 2 && $F{type}.equals("A"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" textAdjust="StretchHeight" width="525" x="30" y="13">
+                <expression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 2 && $F{notes} != null)]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" bold="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="515" x="30" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
 ($F{start-date} == null ? "" : " Start: " + $F{start-date}) +
 ($F{due-date} == null ? "" : " Due: " + $F{due-date}) +
-($F{priority} == null ? "" : " " + $F{priority})]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="30" y="1" width="515" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 3 && $F{type}.equals("A"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="40" y="13" width="515" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 3 && $F{notes} != null)]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="40" y="1" width="505" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 4 && $F{type}.equals("P"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" isBold="true" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
+($F{priority} == null ? "" : " " + $F{priority})]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 3 && $F{type}.equals("P"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="515" x="30" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 3 && $F{type}.equals("A"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" textAdjust="StretchHeight" width="515" x="40" y="13">
+                <expression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 3 && $F{notes} != null)]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" bold="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="505" x="40" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
 ($F{start-date} == null ? "" : " Start: " + $F{start-date}) +
 ($F{due-date} == null ? "" : " Due: " + $F{due-date}) +
-($F{priority} == null ? "" : " " + $F{priority})]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="40" y="1" width="505" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 4 && $F{type}.equals("A"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="50" y="13" width="505" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 4 && $F{notes} != null)]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="50" y="1" width="495" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 5 && $F{type}.equals("P"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" isBold="true" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
+($F{priority} == null ? "" : " " + $F{priority})]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 4 && $F{type}.equals("P"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="505" x="40" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 4 && $F{type}.equals("A"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" textAdjust="StretchHeight" width="505" x="50" y="13">
+                <expression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 4 && $F{notes} != null)]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" bold="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="495" x="50" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
 ($F{start-date} == null ? "" : " Start: " + $F{start-date}) +
 ($F{due-date} == null ? "" : " Due: " + $F{due-date}) +
-($F{priority} == null ? "" : " " + $F{priority})]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="50" y="1" width="495" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 5 && $F{type}.equals("A"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="60" y="13" width="495" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 5 && $F{notes} != null)]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="60" y="1" width="485" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) > 5 && $F{type}.equals("P"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" isBold="true" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
+($F{priority} == null ? "" : " " + $F{priority})]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 5 && $F{type}.equals("P"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="495" x="50" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 5 && $F{type}.equals("A"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" textAdjust="StretchHeight" width="495" x="60" y="13">
+                <expression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) == 5 && $F{notes} != null)]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" bold="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="485" x="60" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} +
 ($F{start-date} == null ? "" : " Start: " + $F{start-date}) +
 ($F{due-date} == null ? "" : " Due: " + $F{due-date}) +
-($F{priority} == null ? "" : " " + $F{priority})]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement x="60" y="1" width="485" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) > 5 && $F{type}.equals("A"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="70" y="13" width="485" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) > 5 && $F{notes} != null)]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></textFieldExpression>
-			</textField>
-		</band>
-	</detail>
-	<pageFooter>
-		<band height="28" splitType="Stretch">
-			<textField pattern="" isBlankWhenNull="false" hyperlinkType="Reference">
-				<reportElement key="homeTextField" x="2" y="19" width="157" height="9"/>
-				<textElement textAlignment="Left">
-					<font fontName="DejaVu Sans" size="7" pdfFontName="DejaVuSans.ttf" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["trgtd.com.au"]]></textFieldExpression>
-				<hyperlinkReferenceExpression><![CDATA["https://trgtd.com.au"]]></hyperlinkReferenceExpression>
-			</textField>
-			<textField isBlankWhenNull="false">
-				<reportElement key="pageTextField" x="426" y="4" width="88" height="12"/>
-				<textElement textAlignment="Right">
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Page " + $V{PAGE_NUMBER} + " of "]]></textFieldExpression>
-			</textField>
-			<textField evaluationTime="Report" isBlankWhenNull="false">
-				<reportElement key="pageNbrTextField" x="514" y="4" width="21" height="12"/>
-				<textElement>
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[" " + $V{PAGE_NUMBER} + ""]]></textFieldExpression>
-			</textField>
-			<line>
-				<reportElement x="2" y="1" width="531" height="1" forecolor="#CCCCCC"/>
-			</line>
-			<textField>
-				<reportElement x="2" y="4" width="420" height="12"/>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Key: \u2605Do ASAP \u2606Inactive \u261EDelegated \u2637Scheduled \u27F3Recurring \u2690Priority \u270DNotes"]]></textFieldExpression>
-			</textField>
-		</band>
-	</pageFooter>
-	<summary>
-		<band splitType="Stretch"/>
-	</summary>
+($F{priority} == null ? "" : " " + $F{priority})]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) > 5 && $F{type}.equals("P"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="485" x="60" y="1">
+                <expression class="java.lang.String"><![CDATA[$F{check} + " " + $F{descr} + " " + $F{state}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) > 5 && $F{type}.equals("A"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" textAdjust="StretchHeight" width="485" x="70" y="13">
+                <expression class="java.lang.String"><![CDATA["\u270D " + $F{notes}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf(Integer.parseInt($F{indent}) > 5 && $F{notes} != null)]]></printWhenExpression>
+            </element>
+        </band>
+    </detail>
+	<pageFooter height="28" splitType="Stretch">
+        <element kind="textField" blankWhenNull="false" fontName="DejaVu Sans" fontSize="8.0" hTextAlign="Right" height="12" key="pageTextField" pdfEmbedded="true" pdfFontName="DejaVuSans.ttf" width="88" x="426" y="4">
+            <expression class="java.lang.String"><![CDATA["Page " + $V{PAGE_NUMBER} + " of "]]></expression>
+        </element>
+        <element kind="textField" blankWhenNull="false" evaluationTime="Report" fontName="DejaVu Sans" fontSize="8.0" height="12" key="pageNbrTextField" pdfEmbedded="true" pdfFontName="DejaVuSans.ttf" width="21" x="514" y="4">
+            <expression class="java.lang.String"><![CDATA[" " + $V{PAGE_NUMBER} + ""]]></expression>
+        </element>
+        <element kind="line" forecolor="#CCCCCC" height="1" width="531" x="2" y="1"/>
+        <element kind="textField" fontName="DejaVu Sans" fontSize="8.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" width="420" x="2" y="4">
+            <expression class="java.lang.String"><![CDATA["Key: \u2605Do ASAP \u2606Inactive \u261EDelegated \u2637Scheduled \u27F3Recurring \u2690Priority \u270DNotes"]]></expression>
+        </element>
+    </pageFooter>
+	<summary splitType="Stretch"/>
 </jasperReport>

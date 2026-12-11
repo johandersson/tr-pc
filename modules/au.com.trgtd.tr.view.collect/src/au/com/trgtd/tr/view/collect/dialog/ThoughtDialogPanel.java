@@ -59,6 +59,7 @@ public class ThoughtDialogPanel extends JPanel {
         });
         notesLabel = new TRLabel(NbBundle.getMessage(CLASS, "notes"));
         notesField = new NotesEditorPanel();
+        notesField.setTextMode();
 
 //        setLayout(new MigLayout("", "4[]4[grow]0", "8[]4[]4[grow]0"));
 //        add(descrLabel, "align right");
@@ -121,6 +122,7 @@ public class ThoughtDialogPanel extends JPanel {
 
     public void setNotes(String notes) {
         notesField.reset(notes);
+        notesField.setTextMode();
     }
 
     public String getNotes() {

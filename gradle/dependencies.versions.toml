@@ -8,9 +8,8 @@ download-plugin = "5.6.0"
 fop = "0.95-1"
 glazedlists = "1.11.0"
 ical4j = "1.0.5.2"
-itext = "2.1.7"
 jackson-databind = "2.2.3"
-jasperreports = "5.1.0"
+jasperreports = "7.1.1"
 javax-mail = "1.4.7"
 jaxb-api = "2.3.0"
 jmdns = "3.4.2-r353-1"
@@ -32,9 +31,15 @@ ddmlib = { module = "com.android.tools.ddms:ddmlib", version.ref = "ddmlib" }
 fop = { module = "org.apache.xmlgraphics:fop", version.ref = "fop" }
 glazedlists = { module = "com.glazedlists:glazedlists", version.ref = "glazedlists" }
 ical4j = { module = "org.mnode.ical4j:ical4j", version.ref = "ical4j" }
-itext = { module = "com.lowagie:itext", version.ref = "itext" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson-databind" }
 jasperreports = { module = "net.sf.jasperreports:jasperreports", version.ref = "jasperreports" }
+jr-excel = { module = "net.sf.jasperreports:jasperreports-excel-poi", version.ref = "jasperreports" }
+jr-fonts = { module = "net.sf.jasperreports:jasperreports-fonts", version.ref = "jasperreports" }
+jr-jaxen = { module = "net.sf.jasperreports:jasperreports-jaxen", version.ref = "jasperreports" }
+jr-pdf = { module = "net.sf.jasperreports:jasperreports-pdf", version.ref = "jasperreports" }
+jr-svggen = { module = "org.apache.xmlgraphics:batik-svggen", version = "1.19" }
+openpdf = { module = "com.github.librepdf:openpdf", version = "1.3.43" }
+log4j-to-jul = { module = "org.apache.logging.log4j:log4j-to-jul", version = "2.26.1" }
 javax-mail = { module = "javax.mail:mail", version.ref = "javax-mail" }
 jaxb-api = { module = "javax.xml.bind:jaxb-api", version.ref = "jaxb-api" }
 jmdns = { module = "com.github.rickyclarkson:jmdns", version.ref = "jmdns" }
@@ -67,8 +72,10 @@ netbeans-modules-projectapi-nb = { module = "org.netbeans.modules:org-netbeans-m
 supercsv = { module = "net.sf.supercsv:super-csv", version.ref = "super-csv" }
 swingx = { module = "org.swinglabs.swingx:swingx-core", version.ref = "swingx" }
 xstream = { module = "com.thoughtworks.xstream:xstream", version.ref = "xstream" }
-
 plugin-kotlin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+
+[bundles]
+jr-runtime = ["jr-excel", "jr-fonts", "jr-jaxen", "jr-pdf", "jr-svggen", "log4j-to-jul"]
 
 [plugins]
 download = { id = "de.undercouch.download", version.ref = "download-plugin" }

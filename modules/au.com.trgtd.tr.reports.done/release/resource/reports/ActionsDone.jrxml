@@ -1,305 +1,250 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ActionsDone" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="20" bottomMargin="20">
+<jasperReport bottomMargin="20" columnWidth="535" language="java" leftMargin="30" name="ActionsDone" pageHeight="842" pageWidth="595" rightMargin="30" topMargin="20">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<import value="net.sf.jasperreports.engine.*"/>
-	<import value="java.util.*"/>
-	<import value="net.sf.jasperreports.engine.data.*"/>
-	<parameter name="paramCriteria" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Include criteria?]]></parameterDescription>
-		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
-	</parameter>
-	<parameter name="paramProject" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Include Project/Inbox Item?]]></parameterDescription>
-		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
-	</parameter>
-	<parameter name="paramSuccess" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Include successful outcome?]]></parameterDescription>
-		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
-	</parameter>
-	<parameter name="paramNotes" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Include notes?]]></parameterDescription>
-		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
-	</parameter>
-	<parameter name="paramFrom" class="java.lang.Long" isForPrompting="false">
-		<parameterDescription><![CDATA[From date time]]></parameterDescription>
-		<defaultValueExpression><![CDATA[Long.valueOf(0)]]></defaultValueExpression>
-	</parameter>
-	<parameter name="paramDateRangeText" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[Date range text]]></parameterDescription>
-		<defaultValueExpression><![CDATA["From: the earliest To: the latest"]]></defaultValueExpression>
-	</parameter>
-	<parameter name="paramTo" class="java.lang.Long" isForPrompting="false">
-		<parameterDescription><![CDATA[To date time]]></parameterDescription>
-		<defaultValueExpression><![CDATA[Long.valueOf(Long.MAX_VALUE)]]></defaultValueExpression>
-	</parameter>
-	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA["/Users/jmoore/Development/tr3/tr-reg/tr3/au.com.trgtd.tr.reports.done/release/resource/reports/"]]></defaultValueExpression>
-	</parameter>
-	<queryString language="xPath">
-		<![CDATA[/data/actions/action]]>
-	</queryString>
-	<field name="type" class="java.lang.String">
-		<fieldDescription><![CDATA[state/type]]></fieldDescription>
-	</field>
+	<import>net.sf.jasperreports.engine.*</import>
+	<import>java.util.*</import>
+	<import>net.sf.jasperreports.engine.data.*</import>
+	<parameter class="java.lang.Boolean" forPrompting="false" name="paramCriteria">
+        <description><![CDATA[Include criteria?]]></description>
+        <defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.Boolean" forPrompting="false" name="paramProject">
+        <description><![CDATA[Include Project/Inbox Item?]]></description>
+        <defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.Boolean" forPrompting="false" name="paramSuccess">
+        <description><![CDATA[Include successful outcome?]]></description>
+        <defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.Boolean" forPrompting="false" name="paramNotes">
+        <description><![CDATA[Include notes?]]></description>
+        <defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.Long" forPrompting="false" name="paramFrom">
+        <description><![CDATA[From date time]]></description>
+        <defaultValueExpression><![CDATA[Long.valueOf(0)]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.String" forPrompting="false" name="paramDateRangeText">
+        <description><![CDATA[Date range text]]></description>
+        <defaultValueExpression><![CDATA["From: the earliest To: the latest"]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.Long" forPrompting="false" name="paramTo">
+        <description><![CDATA[To date time]]></description>
+        <defaultValueExpression><![CDATA[Long.valueOf(Long.MAX_VALUE)]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.String" forPrompting="false" name="SUBREPORT_DIR">
+        <defaultValueExpression><![CDATA["/Users/jmoore/Development/tr3/tr-reg/tr3/au.com.trgtd.tr.reports.done/release/resource/reports/"]]></defaultValueExpression>
+    </parameter>
+	<query language="xPath"><![CDATA[/data/actions/action]]></query>
+	<field class="java.lang.String" name="type">
+        <description><![CDATA[state/type]]></description>
+    </field>
 	<sortField name="type"/>
 	<filterExpression><![CDATA[Boolean.TRUE]]></filterExpression>
 	<group name="DoASAP">
-		<groupHeader>
-			<band height="40" splitType="Stretch">
-				<subreport isUsingCache="false">
-					<reportElement mode="Opaque" x="0" y="0" width="535" height="40"/>
-					<subreportParameter name="REPORT_LOCALE"/>
-					<subreportParameter name="paramCriteria">
-						<subreportParameterExpression><![CDATA[$P{paramCriteria}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_SCRIPTLET"/>
-					<subreportParameter name="paramNotes">
-						<subreportParameterExpression><![CDATA[$P{paramNotes}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_PARAMETERS_MAP"/>
-					<subreportParameter name="REPORT_CONNECTION"/>
-					<subreportParameter name="paramFrom">
-						<subreportParameterExpression><![CDATA[$P{paramFrom}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_DATA_SOURCE"/>
-					<subreportParameter name="SUBREPORT_DIR">
-						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="paramSuccess">
-						<subreportParameterExpression><![CDATA[$P{paramSuccess}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="paramTo">
-						<subreportParameterExpression><![CDATA[$P{paramTo}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="paramDateRangeText">
-						<subreportParameterExpression><![CDATA[$P{paramDateRangeText}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="XML_DATA_DOCUMENT">
-						<subreportParameterExpression><![CDATA[$P{XML_DATA_DOCUMENT}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_MAX_COUNT"/>
-					<subreportParameter name="paramProject">
-						<subreportParameterExpression><![CDATA[$P{paramProject}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_RESOURCE_BUNDLE"/>
-					<subreportExpression class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "ActionsDoneASAP.jasper"]]></subreportExpression>
-				</subreport>
-			</band>
-		</groupHeader>
-	</group>
+        <groupHeader>
+            <band height="40" splitType="Stretch">
+                <element kind="subreport" height="40" mode="Opaque" usingCache="false" width="535" x="0" y="0">
+                    <expression class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "ActionsDoneASAP.jasper"]]></expression>
+                    <parameter name="REPORT_LOCALE"/>
+                    <parameter name="paramCriteria">
+                        <expression><![CDATA[$P{paramCriteria}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_SCRIPTLET"/>
+                    <parameter name="paramNotes">
+                        <expression><![CDATA[$P{paramNotes}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_PARAMETERS_MAP"/>
+                    <parameter name="REPORT_CONNECTION"/>
+                    <parameter name="paramFrom">
+                        <expression><![CDATA[$P{paramFrom}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_DATA_SOURCE"/>
+                    <parameter name="SUBREPORT_DIR">
+                        <expression><![CDATA[$P{SUBREPORT_DIR}]]></expression>
+                    </parameter>
+                    <parameter name="paramSuccess">
+                        <expression><![CDATA[$P{paramSuccess}]]></expression>
+                    </parameter>
+                    <parameter name="paramTo">
+                        <expression><![CDATA[$P{paramTo}]]></expression>
+                    </parameter>
+                    <parameter name="paramDateRangeText">
+                        <expression><![CDATA[$P{paramDateRangeText}]]></expression>
+                    </parameter>
+                    <parameter name="XML_DATA_DOCUMENT">
+                        <expression><![CDATA[$P{XML_DATA_DOCUMENT}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_MAX_COUNT"/>
+                    <parameter name="paramProject">
+                        <expression><![CDATA[$P{paramProject}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_RESOURCE_BUNDLE"/>
+                </element>
+            </band>
+        </groupHeader>
+    </group>
 	<group name="Delegated">
-		<groupHeader>
-			<band height="40" splitType="Stretch">
-				<subreport isUsingCache="false">
-					<reportElement mode="Transparent" x="0" y="0" width="535" height="40"/>
-					<subreportParameter name="REPORT_LOCALE"/>
-					<subreportParameter name="paramCriteria">
-						<subreportParameterExpression><![CDATA[$P{paramCriteria}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_SCRIPTLET"/>
-					<subreportParameter name="paramNotes">
-						<subreportParameterExpression><![CDATA[$P{paramNotes}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_PARAMETERS_MAP"/>
-					<subreportParameter name="REPORT_CONNECTION"/>
-					<subreportParameter name="paramFrom">
-						<subreportParameterExpression><![CDATA[$P{paramFrom}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_DATA_SOURCE"/>
-					<subreportParameter name="SUBREPORT_DIR">
-						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="paramSuccess">
-						<subreportParameterExpression><![CDATA[$P{paramSuccess}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="paramTo">
-						<subreportParameterExpression><![CDATA[$P{paramTo}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="paramDateRangeText">
-						<subreportParameterExpression><![CDATA[$P{paramDateRangeText}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="XML_DATA_DOCUMENT">
-						<subreportParameterExpression><![CDATA[$P{XML_DATA_DOCUMENT}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_MAX_COUNT"/>
-					<subreportParameter name="paramProject">
-						<subreportParameterExpression><![CDATA[$P{paramProject}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_RESOURCE_BUNDLE"/>
-					<subreportExpression class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "ActionsDoneDelegated.jasper"]]></subreportExpression>
-				</subreport>
-			</band>
-		</groupHeader>
-	</group>
+        <groupHeader>
+            <band height="40" splitType="Stretch">
+                <element kind="subreport" height="40" mode="Transparent" usingCache="false" width="535" x="0" y="0">
+                    <expression class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "ActionsDoneDelegated.jasper"]]></expression>
+                    <parameter name="REPORT_LOCALE"/>
+                    <parameter name="paramCriteria">
+                        <expression><![CDATA[$P{paramCriteria}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_SCRIPTLET"/>
+                    <parameter name="paramNotes">
+                        <expression><![CDATA[$P{paramNotes}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_PARAMETERS_MAP"/>
+                    <parameter name="REPORT_CONNECTION"/>
+                    <parameter name="paramFrom">
+                        <expression><![CDATA[$P{paramFrom}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_DATA_SOURCE"/>
+                    <parameter name="SUBREPORT_DIR">
+                        <expression><![CDATA[$P{SUBREPORT_DIR}]]></expression>
+                    </parameter>
+                    <parameter name="paramSuccess">
+                        <expression><![CDATA[$P{paramSuccess}]]></expression>
+                    </parameter>
+                    <parameter name="paramTo">
+                        <expression><![CDATA[$P{paramTo}]]></expression>
+                    </parameter>
+                    <parameter name="paramDateRangeText">
+                        <expression><![CDATA[$P{paramDateRangeText}]]></expression>
+                    </parameter>
+                    <parameter name="XML_DATA_DOCUMENT">
+                        <expression><![CDATA[$P{XML_DATA_DOCUMENT}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_MAX_COUNT"/>
+                    <parameter name="paramProject">
+                        <expression><![CDATA[$P{paramProject}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_RESOURCE_BUNDLE"/>
+                </element>
+            </band>
+        </groupHeader>
+    </group>
 	<group name="Inactive">
-		<groupHeader>
-			<band height="40" splitType="Stretch">
-				<subreport isUsingCache="false">
-					<reportElement mode="Transparent" x="0" y="0" width="535" height="40"/>
-					<subreportParameter name="REPORT_LOCALE"/>
-					<subreportParameter name="paramCriteria">
-						<subreportParameterExpression><![CDATA[$P{paramCriteria}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_SCRIPTLET"/>
-					<subreportParameter name="REPORT_PARAMETERS_MAP"/>
-					<subreportParameter name="paramNotes">
-						<subreportParameterExpression><![CDATA[$P{paramNotes}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_CONNECTION"/>
-					<subreportParameter name="paramFrom">
-						<subreportParameterExpression><![CDATA[$P{paramFrom}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_DATA_SOURCE"/>
-					<subreportParameter name="paramSuccess">
-						<subreportParameterExpression><![CDATA[$P{paramSuccess}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="SUBREPORT_DIR">
-						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="paramTo">
-						<subreportParameterExpression><![CDATA[$P{paramTo}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="XML_DATA_DOCUMENT">
-						<subreportParameterExpression><![CDATA[$P{XML_DATA_DOCUMENT}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="paramDateRangeText">
-						<subreportParameterExpression><![CDATA[$P{paramDateRangeText}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_MAX_COUNT"/>
-					<subreportParameter name="paramProject">
-						<subreportParameterExpression><![CDATA[$P{paramProject}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_RESOURCE_BUNDLE"/>
-					<subreportExpression class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "ActionsDoneInactive.jasper"]]></subreportExpression>
-				</subreport>
-			</band>
-		</groupHeader>
-	</group>
+        <groupHeader>
+            <band height="40" splitType="Stretch">
+                <element kind="subreport" height="40" mode="Transparent" usingCache="false" width="535" x="0" y="0">
+                    <expression class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "ActionsDoneInactive.jasper"]]></expression>
+                    <parameter name="REPORT_LOCALE"/>
+                    <parameter name="paramCriteria">
+                        <expression><![CDATA[$P{paramCriteria}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_SCRIPTLET"/>
+                    <parameter name="REPORT_PARAMETERS_MAP"/>
+                    <parameter name="paramNotes">
+                        <expression><![CDATA[$P{paramNotes}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_CONNECTION"/>
+                    <parameter name="paramFrom">
+                        <expression><![CDATA[$P{paramFrom}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_DATA_SOURCE"/>
+                    <parameter name="paramSuccess">
+                        <expression><![CDATA[$P{paramSuccess}]]></expression>
+                    </parameter>
+                    <parameter name="SUBREPORT_DIR">
+                        <expression><![CDATA[$P{SUBREPORT_DIR}]]></expression>
+                    </parameter>
+                    <parameter name="paramTo">
+                        <expression><![CDATA[$P{paramTo}]]></expression>
+                    </parameter>
+                    <parameter name="XML_DATA_DOCUMENT">
+                        <expression><![CDATA[$P{XML_DATA_DOCUMENT}]]></expression>
+                    </parameter>
+                    <parameter name="paramDateRangeText">
+                        <expression><![CDATA[$P{paramDateRangeText}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_MAX_COUNT"/>
+                    <parameter name="paramProject">
+                        <expression><![CDATA[$P{paramProject}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_RESOURCE_BUNDLE"/>
+                </element>
+            </band>
+        </groupHeader>
+    </group>
 	<group name="Scheduledd">
-		<groupHeader>
-			<band height="40" splitType="Stretch">
-				<subreport isUsingCache="false">
-					<reportElement mode="Transparent" x="0" y="0" width="535" height="40"/>
-					<subreportParameter name="REPORT_LOCALE"/>
-					<subreportParameter name="paramCriteria">
-						<subreportParameterExpression><![CDATA[$P{paramCriteria}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_SCRIPTLET"/>
-					<subreportParameter name="REPORT_PARAMETERS_MAP"/>
-					<subreportParameter name="paramNotes">
-						<subreportParameterExpression><![CDATA[$P{paramNotes}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_CONNECTION"/>
-					<subreportParameter name="paramFrom">
-						<subreportParameterExpression><![CDATA[$P{paramFrom}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_DATA_SOURCE"/>
-					<subreportParameter name="paramSuccess">
-						<subreportParameterExpression><![CDATA[$P{paramSuccess}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="SUBREPORT_DIR">
-						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="paramTo">
-						<subreportParameterExpression><![CDATA[$P{paramTo}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="XML_DATA_DOCUMENT">
-						<subreportParameterExpression><![CDATA[$P{XML_DATA_DOCUMENT}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="paramDateRangeText">
-						<subreportParameterExpression><![CDATA[$P{paramDateRangeText}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_MAX_COUNT"/>
-					<subreportParameter name="paramProject">
-						<subreportParameterExpression><![CDATA[$P{paramProject}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="REPORT_RESOURCE_BUNDLE"/>
-					<subreportExpression class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "ActionsDoneScheduled.jasper"]]></subreportExpression>
-				</subreport>
-			</band>
-		</groupHeader>
-	</group>
-	<background>
-		<band splitType="Stretch"/>
+        <groupHeader>
+            <band height="40" splitType="Stretch">
+                <element kind="subreport" height="40" mode="Transparent" usingCache="false" width="535" x="0" y="0">
+                    <expression class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "ActionsDoneScheduled.jasper"]]></expression>
+                    <parameter name="REPORT_LOCALE"/>
+                    <parameter name="paramCriteria">
+                        <expression><![CDATA[$P{paramCriteria}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_SCRIPTLET"/>
+                    <parameter name="REPORT_PARAMETERS_MAP"/>
+                    <parameter name="paramNotes">
+                        <expression><![CDATA[$P{paramNotes}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_CONNECTION"/>
+                    <parameter name="paramFrom">
+                        <expression><![CDATA[$P{paramFrom}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_DATA_SOURCE"/>
+                    <parameter name="paramSuccess">
+                        <expression><![CDATA[$P{paramSuccess}]]></expression>
+                    </parameter>
+                    <parameter name="SUBREPORT_DIR">
+                        <expression><![CDATA[$P{SUBREPORT_DIR}]]></expression>
+                    </parameter>
+                    <parameter name="paramTo">
+                        <expression><![CDATA[$P{paramTo}]]></expression>
+                    </parameter>
+                    <parameter name="XML_DATA_DOCUMENT">
+                        <expression><![CDATA[$P{XML_DATA_DOCUMENT}]]></expression>
+                    </parameter>
+                    <parameter name="paramDateRangeText">
+                        <expression><![CDATA[$P{paramDateRangeText}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_MAX_COUNT"/>
+                    <parameter name="paramProject">
+                        <expression><![CDATA[$P{paramProject}]]></expression>
+                    </parameter>
+                    <parameter name="REPORT_RESOURCE_BUNDLE"/>
+                </element>
+            </band>
+        </groupHeader>
+    </group>
+	<background splitType="Stretch">
+
 	</background>
-	<title>
-		<band splitType="Stretch"/>
-	</title>
-	<pageHeader>
-		<band height="30" splitType="Stretch">
-			<staticText>
-				<reportElement key="headingStaticText" x="2" y="6" width="108" height="18"/>
-				<textElement verticalAlignment="Bottom" rotation="None">
-					<font fontName="DejaVu Sans" size="10" isBold="true" isItalic="false" isUnderline="false" pdfFontName="DejaVuSansBold.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<text><![CDATA[Actions Done]]></text>
-			</staticText>
-			<textField>
-				<reportElement x="110" y="6" width="301" height="18"/>
-				<textElement textAlignment="Center" verticalAlignment="Bottom" markup="styled">
-					<font fontName="DejaVu Sans" size="10" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$P{paramDateRangeText}]]></textFieldExpression>
-			</textField>
-			<textField evaluationTime="Report" pattern="EEE dd MMM yyyy" isBlankWhenNull="false">
-				<reportElement key="dateTextField" positionType="FixRelativeToBottom" x="411" y="6" width="124" height="18"/>
-				<textElement textAlignment="Right" verticalAlignment="Bottom">
-					<font fontName="DejaVu Sans" size="10" isBold="true" pdfFontName="DejaVuSansBold.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
-			</textField>
-			<line>
-				<reportElement x="3" y="26" width="527" height="1"/>
-			</line>
-		</band>
-	</pageHeader>
-	<columnHeader>
-		<band splitType="Stretch"/>
-	</columnHeader>
+	<title splitType="Stretch"/>
+	<pageHeader height="30" splitType="Stretch">
+        <element kind="staticText" bold="true" fontName="DejaVu Sans" fontSize="10.0" height="18" italic="false" key="headingStaticText" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSansBold.ttf" rotation="None" underline="false" vTextAlign="Bottom" width="108" x="2" y="6">
+            <text><![CDATA[Actions Done]]></text>
+        </element>
+        <element kind="textField" fontName="DejaVu Sans" fontSize="10.0" hTextAlign="Center" height="18" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" vTextAlign="Bottom" width="301" x="110" y="6">
+            <expression class="java.lang.String"><![CDATA[$P{paramDateRangeText}]]></expression>
+        </element>
+        <element kind="textField" blankWhenNull="false" bold="true" evaluationTime="Report" fontName="DejaVu Sans" fontSize="10.0" hTextAlign="Right" height="18" key="dateTextField" pattern="EEE dd MMM yyyy" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSansBold.ttf" positionType="FixRelativeToBottom" vTextAlign="Bottom" width="124" x="411" y="6">
+            <expression class="java.util.Date"><![CDATA[new java.util.Date()]]></expression>
+        </element>
+        <element kind="line" height="1" width="527" x="3" y="26"/>
+    </pageHeader>
+	<columnHeader splitType="Stretch"/>
 	<detail>
-		<band splitType="Stretch"/>
-	</detail>
-	<columnFooter>
-		<band splitType="Stretch"/>
-	</columnFooter>
-	<pageFooter>
-		<band height="18" splitType="Stretch">
-			<textField pattern="" isBlankWhenNull="false" hyperlinkType="Reference">
-				<reportElement key="homeTextField" x="3" y="6" width="156" height="12"/>
-				<textElement>
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["trgtd.com.au"]]></textFieldExpression>
-				<hyperlinkReferenceExpression><![CDATA["https://trgtd.com.au"]]></hyperlinkReferenceExpression>
-			</textField>
-			<textField isBlankWhenNull="false">
-				<reportElement key="pageTextField" x="422" y="6" width="88" height="12"/>
-				<textElement textAlignment="Right">
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Page " + $V{PAGE_NUMBER} + " of "]]></textFieldExpression>
-			</textField>
-			<textField evaluationTime="Report" isBlankWhenNull="false">
-				<reportElement key="pageNbrTextField" x="510" y="6" width="20" height="12"/>
-				<textElement>
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[" " + $V{PAGE_NUMBER} + ""]]></textFieldExpression>
-			</textField>
-			<line>
-				<reportElement x="3" y="2" width="527" height="1" forecolor="#CCCCCC"/>
-			</line>
-			<textField>
-				<reportElement x="171" y="6" width="240" height="12"/>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["\u2302Area of Focus @Context \u25F7Time \u26A1Energy \u2690Priority"]]></textFieldExpression>
-			</textField>
-		</band>
-	</pageFooter>
-	<summary>
-		<band splitType="Stretch"/>
-	</summary>
+        <band splitType="Stretch"/>
+    </detail>
+	<columnFooter splitType="Stretch"/>
+	<pageFooter height="18" splitType="Stretch">
+        <element kind="textField" blankWhenNull="false" fontName="DejaVu Sans" fontSize="8.0" hTextAlign="Right" height="12" key="pageTextField" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" width="88" x="422" y="6">
+            <expression class="java.lang.String"><![CDATA["Page " + $V{PAGE_NUMBER} + " of "]]></expression>
+        </element>
+        <element kind="textField" blankWhenNull="false" evaluationTime="Report" fontName="DejaVu Sans" fontSize="8.0" height="12" key="pageNbrTextField" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" width="20" x="510" y="6">
+            <expression class="java.lang.String"><![CDATA[" " + $V{PAGE_NUMBER} + ""]]></expression>
+        </element>
+        <element kind="line" forecolor="#CCCCCC" height="1" width="527" x="3" y="2"/>
+        <element kind="textField" fontName="DejaVu Sans" fontSize="8.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" width="240" x="171" y="6">
+            <expression class="java.lang.String"><![CDATA["\u2302Area of Focus @Context \u25F7Time \u26A1Energy \u2690Priority"]]></expression>
+        </element>
+    </pageFooter>
+	<summary splitType="Stretch"/>
 </jasperReport>

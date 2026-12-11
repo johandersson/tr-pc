@@ -133,6 +133,23 @@ Ant and Gradle use the JDK running the build and target Java 21 bytecode.
 JDK 25 or newer does not require a separate JDK 21 installation. For UI tests,
 use a full desktop JDK and a graphical display, not a headless-only JDK.
 
+### Report templates
+
+Reports use JasperReports 7.1.1 (LGPL 3, compatible with this application's GPL 3
+license). The bundled PDF exporter uses OpenPDF 1.3.43 under LGPL 2.1, and the
+spreadsheet exporter uses Apache POI under Apache License 2.0. Upstream license
+and notice files remain inside the bundled dependency JARs.
+
+The checked-in JRXML templates and compiled `.jasper` files use the JasperReports
+7 format; templates created by older JasperReports versions must be converted
+before use. When editing a template, also recompile its `.jasper` file with
+JasperReports 7.1.1 and JDK 21, using
+`net.sf.jasperreports.compiler.java=net.sf.jasperreports.engine.design.JRJdk13Compiler`
+in the JasperReports context and the report dependencies on the compiler
+classpath. No Eclipse compiler is bundled. All A4/Letter variants and subreports
+must be updated together. The report-template tests load and fill every compiled
+template and exercise PDF and spreadsheet export.
+
 ## Build distributions
 
 ### Standard package

@@ -4,49 +4,12 @@
         <data xmlns="http://www.netbeans.org/ns/nb-module-project/3">
             <code-name-base>jasper</code-name-base>
             <suite-component/>
-            <module-dependencies>
-                <dependency>
-                    <code-name-base>commons.logging</code-name-base>
-                    <build-prerequisite/>
-                    <compile-dependency/>
-                    <run-dependency>
-                        <specification-version>3.5.1</specification-version>
-                    </run-dependency>
-                </dependency>
-                <dependency>
-                    <code-name-base>xalan</code-name-base>
-                    <build-prerequisite/>
-                    <compile-dependency/>
-                    <run-dependency>
-                        <specification-version>3.5.1</specification-version>
-                    </run-dependency>
-                </dependency>
-            </module-dependencies>
+            <module-dependencies/>
             <public-packages>
-                <package>net.sf.jasperreports.ant</package>
-                <package>net.sf.jasperreports.charts</package>
-                <package>net.sf.jasperreports.charts.base</package>
-                <package>net.sf.jasperreports.charts.design</package>
-                <package>net.sf.jasperreports.charts.fill</package>
-                <package>net.sf.jasperreports.charts.type</package>
-                <package>net.sf.jasperreports.charts.util</package>
-                <package>net.sf.jasperreports.charts.xml</package>
                 <package>net.sf.jasperreports.compilers</package>
                 <package>net.sf.jasperreports.components</package>
-                <package>net.sf.jasperreports.components.barbecue</package>
-                <package>net.sf.jasperreports.components.barcode4j</package>
-                <package>net.sf.jasperreports.components.charts</package>
                 <package>net.sf.jasperreports.components.headertoolbar</package>
-                <package>net.sf.jasperreports.components.headertoolbar.actions</package>
-                <package>net.sf.jasperreports.components.headertoolbar.htmlv2</package>
                 <package>net.sf.jasperreports.components.list</package>
-                <package>net.sf.jasperreports.components.map</package>
-                <package>net.sf.jasperreports.components.map.fill</package>
-                <package>net.sf.jasperreports.components.map.type</package>
-                <package>net.sf.jasperreports.components.sort</package>
-                <package>net.sf.jasperreports.components.sort.actions</package>
-                <package>net.sf.jasperreports.components.spiderchart</package>
-                <package>net.sf.jasperreports.components.spiderchart.type</package>
                 <package>net.sf.jasperreports.components.table</package>
                 <package>net.sf.jasperreports.components.table.fill</package>
                 <package>net.sf.jasperreports.components.table.util</package>
@@ -56,7 +19,6 @@
                 <package>net.sf.jasperreports.crosstabs.fill</package>
                 <package>net.sf.jasperreports.crosstabs.fill.calculation</package>
                 <package>net.sf.jasperreports.crosstabs.type</package>
-                <package>net.sf.jasperreports.crosstabs.xml</package>
                 <package>net.sf.jasperreports.data</package>
                 <package>net.sf.jasperreports.data.bean</package>
                 <package>net.sf.jasperreports.data.cache</package>
@@ -88,7 +50,6 @@
                 <package>net.sf.jasperreports.engine.export</package>
                 <package>net.sf.jasperreports.engine.export.data</package>
                 <package>net.sf.jasperreports.engine.export.draw</package>
-                <package>net.sf.jasperreports.engine.export.legacy</package>
                 <package>net.sf.jasperreports.engine.export.oasis</package>
                 <package>net.sf.jasperreports.engine.export.ooxml</package>
                 <package>net.sf.jasperreports.engine.export.ooxml.type</package>
@@ -107,12 +68,6 @@
                 <package>net.sf.jasperreports.engine.xml</package>
                 <package>net.sf.jasperreports.extensions</package>
                 <package>net.sf.jasperreports.governors</package>
-                <package>net.sf.jasperreports.j2ee.servlets</package>
-                <package>net.sf.jasperreports.olap</package>
-                <package>net.sf.jasperreports.olap.mapping</package>
-                <package>net.sf.jasperreports.olap.mondrian</package>
-                <package>net.sf.jasperreports.olap.result</package>
-                <package>net.sf.jasperreports.olap.xmla</package>
                 <package>net.sf.jasperreports.renderers</package>
                 <package>net.sf.jasperreports.repo</package>
                 <package>net.sf.jasperreports.swing</package>
@@ -122,43 +77,216 @@
                 <package>net.sf.jasperreports.view.save</package>
                 <package>net.sf.jasperreports.web</package>
                 <package>net.sf.jasperreports.web.actions</package>
-                <package>net.sf.jasperreports.web.commands</package>
-                <package>net.sf.jasperreports.web.listeners</package>
                 <package>net.sf.jasperreports.web.servlets</package>
                 <package>net.sf.jasperreports.web.util</package>
-                <package>org.w3c.tools.codec</package>
             </public-packages>
             <class-path-extension>
-                <runtime-relative-path>ext/commons-collections-2.1.1.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/commons-collections-2.1.1.jar</binary-origin>
+                <runtime-relative-path>ext/SparseBitSet-1.3.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/SparseBitSet-1.3.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
-                <runtime-relative-path>ext/commons-javaflow-20060411.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/commons-javaflow-20060411.jar</binary-origin>
+                <runtime-relative-path>ext/antlr-2.7.7.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/antlr-2.7.7.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
-                <runtime-relative-path>ext/commons-digester-2.1.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/commons-digester-2.1.jar</binary-origin>
+                <runtime-relative-path>ext/batik-anim-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-anim-1.19.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
-                <runtime-relative-path>ext/jasperreports-fonts-5.1.0.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/jasperreports-fonts-5.1.0.jar</binary-origin>
+                <runtime-relative-path>ext/batik-awt-util-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-awt-util-1.19.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
-                <runtime-relative-path>ext/jasperreports-applet-5.1.0.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/jasperreports-applet-5.1.0.jar</binary-origin>
+                <runtime-relative-path>ext/batik-bridge-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-bridge-1.19.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
-                <runtime-relative-path>ext/commons-beanutils-1.8.0.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/commons-beanutils-1.8.0.jar</binary-origin>
+                <runtime-relative-path>ext/batik-constants-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-constants-1.19.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
-                <runtime-relative-path>ext/jasperreports-javaflow-5.1.0.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/jasperreports-javaflow-5.1.0.jar</binary-origin>
+                <runtime-relative-path>ext/batik-css-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-css-1.19.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
-                <runtime-relative-path>ext/jasperreports-5.1.0.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/jasperreports-5.1.0.jar</binary-origin>
+                <runtime-relative-path>ext/batik-dom-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-dom-1.19.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/batik-ext-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-ext-1.19.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/batik-gvt-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-gvt-1.19.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/batik-i18n-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-i18n-1.19.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/batik-parser-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-parser-1.19.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/batik-script-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-script-1.19.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/batik-shared-resources-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-shared-resources-1.19.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/batik-svg-dom-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-svg-dom-1.19.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/batik-svggen-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-svggen-1.19.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/batik-util-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-util-1.19.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/batik-xml-1.19.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/batik-xml-1.19.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/commons-beanutils2-2.0.0-M2.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/commons-beanutils2-2.0.0-M2.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/commons-codec-1.18.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/commons-codec-1.18.0.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/commons-collections4-4.5.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/commons-collections4-4.5.0.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/commons-compress-1.27.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/commons-compress-1.27.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/commons-io-2.18.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/commons-io-2.18.0.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/commons-lang3-3.20.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/commons-lang3-3.20.0.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/commons-logging-1.3.5.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/commons-logging-1.3.5.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/commons-math3-3.6.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/commons-math3-3.6.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/curvesapi-1.08.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/curvesapi-1.08.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jackson-annotations-2.22.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jackson-annotations-2.22.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jackson-core-2.22.4.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jackson-core-2.22.4.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jackson-databind-2.22.4.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jackson-databind-2.22.4.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jackson-dataformat-xml-2.22.4.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jackson-dataformat-xml-2.22.4.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jasperreports-7.1.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jasperreports-7.1.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jasperreports-data-adapters-7.1.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jasperreports-data-adapters-7.1.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jasperreports-excel-poi-7.1.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jasperreports-excel-poi-7.1.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jasperreports-fonts-7.1.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jasperreports-fonts-7.1.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jasperreports-jaxen-7.1.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jasperreports-jaxen-7.1.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jasperreports-json-7.1.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jasperreports-json-7.1.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jasperreports-pdf-7.1.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jasperreports-pdf-7.1.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jasperreports-pdf-core-7.1.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jasperreports-pdf-core-7.1.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/jaxen-2.0.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jaxen-2.0.0.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/log4j-api-2.26.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/log4j-api-2.26.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/log4j-to-jul-2.26.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/log4j-to-jul-2.26.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/openpdf-1.3.43.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/openpdf-1.3.43.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/poi-5.4.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/poi-5.4.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/poi-ooxml-5.4.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/poi-ooxml-5.4.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/poi-ooxml-lite-5.4.1.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/poi-ooxml-lite-5.4.1.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/stax2-api-4.3.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/stax2-api-4.3.0.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/woodstox-core-7.2.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/woodstox-core-7.2.0.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/xml-apis-ext-1.3.04.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/xml-apis-ext-1.3.04.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/xmlbeans-5.3.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/xmlbeans-5.3.0.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/xmlgraphics-commons-2.11.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/xmlgraphics-commons-2.11.jar</binary-origin>
+            </class-path-extension>
+            <class-path-extension>
+                <runtime-relative-path>ext/xmpcore-6.1.11.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/xmpcore-6.1.11.jar</binary-origin>
             </class-path-extension>
         </data>
     </configuration>

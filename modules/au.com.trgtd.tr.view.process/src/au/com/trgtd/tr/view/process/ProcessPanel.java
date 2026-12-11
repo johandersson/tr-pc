@@ -365,7 +365,9 @@ public final class ProcessPanel extends JPanel implements Observer, ProcessCooki
             createdDateField.setDate(action.getCreated());
 
             newProjectField.setText(descrField.getText());
-        }                
+        }
+        notesField.setTextMode();
+        notesFieldNA.setTextMode();
     }
 
     @Override

@@ -4,7 +4,9 @@
  */
 package au.com.trgtd.tr.view.collect.dialog;
 
+import au.com.trgtd.tr.view.notes.NotesEditorPanel;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.GraphicsEnvironment;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
@@ -26,6 +28,33 @@ import static org.junit.Assert.*;
 import static org.junit.Assume.assumeFalse;
 
 public class ThoughtDialogTest {
+
+    @Test
+    public void notesStartInEditModeWhenCreatingAndLoadingInboxItems() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            ThoughtDialogPanel panel = new ThoughtDialogPanel();
+            NotesEditorPanel notes = notes(panel);
+            assertTrue(notes.isEditable());
+            panel.setNotes("First notes");
+            assertTrue(notes.isEditable());
+            assertEquals("First notes", notes.getText());
+            notes.setHTMLMode();
+            panel.setNotes("Next notes");
+            assertTrue(notes.isEditable());
+            assertEquals("Next notes", notes.getText());
+            panel.setNotes("");
+            assertTrue(notes.isEditable());
+        });
+    }
+
+    private static NotesEditorPanel notes(Container container) {
+        for (Component component : container.getComponents()) {
+            if (component instanceof NotesEditorPanel notes) {
+                return notes;
+            }
+        }
+        throw new AssertionError("Missing notes editor");
+    }
 
     @Test
     public void saveAndCloseAddsOneThoughtWithTopicAndNotes() throws Exception {

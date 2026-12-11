@@ -1,281 +1,190 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE jasperReport PUBLIC "-//JasperReports//DTD JasperReport//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
-
-<jasperReport name="ActionsByContext" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="20" bottomMargin="20">
+<jasperReport bottomMargin="20" columnWidth="535" language="java" leftMargin="30" name="ActionsByContext" pageHeight="842" pageWidth="595" rightMargin="30" topMargin="20">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<import value="java.util.*"/>
-	<import value="net.sf.jasperreports.engine.*"/>
-	<import value="net.sf.jasperreports.engine.data.*"/>
-	<parameter name="paramContext" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[Context]]></parameterDescription>
-		<defaultValueExpression><![CDATA["all"]]></defaultValueExpression>
-	</parameter>
-	<parameter name="paramCriteria" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Include criteria?]]></parameterDescription>
-		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
-	</parameter>
-	<parameter name="paramProject" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Include Project/Inbox Item?]]></parameterDescription>
-		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
-	</parameter>
-	<parameter name="paramSuccess" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Include successful outcome?]]></parameterDescription>
-		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
-	</parameter>
-	<parameter name="paramNotes" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Include notes?]]></parameterDescription>
-		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
-	</parameter>
-	<queryString language="xPath">
-		<![CDATA[/data/actions/action]]>
-	</queryString>
-	<field name="context" class="java.lang.String">
-		<fieldDescription><![CDATA[context]]></fieldDescription>
-	</field>
-	<field name="done" class="java.lang.String">
-		<fieldDescription><![CDATA[done]]></fieldDescription>
-	</field>
-	<field name="descr" class="java.lang.String">
-		<fieldDescription><![CDATA[descr]]></fieldDescription>
-	</field>
-	<field name="action-date" class="java.lang.String">
-		<fieldDescription><![CDATA[action-date]]></fieldDescription>
-	</field>
-	<field name="symbol" class="java.lang.String">
-		<fieldDescription><![CDATA[symbol]]></fieldDescription>
-	</field>
-	<field name="time" class="java.lang.String">
-		<fieldDescription><![CDATA[time]]></fieldDescription>
-	</field>
-	<field name="energy" class="java.lang.String">
-		<fieldDescription><![CDATA[energy]]></fieldDescription>
-	</field>
-	<field name="priority" class="java.lang.String">
-		<fieldDescription><![CDATA[priority]]></fieldDescription>
-	</field>
-	<field name="duration-hrs" class="java.lang.String">
-		<fieldDescription><![CDATA[state/duration-hrs]]></fieldDescription>
-	</field>
-	<field name="duration-mns" class="java.lang.String">
-		<fieldDescription><![CDATA[state/duration-mns]]></fieldDescription>
-	</field>
-	<field name="to" class="java.lang.String">
-		<fieldDescription><![CDATA[state/to]]></fieldDescription>
-	</field>
-	<field name="action-date-idx" class="java.lang.String">
-		<fieldDescription><![CDATA[action-date-idx]]></fieldDescription>
-	</field>
-	<field name="time-idx" class="java.lang.String">
-		<fieldDescription><![CDATA[time-idx]]></fieldDescription>
-	</field>
-	<field name="energy-idx" class="java.lang.String">
-		<fieldDescription><![CDATA[energy-idx]]></fieldDescription>
-	</field>
-	<field name="priority-idx" class="java.lang.String">
-		<fieldDescription><![CDATA[priority-idx]]></fieldDescription>
-	</field>
-	<field name="topic" class="java.lang.String">
-		<fieldDescription><![CDATA[topic]]></fieldDescription>
-	</field>
-	<field name="notes" class="java.lang.String">
-		<fieldDescription><![CDATA[notes]]></fieldDescription>
-	</field>
-	<field name="project" class="java.lang.String">
-		<fieldDescription><![CDATA[project]]></fieldDescription>
-	</field>
-	<field name="success" class="java.lang.String">
-		<fieldDescription><![CDATA[success]]></fieldDescription>
-	</field>
-	<field name="type" class="java.lang.String">
-		<fieldDescription><![CDATA[state/type]]></fieldDescription>
-	</field>
-	<field name="project-path" class="java.lang.String">
-		<fieldDescription><![CDATA[project-path]]></fieldDescription>
-	</field>
-	<field name="thought" class="java.lang.String">
-		<fieldDescription><![CDATA[thought]]></fieldDescription>
-	</field>
-	<field name="due-date" class="java.lang.String">
-		<fieldDescription><![CDATA[due-date]]></fieldDescription>
-	</field>
-	<field name="created" class="java.lang.String">
-		<fieldDescription><![CDATA[created]]></fieldDescription>
-	</field>
-	<field name="start-date" class="java.lang.String">
-		<fieldDescription><![CDATA[start-date]]></fieldDescription>
-	</field>
-	<field name="done_date" class="java.lang.String">
-		<fieldDescription><![CDATA[done_date]]></fieldDescription>
-	</field>
-	<field name="followup-date" class="java.lang.String">
-		<fieldDescription><![CDATA[state/followup-date]]></fieldDescription>
-	</field>
-	<field name="schd-date" class="java.lang.String">
-		<fieldDescription><![CDATA[state/schd-date]]></fieldDescription>
-	</field>
-	<field name="duration" class="java.lang.String">
-		<fieldDescription><![CDATA[state/duration]]></fieldDescription>
-	</field>
+	<import>java.util.*</import>
+	<import>net.sf.jasperreports.engine.*</import>
+	<import>net.sf.jasperreports.engine.data.*</import>
+	<parameter class="java.lang.String" forPrompting="false" name="paramContext">
+        <description><![CDATA[Context]]></description>
+        <defaultValueExpression><![CDATA["all"]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.Boolean" forPrompting="false" name="paramCriteria">
+        <description><![CDATA[Include criteria?]]></description>
+        <defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.Boolean" forPrompting="false" name="paramProject">
+        <description><![CDATA[Include Project/Inbox Item?]]></description>
+        <defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.Boolean" forPrompting="false" name="paramSuccess">
+        <description><![CDATA[Include successful outcome?]]></description>
+        <defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.Boolean" forPrompting="false" name="paramNotes">
+        <description><![CDATA[Include notes?]]></description>
+        <defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
+    </parameter>
+	<query language="xPath"><![CDATA[/data/actions/action]]></query>
+	<field class="java.lang.String" name="context">
+        <description><![CDATA[context]]></description>
+    </field>
+	<field class="java.lang.String" name="done">
+        <description><![CDATA[done]]></description>
+    </field>
+	<field class="java.lang.String" name="descr">
+        <description><![CDATA[descr]]></description>
+    </field>
+	<field class="java.lang.String" name="action-date">
+        <description><![CDATA[action-date]]></description>
+    </field>
+	<field class="java.lang.String" name="symbol">
+        <description><![CDATA[symbol]]></description>
+    </field>
+	<field class="java.lang.String" name="time">
+        <description><![CDATA[time]]></description>
+    </field>
+	<field class="java.lang.String" name="energy">
+        <description><![CDATA[energy]]></description>
+    </field>
+	<field class="java.lang.String" name="priority">
+        <description><![CDATA[priority]]></description>
+    </field>
+	<field class="java.lang.String" name="duration-hrs">
+        <description><![CDATA[state/duration-hrs]]></description>
+    </field>
+	<field class="java.lang.String" name="duration-mns">
+        <description><![CDATA[state/duration-mns]]></description>
+    </field>
+	<field class="java.lang.String" name="to">
+        <description><![CDATA[state/to]]></description>
+    </field>
+	<field class="java.lang.String" name="action-date-idx">
+        <description><![CDATA[action-date-idx]]></description>
+    </field>
+	<field class="java.lang.String" name="time-idx">
+        <description><![CDATA[time-idx]]></description>
+    </field>
+	<field class="java.lang.String" name="energy-idx">
+        <description><![CDATA[energy-idx]]></description>
+    </field>
+	<field class="java.lang.String" name="priority-idx">
+        <description><![CDATA[priority-idx]]></description>
+    </field>
+	<field class="java.lang.String" name="topic">
+        <description><![CDATA[topic]]></description>
+    </field>
+	<field class="java.lang.String" name="notes">
+        <description><![CDATA[notes]]></description>
+    </field>
+	<field class="java.lang.String" name="project">
+        <description><![CDATA[project]]></description>
+    </field>
+	<field class="java.lang.String" name="success">
+        <description><![CDATA[success]]></description>
+    </field>
+	<field class="java.lang.String" name="type">
+        <description><![CDATA[state/type]]></description>
+    </field>
+	<field class="java.lang.String" name="project-path">
+        <description><![CDATA[project-path]]></description>
+    </field>
+	<field class="java.lang.String" name="thought">
+        <description><![CDATA[thought]]></description>
+    </field>
+	<field class="java.lang.String" name="due-date">
+        <description><![CDATA[due-date]]></description>
+    </field>
+	<field class="java.lang.String" name="created">
+        <description><![CDATA[created]]></description>
+    </field>
+	<field class="java.lang.String" name="start-date">
+        <description><![CDATA[start-date]]></description>
+    </field>
+	<field class="java.lang.String" name="done_date">
+        <description><![CDATA[done_date]]></description>
+    </field>
+	<field class="java.lang.String" name="followup-date">
+        <description><![CDATA[state/followup-date]]></description>
+    </field>
+	<field class="java.lang.String" name="schd-date">
+        <description><![CDATA[state/schd-date]]></description>
+    </field>
+	<field class="java.lang.String" name="duration">
+        <description><![CDATA[state/duration]]></description>
+    </field>
 	<filterExpression><![CDATA[Boolean.TRUE]]></filterExpression>
 	<background>
-		<band/>
+
 	</background>
-	<title>
-		<band/>
-	</title>
-	<pageHeader>
-		<band height="35">
-			<staticText>
-				<reportElement key="headingStaticText" x="2" y="6" width="361" height="18"/>
-				<textElement verticalAlignment="Bottom">
-					<font fontName="DejaVu Sans" size="10" isBold="true" isItalic="false" isUnderline="false" pdfFontName="DejaVuSansBold.ttf" isPdfEmbedded="true"/>
-				</textElement>
-				<text><![CDATA[Action Report]]></text>
-			</staticText>
-			<textField evaluationTime="Report" pattern="EEE dd MMM yyyy" isBlankWhenNull="false" hyperlinkType="None">
-				<reportElement key="dateTextField" x="364" y="6" width="167" height="18"/>
-				<textElement textAlignment="Right" verticalAlignment="Bottom">
-					<font fontName="DejaVu Sans" size="10" isBold="true" pdfFontName="DejaVuSansBold.ttf" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
-			</textField>
-			<line>
-				<reportElement x="3" y="26" width="527" height="1"/>
-			</line>
-		</band>
-	</pageHeader>
-	<columnHeader>
-		<band/>
-	</columnHeader>
+	<title/>
+	<pageHeader height="35">
+        <element kind="staticText" bold="true" fontName="DejaVu Sans" fontSize="10.0" height="18" italic="false" key="headingStaticText" pdfEmbedded="true" pdfFontName="DejaVuSansBold.ttf" underline="false" vTextAlign="Bottom" width="361" x="2" y="6">
+            <text><![CDATA[Action Report]]></text>
+        </element>
+        <element kind="textField" blankWhenNull="false" bold="true" evaluationTime="Report" fontName="DejaVu Sans" fontSize="10.0" hTextAlign="Right" height="18" key="dateTextField" linkType="None" pattern="EEE dd MMM yyyy" pdfEmbedded="true" pdfFontName="DejaVuSansBold.ttf" vTextAlign="Bottom" width="167" x="364" y="6">
+            <expression class="java.util.Date"><![CDATA[new java.util.Date()]]></expression>
+        </element>
+        <element kind="line" height="1" width="527" x="3" y="26"/>
+    </pageHeader>
+	<columnHeader/>
 	<detail>
-		<band height="199">
-			<textField hyperlinkType="None">
-				<reportElement key="doneTextField" x="3" y="2" width="13" height="12"/>
-				<textElement>
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["true".equals($F{done}) ? "\u2611" : "\u2610"]]></textFieldExpression>
-			</textField>
-			<textField hyperlinkType="None">
-				<reportElement key="descrTextField" x="23" y="2" width="507" height="12"/>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{symbol} + " " + $F{descr}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true" hyperlinkType="None">
-				<reportElement x="23" y="79" width="507" height="24" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$P{paramSuccess}]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" isItalic="true" pdfFontName="DejaVuSansOblique.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{success}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true" hyperlinkType="None">
-				<reportElement x="23" y="40" width="508" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$P{paramCriteria}]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{context} + " " + " \u2302" + $F{topic} + " " + ($F{time} == null ? "" : "\u25F7 " + $F{time} + " ") + ($F{energy} == null ? "" : "\u26A1 " + $F{energy} + " ") + ($F{priority} == null ? "" : "\u2690 " + $F{priority})]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true" hyperlinkType="None">
-				<reportElement x="23" y="66" width="508" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf($P{paramProject}.booleanValue() && ($F{project-path} != null || $F{thought} != null))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[($F{project-path} == null ? "{" + $F{thought} + "}" : "[" + $F{project-path} + "]" )]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true" hyperlinkType="None">
-				<reportElement mode="Transparent" x="24" y="104" width="507" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$P{paramNotes}]]></printWhenExpression>
-				</reportElement>
-				<box topPadding="0">
-					<topPen lineWidth="0.75" lineStyle="Solid" lineColor="#CCCCCC"/>
-					<leftPen lineWidth="0.75" lineStyle="Solid" lineColor="#CCCCCC"/>
-					<bottomPen lineWidth="0.75" lineStyle="Solid" lineColor="#CCCCCC"/>
-					<rightPen lineWidth="0.75" lineStyle="Solid" lineColor="#CCCCCC"/>
-				</box>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{notes}]]></textFieldExpression>
-			</textField>
-			<textField hyperlinkType="None">
-				<reportElement key="descrTextField" x="23" y="53" width="507" height="12"/>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Created: " + $F{created} + 
+        <band height="199">
+            <element kind="textField" fontName="DejaVu Sans" fontSize="9.0" height="12" key="doneTextField" linkType="None" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" width="13" x="3" y="2">
+                <expression class="java.lang.String"><![CDATA["true".equals($F{done}) ? "\u2611" : "\u2610"]]></expression>
+            </element>
+            <element kind="textField" fontName="DejaVu Sans" fontSize="9.0" height="12" key="descrTextField" linkType="None" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" width="507" x="23" y="2">
+                <expression class="java.lang.String"><![CDATA[$F{symbol} + " " + $F{descr}]]></expression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="24" italic="true" linkType="None" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSansOblique.ttf" removeLineWhenBlank="true" width="507" x="23" y="79">
+                <expression class="java.lang.String"><![CDATA[$F{success}]]></expression>
+                <printWhenExpression><![CDATA[$P{paramSuccess}]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" linkType="None" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="508" x="23" y="40">
+                <expression class="java.lang.String"><![CDATA[$F{context} + " " + " \u2302" + $F{topic} + " " + ($F{time} == null ? "" : "\u25F7 " + $F{time} + " ") + ($F{energy} == null ? "" : "\u26A1 " + $F{energy} + " ") + ($F{priority} == null ? "" : "\u2690 " + $F{priority})]]></expression>
+                <printWhenExpression><![CDATA[$P{paramCriteria}]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" linkType="None" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" textAdjust="StretchHeight" width="508" x="23" y="66">
+                <expression class="java.lang.String"><![CDATA[($F{project-path} == null ? "{" + $F{thought} + "}" : "[" + $F{project-path} + "]" )]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf($P{paramProject}.booleanValue() && ($F{project-path} != null || $F{thought} != null))]]></printWhenExpression>
+            </element>
+            <element kind="textField" blankWhenNull="true" fontName="DejaVu Sans" fontSize="9.0" height="12" linkType="None" markup="styled" mode="Transparent" pattern="" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" textAdjust="StretchHeight" width="507" x="24" y="104">
+                <expression class="java.lang.String"><![CDATA[$F{notes}]]></expression>
+                <printWhenExpression><![CDATA[$P{paramNotes}]]></printWhenExpression>
+                <box topPadding="0">
+                    <topPen lineColor="#CCCCCC" lineStyle="Solid" lineWidth="0.75"/>
+                    <leftPen lineColor="#CCCCCC" lineStyle="Solid" lineWidth="0.75"/>
+                    <bottomPen lineColor="#CCCCCC" lineStyle="Solid" lineWidth="0.75"/>
+                    <rightPen lineColor="#CCCCCC" lineStyle="Solid" lineWidth="0.75"/>
+                </box>
+            </element>
+            <element kind="textField" fontName="DejaVu Sans" fontSize="9.0" height="12" key="descrTextField" linkType="None" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" width="507" x="23" y="53">
+                <expression class="java.lang.String"><![CDATA["Created: " + $F{created} +
 ($F{start-date} == null ? "" : "  Start: " + $F{start-date}) + 
 ($F{due-date} == null ? "" : "  Due: " + $F{due-date}) + 
-($F{done_date} == null ? "" : "  Done: " + $F{done_date})]]></textFieldExpression>
-			</textField>
-			<textField hyperlinkType="None">
-				<reportElement key="descrTextField" x="23" y="14" width="507" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf($F{type}.equals("DELEGATED"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Delegate: " + $F{to} + "  Follow-up: " + $F{followup-date}]]></textFieldExpression>
-			</textField>
-			<textField hyperlinkType="None">
-				<reportElement key="descrTextField" x="23" y="27" width="507" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[Boolean.valueOf($F{type}.equals("SCHEDULED"))]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Sheduled: " + $F{schd-date} + ($F{duration} == null ? "" : "  Duration: " + $F{duration})]]></textFieldExpression>
-			</textField>
-		</band>
-	</detail>
-	<columnFooter>
-		<band/>
-	</columnFooter>
-	<pageFooter>
-		<band height="33">
-			<textField pattern="" isBlankWhenNull="false" hyperlinkType="Reference">
-				<reportElement key="homeTextField" x="3" y="21" width="120" height="12"/>
-				<textElement>
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["trgtd.com.au"]]></textFieldExpression>
-				<hyperlinkReferenceExpression><![CDATA["https://trgtd.com.au"]]></hyperlinkReferenceExpression>
-			</textField>
-			<textField isBlankWhenNull="false" hyperlinkType="None">
-				<reportElement key="pageTextField" x="422" y="21" width="88" height="12"/>
-				<textElement textAlignment="Right">
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Page " + $V{PAGE_NUMBER} + " of "]]></textFieldExpression>
-			</textField>
-			<textField evaluationTime="Report" isBlankWhenNull="false" hyperlinkType="None">
-				<reportElement key="pageNbrTextField" x="510" y="21" width="21" height="12"/>
-				<textElement>
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[" " + $V{PAGE_NUMBER} + ""]]></textFieldExpression>
-			</textField>
-			<line>
-				<reportElement x="3" y="14" width="527" height="1" forecolor="#CCCCCC"/>
-			</line>
-			<textField hyperlinkType="None">
-				<reportElement x="2" y="2" width="532" height="10"/>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Key: \u2605Do ASAP \u2606Inactive \u261EDelegated \u2637Scheduled \u27F3Recurring @Context \u2302Area of Focus \u25F7Time \u26A1Energy \u2690Priority"]]></textFieldExpression>
-			</textField>
-		</band>
-	</pageFooter>
-	<summary>
-		<band/>
-	</summary>
+($F{done_date} == null ? "" : "  Done: " + $F{done_date})]]></expression>
+            </element>
+            <element kind="textField" fontName="DejaVu Sans" fontSize="9.0" height="12" key="descrTextField" linkType="None" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="507" x="23" y="14">
+                <expression class="java.lang.String"><![CDATA["Delegate: " + $F{to} + "  Follow-up: " + $F{followup-date}]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf($F{type}.equals("DELEGATED"))]]></printWhenExpression>
+            </element>
+            <element kind="textField" fontName="DejaVu Sans" fontSize="9.0" height="12" key="descrTextField" linkType="None" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" width="507" x="23" y="27">
+                <expression class="java.lang.String"><![CDATA["Sheduled: " + $F{schd-date} + ($F{duration} == null ? "" : "  Duration: " + $F{duration})]]></expression>
+                <printWhenExpression><![CDATA[Boolean.valueOf($F{type}.equals("SCHEDULED"))]]></printWhenExpression>
+            </element>
+        </band>
+    </detail>
+	<columnFooter/>
+	<pageFooter height="33">
+        <element kind="textField" blankWhenNull="false" fontName="DejaVu Sans" fontSize="8.0" hTextAlign="Right" height="12" key="pageTextField" linkType="None" pdfEmbedded="true" pdfFontName="DejaVuSans.ttf" width="88" x="422" y="21">
+            <expression class="java.lang.String"><![CDATA["Page " + $V{PAGE_NUMBER} + " of "]]></expression>
+        </element>
+        <element kind="textField" blankWhenNull="false" evaluationTime="Report" fontName="DejaVu Sans" fontSize="8.0" height="12" key="pageNbrTextField" linkType="None" pdfEmbedded="true" pdfFontName="DejaVuSans.ttf" width="21" x="510" y="21">
+            <expression class="java.lang.String"><![CDATA[" " + $V{PAGE_NUMBER} + ""]]></expression>
+        </element>
+        <element kind="line" forecolor="#CCCCCC" height="1" width="527" x="3" y="14"/>
+        <element kind="textField" fontName="DejaVu Sans" fontSize="8.0" height="10" linkType="None" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" width="532" x="2" y="2">
+            <expression class="java.lang.String"><![CDATA["Key: \u2605Do ASAP \u2606Inactive \u261EDelegated \u2637Scheduled \u27F3Recurring @Context \u2302Area of Focus \u25F7Time \u26A1Energy \u2690Priority"]]></expression>
+        </element>
+    </pageFooter>
+	<summary/>
 </jasperReport>

@@ -1,142 +1,86 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ReferencesGrouped" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="20" bottomMargin="20">
+<jasperReport bottomMargin="20" columnWidth="535" language="java" leftMargin="30" name="ReferencesGrouped" pageHeight="842" pageWidth="595" rightMargin="30" topMargin="20">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<import value="net.sf.jasperreports.engine.*"/>
-	<import value="java.util.*"/>
-	<import value="net.sf.jasperreports.engine.data.*"/>
-	<parameter name="param-topic" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[Area of Focus selection]]></parameterDescription>
-		<defaultValueExpression><![CDATA["all"]]></defaultValueExpression>
-	</parameter>
-	<parameter name="param-notes" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Includes notes field]]></parameterDescription>
-		<defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
-	</parameter>
-	<queryString language="xPath">
-		<![CDATA[/references/reference]]>
-	</queryString>
-	<field name="created" class="java.lang.String">
-		<fieldDescription><![CDATA[created]]></fieldDescription>
-	</field>
-	<field name="descr" class="java.lang.String">
-		<fieldDescription><![CDATA[descr]]></fieldDescription>
-	</field>
-	<field name="topic" class="java.lang.String">
-		<fieldDescription><![CDATA[topic]]></fieldDescription>
-	</field>
-	<field name="notes" class="java.lang.String">
-		<fieldDescription><![CDATA[notes]]></fieldDescription>
-	</field>
+	<import>net.sf.jasperreports.engine.*</import>
+	<import>java.util.*</import>
+	<import>net.sf.jasperreports.engine.data.*</import>
+	<parameter class="java.lang.String" forPrompting="false" name="param-topic">
+        <description><![CDATA[Area of Focus selection]]></description>
+        <defaultValueExpression><![CDATA["all"]]></defaultValueExpression>
+    </parameter>
+	<parameter class="java.lang.Boolean" forPrompting="false" name="param-notes">
+        <description><![CDATA[Includes notes field]]></description>
+        <defaultValueExpression><![CDATA[Boolean.TRUE]]></defaultValueExpression>
+    </parameter>
+	<query language="xPath"><![CDATA[/references/reference]]></query>
+	<field class="java.lang.String" name="created">
+        <description><![CDATA[created]]></description>
+    </field>
+	<field class="java.lang.String" name="descr">
+        <description><![CDATA[descr]]></description>
+    </field>
+	<field class="java.lang.String" name="topic">
+        <description><![CDATA[topic]]></description>
+    </field>
+	<field class="java.lang.String" name="notes">
+        <description><![CDATA[notes]]></description>
+    </field>
 	<sortField name="topic"/>
 	<sortField name="descr"/>
 	<filterExpression><![CDATA[Boolean.valueOf($P{param-topic}.equals("all") || $F{topic}.equals($P{param-topic}))]]></filterExpression>
 	<group name="Topic">
-		<groupExpression><![CDATA[$F{topic}]]></groupExpression>
-		<groupHeader>
-			<band height="15" splitType="Stretch">
-				<textField isBlankWhenNull="false">
-					<reportElement key="textField" x="0" y="0" width="535" height="12"/>
-					<textElement markup="styled">
-						<font fontName="DejaVu Sans" size="9" isBold="false" isItalic="false" isUnderline="false" pdfFontName="DejaVuSansBoldOblique.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-					</textElement>
-					<textFieldExpression class="java.lang.String"><![CDATA["\u2302" + $F{topic}]]></textFieldExpression>
-				</textField>
-			</band>
-		</groupHeader>
-	</group>
-	<background>
-		<band splitType="Stretch"/>
+        <expression><![CDATA[$F{topic}]]></expression>
+        <groupHeader>
+            <band height="15" splitType="Stretch">
+                <element kind="textField" blankWhenNull="false" bold="false" fontName="DejaVu Sans" fontSize="9.0" height="12" italic="false" key="textField" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSansBoldOblique.ttf" underline="false" width="535" x="0" y="0">
+                    <expression class="java.lang.String"><![CDATA["\u2302" + $F{topic}]]></expression>
+                </element>
+            </band>
+        </groupHeader>
+    </group>
+	<background splitType="Stretch">
+
 	</background>
-	<title>
-		<band splitType="Stretch"/>
-	</title>
-	<pageHeader>
-		<band height="24" splitType="Stretch">
-			<staticText>
-				<reportElement key="staticText-1" x="0" y="0" width="361" height="18"/>
-				<textElement verticalAlignment="Bottom" rotation="None">
-					<font fontName="DejaVu Sans" size="10" isBold="true" isItalic="false" isUnderline="false" pdfFontName="DejaVuSansBold.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<text><![CDATA[Reference (by area of focus)]]></text>
-			</staticText>
-			<textField evaluationTime="Report" pattern="EEE dd MMM yyyy" isBlankWhenNull="false">
-				<reportElement key="textField" positionType="FixRelativeToBottom" x="361" y="0" width="171" height="18"/>
-				<textElement textAlignment="Right" verticalAlignment="Bottom">
-					<font fontName="DejaVu Sans" size="10" isBold="true" pdfFontName="DejaVuSansBold.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
-			</textField>
-			<line>
-				<reportElement key="line-2" x="0" y="20" width="532" height="1" forecolor="#999999"/>
-			</line>
-		</band>
-	</pageHeader>
+	<title splitType="Stretch"/>
+	<pageHeader height="24" splitType="Stretch">
+        <element kind="staticText" bold="true" fontName="DejaVu Sans" fontSize="10.0" height="18" italic="false" key="staticText-1" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSansBold.ttf" rotation="None" underline="false" vTextAlign="Bottom" width="361" x="0" y="0">
+            <text><![CDATA[Reference (by area of focus)]]></text>
+        </element>
+        <element kind="textField" blankWhenNull="false" bold="true" evaluationTime="Report" fontName="DejaVu Sans" fontSize="10.0" hTextAlign="Right" height="18" key="textField" pattern="EEE dd MMM yyyy" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSansBold.ttf" positionType="FixRelativeToBottom" vTextAlign="Bottom" width="171" x="361" y="0">
+            <expression class="java.util.Date"><![CDATA[new java.util.Date()]]></expression>
+        </element>
+        <element kind="line" forecolor="#999999" height="1" key="line-2" width="532" x="0" y="20"/>
+    </pageHeader>
 	<detail>
-		<band height="27" splitType="Stretch">
-			<textField isStretchWithOverflow="true" evaluationTime="Auto" pattern="" isBlankWhenNull="true">
-				<reportElement key="textField" x="0" y="0" width="535" height="12" isRemoveLineWhenBlank="true"/>
-				<textElement rotation="None" markup="styled">
-					<font fontName="DejaVu Sans" size="9" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{descr}]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" evaluationTime="Auto" isBlankWhenNull="true">
-				<reportElement key="textField" x="0" y="12" width="535" height="12" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$P{param-notes}]]></printWhenExpression>
-				</reportElement>
-				<box>
-					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#CCCCCC"/>
-					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#CCCCCC"/>
-					<bottomPen lineWidth="0.5" lineStyle="Double" lineColor="#CCCCCC"/>
-					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#CCCCCC"/>
-				</box>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="9" isBold="false" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA[$F{notes}]]></textFieldExpression>
-			</textField>
-			<line>
-				<reportElement key="line-3" x="1" y="23" width="532" height="1" forecolor="#999999"/>
-				<graphicElement>
-					<pen lineWidth="0.0" lineStyle="Solid"/>
-				</graphicElement>
-			</line>
-		</band>
-	</detail>
-	<pageFooter>
-		<band height="35" splitType="Stretch">
-			<staticText>
-				<reportElement key="staticText-2" x="0" y="20" width="238" height="14"/>
-				<textElement>
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<text><![CDATA[trgtd.com.au]]></text>
-			</staticText>
-			<textField isBlankWhenNull="false">
-				<reportElement key="textField" x="408" y="6" width="100" height="14"/>
-				<textElement textAlignment="Right">
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Page " + $V{PAGE_NUMBER} + " of "]]></textFieldExpression>
-			</textField>
-			<textField evaluationTime="Report" isBlankWhenNull="false">
-				<reportElement key="textField" x="510" y="6" width="20" height="14"/>
-				<textElement>
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["" + $V{PAGE_NUMBER} + ""]]></textFieldExpression>
-			</textField>
-			<line>
-				<reportElement key="line-1" x="0" y="2" width="532" height="1" forecolor="#999999"/>
-			</line>
-			<textField>
-				<reportElement x="0" y="6" width="425" height="12"/>
-				<textElement markup="styled">
-					<font fontName="DejaVu Sans" size="8" pdfFontName="DejaVuSans.ttf" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
-				</textElement>
-				<textFieldExpression class="java.lang.String"><![CDATA["Key: \u2302Area of Focus"]]></textFieldExpression>
-			</textField>
-		</band>
-	</pageFooter>
+        <band height="27" splitType="Stretch">
+            <element kind="textField" blankWhenNull="true" evaluationTime="Auto" fontName="DejaVu Sans" fontSize="9.0" height="12" key="textField" markup="styled" pattern="" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" rotation="None" textAdjust="StretchHeight" width="535" x="0" y="0">
+                <expression class="java.lang.String"><![CDATA[$F{descr}]]></expression>
+            </element>
+            <element kind="textField" blankWhenNull="true" bold="false" evaluationTime="Auto" fontName="DejaVu Sans" fontSize="9.0" height="12" key="textField" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" removeLineWhenBlank="true" textAdjust="StretchHeight" width="535" x="0" y="12">
+                <expression class="java.lang.String"><![CDATA[$F{notes}]]></expression>
+                <printWhenExpression><![CDATA[$P{param-notes}]]></printWhenExpression>
+                <box>
+                    <topPen lineColor="#CCCCCC" lineStyle="Solid" lineWidth="0.5"/>
+                    <leftPen lineColor="#CCCCCC" lineStyle="Solid" lineWidth="0.5"/>
+                    <bottomPen lineColor="#CCCCCC" lineStyle="Double" lineWidth="0.5"/>
+                    <rightPen lineColor="#CCCCCC" lineStyle="Solid" lineWidth="0.5"/>
+                </box>
+            </element>
+            <element kind="line" forecolor="#999999" height="1" key="line-3" width="532" x="1" y="23">
+                <pen lineStyle="Solid" lineWidth="0.0"/>
+            </element>
+        </band>
+    </detail>
+	<pageFooter height="35" splitType="Stretch">
+        <element kind="textField" blankWhenNull="false" fontName="DejaVu Sans" fontSize="8.0" hTextAlign="Right" height="14" key="textField" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" width="100" x="408" y="6">
+            <expression class="java.lang.String"><![CDATA["Page " + $V{PAGE_NUMBER} + " of "]]></expression>
+        </element>
+        <element kind="textField" blankWhenNull="false" evaluationTime="Report" fontName="DejaVu Sans" fontSize="8.0" height="14" key="textField" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" width="20" x="510" y="6">
+            <expression class="java.lang.String"><![CDATA["" + $V{PAGE_NUMBER} + ""]]></expression>
+        </element>
+        <element kind="line" forecolor="#999999" height="1" key="line-1" width="532" x="0" y="2"/>
+        <element kind="textField" fontName="DejaVu Sans" fontSize="8.0" height="12" markup="styled" pdfEmbedded="true" pdfEncoding="Identity-H" pdfFontName="DejaVuSans.ttf" width="425" x="0" y="6">
+            <expression class="java.lang.String"><![CDATA["Key: \u2302Area of Focus"]]></expression>
+        </element>
+    </pageFooter>
 </jasperReport>

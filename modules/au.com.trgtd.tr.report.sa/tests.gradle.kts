@@ -13,6 +13,9 @@ dependencies {
     implementation(project(":tr.extract.reports"))
     implementation(project(":tr.model"))
 
-    implementation(libs.itext)
     implementation(libs.jasperreports)
+    runtimeOnly(libs.bundles.jr.runtime) {
+        exclude(group = "com.github.librepdf", module = "openpdf")
+    }
+    runtimeOnly(libs.openpdf)
 }
