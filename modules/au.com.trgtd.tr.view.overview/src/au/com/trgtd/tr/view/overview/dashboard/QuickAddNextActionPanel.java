@@ -184,15 +184,11 @@ public final class QuickAddNextActionPanel extends JPanel {
     private Capture parse(String text, List<Context> contexts, List<Context> newContexts,
             LocalDate today, int line) {
         String original = text;
-        InboxNotes inboxNotes = extractInboxNotes(text);
-        boolean hasInboxNotes = inboxNotes != null
-                && !CONTEXT_MARKER.matcher(inboxNotes.markerScan()).find();
-        if (hasInboxNotes) {
-            text = inboxNotes.description();
-        }
+        CaptureNotes notes = extractNotes(text);
+        String markerScan = notes == null ? text : notes.markerScan();
         Context selected = Context.getDefault();
         StringBuilder description = new StringBuilder();
-        Matcher markers = CONTEXT_MARKER.matcher(hasInboxNotes ? "" : text);
+        Matcher markers = CONTEXT_MARKER.matcher(markerScan);
         int copiedUntil = 0;
         boolean hasContext = false;
         while (markers.find()) {
@@ -208,8 +204,9 @@ public final class QuickAddNextActionPanel extends JPanel {
                 }
                 int start = markers.end();
                 int end = start + name.length();
-                if (!name.isEmpty() && text.regionMatches(true, start, name, 0, name.length())
-                        && (end == text.length() || (end < text.length() && Character.isWhitespace(text.charAt(end))))
+                if (!name.isEmpty() && markerScan.regionMatches(true, start, name, 0, name.length())
+                        && (end == markerScan.length() || (end < markerScan.length()
+                        && (Character.isWhitespace(markerScan.charAt(end)) || markerScan.charAt(end) == '\0')))
                         && end > matchedEnd) {
                     matched = context;
                     matchedEnd = end;
@@ -217,10 +214,11 @@ public final class QuickAddNextActionPanel extends JPanel {
             }
             if (matched == null) {
                 int end = markers.end();
-                while (end < text.length() && !Character.isWhitespace(text.charAt(end))) {
+                while (end < markerScan.length() && !Character.isWhitespace(markerScan.charAt(end))
+                        && markerScan.charAt(end) != '\0') {
                     end++;
                 }
-                String name = text.substring(markers.end(), end);
+                String name = markerScan.substring(markers.end(), end);
                 if (name.isEmpty()) {
                     showLineError(line, msg("quickadd.unknown.context", "@"));
                     return null;
@@ -241,11 +239,11 @@ public final class QuickAddNextActionPanel extends JPanel {
             }
             selected = matched;
             hasContext = true;
-            description.append(text, copiedUntil, markers.start());
+            description.append(markerScan, copiedUntil, markers.start());
             copiedUntil = matchedEnd;
         }
-        description.append(text, copiedUntil, text.length());
-        Matcher schedules = SCHEDULE_MARKER.matcher(hasInboxNotes ? inboxNotes.markerScan() : description);
+        description.append(markerScan, copiedUntil, markerScan.length());
+        Matcher schedules = SCHEDULE_MARKER.matcher(description);
         LocalDate scheduledDate = null;
         while (schedules.find()) {
             String marker = schedules.group(1);
@@ -265,7 +263,7 @@ public final class QuickAddNextActionPanel extends JPanel {
             scheduledDate = date;
         }
         String title = schedules.replaceAll("");
-        if (hasInboxNotes) {
+        if (notes != null) {
             title = title.replace('\0', ' ');
         }
         title = title.strip().replaceAll("\\s+", " ");
@@ -274,10 +272,10 @@ public final class QuickAddNextActionPanel extends JPanel {
             return null;
         }
         return new Capture(original, title, hasContext ? selected : null, scheduledDate,
-                hasInboxNotes ? text : original, hasInboxNotes ? inboxNotes.notes() : "");
+                notes == null ? original : notes.description(), notes == null ? "" : notes.notes());
     }
 
-    private static InboxNotes extractInboxNotes(String text) {
+    private static CaptureNotes extractNotes(String text) {
         StringBuilder description = new StringBuilder();
         StringBuilder markerScan = new StringBuilder(text);
         List<String> notes = new ArrayList<>();
@@ -309,7 +307,7 @@ public final class QuickAddNextActionPanel extends JPanel {
             return null;
         }
         description.append(text, copiedUntil, text.length());
-        return new InboxNotes(description.toString().strip(), String.join("\n", notes), markerScan.toString());
+        return new CaptureNotes(description.toString().strip(), String.join("\n", notes), markerScan.toString());
     }
 
     private boolean add(Data data, Capture capture, Context context) {
@@ -321,6 +319,7 @@ public final class QuickAddNextActionPanel extends JPanel {
         }
         Action action = new Action(data);
         action.setDescription(capture.description());
+        action.setNotes(capture.notes());
         action.setContext(context);
         if (capture.scheduledDate() == null) {
             action.setState(new ActionStateASAP());
@@ -338,7 +337,7 @@ public final class QuickAddNextActionPanel extends JPanel {
             String inboxDescription, String notes) {
     }
 
-    private record InboxNotes(String description, String notes, String markerScan) {
+    private record CaptureNotes(String description, String notes, String markerScan) {
     }
 
     private void showLineError(int line, String message) {

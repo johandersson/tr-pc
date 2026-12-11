@@ -40,7 +40,7 @@ ThinkingRock. See [LICENSE](LICENSE).
   credits and technical information.
 - Help and the README link to a third-party license inventory, including
   outstanding verification gaps.
-- Quick Add can capture Inbox item notes in parentheses.
+- Quick Add can capture action and Inbox item notes in parentheses.
 - Action deletion confirmations show the affected actions and their details.
 - Dashboard links use a subtle hover highlight without changing fonts, preventing
   section cards from shifting when hovering long web addresses.

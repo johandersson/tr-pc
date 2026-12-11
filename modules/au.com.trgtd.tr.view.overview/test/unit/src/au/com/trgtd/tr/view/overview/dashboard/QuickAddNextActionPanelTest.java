@@ -148,7 +148,7 @@ public class QuickAddNextActionPanelTest {
     }
 
     @Test
-    public void inboxNotesRequireDescriptionAndDoNotChangeActionParentheses() throws Exception {
+    public void notesRequireDescriptionForInboxItemsAndActions() throws Exception {
         withData(data -> {
             QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> {});
             editor(panel).setText("(just a note)");
@@ -158,10 +158,67 @@ public class QuickAddNextActionPanelTest {
                     status(panel).getText());
             assertEquals(0, data.getThoughtManager().size());
 
-            editor(panel).setText("Call (tomorrow) @Home");
+            editor(panel).setText("@Home (just a note)");
             shortcut(panel);
-            assertEquals("Call (tomorrow)", lastAction(data).getDescription());
-            assertEquals("", lastAction(data).getNotes());
+            assertEquals("@Home (just a note)", editor(panel).getText());
+            assertEquals(NbBundle.getMessage(QuickAddNextActionPanel.class, "quickadd.empty"),
+                    status(panel).getText());
+            assertEquals(0, data.getRootActions().size());
+        });
+    }
+
+    @Test
+    public void parenthesizedActionNotesPreserveContextsAndSchedules() throws Exception {
+        withData(data -> {
+            Context office = new Context(data.getNextID());
+            office.setName("Office desk");
+            data.getContextManager().add(office);
+            List<String> asked = new ArrayList<>();
+            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> {}, name -> {
+                asked.add(name);
+                return true;
+            });
+            editor(panel).setText("Call (ask @nobody -2027-02-29) @Home -tomorrow (after lunch)\n"
+                    + "Write @Office desk (check (draft))\n"
+                    + "Create @Studio(note)\n"
+                    + "Simple @Home");
+            shortcut(panel);
+            List<Action> actions = data.getRootActions().getChildren(Action.class);
+            assertEquals(4, actions.size());
+            assertEquals("Call", actions.get(0).getDescription());
+            assertEquals("ask @nobody -2027-02-29\nafter lunch", actions.get(0).getNotes());
+            assertTrue(actions.get(0).getContext().hasName("Home"));
+            ActionStateScheduled scheduled = (ActionStateScheduled) actions.get(0).getState();
+            assertEquals(LocalDate.now().plusDays(1), scheduled.getDate().toInstant()
+                    .atZone(ZoneId.systemDefault()).toLocalDate());
+            assertEquals("Write", actions.get(1).getDescription());
+            assertSame(office, actions.get(1).getContext());
+            assertEquals("check (draft)", actions.get(1).getNotes());
+            assertTrue(actions.get(1).getState() instanceof ActionStateASAP);
+            assertEquals("Create", actions.get(2).getDescription());
+            assertEquals("note", actions.get(2).getNotes());
+            assertTrue(actions.get(2).getContext().hasName("Studio"));
+            assertEquals(List.of("Studio"), asked);
+            assertEquals("", actions.get(3).getNotes());
+            assertEquals("", editor(panel).getText());
+        });
+    }
+
+    @Test
+    public void invalidActionDateOutsideNotesKeepsTheWholeBatch() throws Exception {
+        withData(data -> {
+            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(
+                    () -> fail("Must not save"), name -> { throw new AssertionError("Must not create a context"); });
+            String draft = "Inbox (note)\nCall @Studio (note) -2027-02-29";
+            editor(panel).setText(draft);
+            shortcut(panel);
+            assertEquals(draft, editor(panel).getText());
+            assertEquals(0, data.getThoughtManager().size());
+            assertEquals(0, data.getRootActions().size());
+            assertFalse(data.getContextManager().list().stream().anyMatch(context -> context.hasName("Studio")));
+            assertEquals(NbBundle.getMessage(QuickAddNextActionPanel.class, "quickadd.line.error", 2,
+                    NbBundle.getMessage(QuickAddNextActionPanel.class, "quickadd.invalid.date", "-2027-02-29")),
+                    status(panel).getText());
         });
     }
 
