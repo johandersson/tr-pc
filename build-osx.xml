@@ -4,8 +4,8 @@
     <property name="pkg.dir" location="nbproject/packaging/macosx"/>  
     <property name="dst.dir" location="dist"/>       
     <property name="jre.dir" value="${pkg.dir}/jre1.8.0"/>            
-    <property name="app.version" value="3.7.0"/>   
-    <property name="app.title"   value="ThinkingRock"/>   
+    <property name="app.version" value="1.0"/>
+    <property name="app.title"   value="Mind Like Water"/>
     <property name="app.name"    value="trgtd"/>        
     <property name="app.id"      value="au.com.trgtd.tr"/>        
     <property name="app.icns"    value="${pkg.dir}/${app.name}.icns"/>        

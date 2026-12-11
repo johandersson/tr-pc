@@ -34,7 +34,7 @@ public class Constants {
     /**
      * Application title
      */
-    public static final String TITLE = "ThinkingRock";
+    public static final String TITLE = "Mind Like Water";
     /**
      * String value for the company.
      */
@@ -64,7 +64,7 @@ public class Constants {
 //  public static final String VERSION = "3.5.1";
 //  public static final String VERSION = "3.6.0";
 //  public static final String VERSION = "3.7.0";
-    public static final String VERSION = "4.0.0.beta.1";
+    public static final String VERSION = "1.0";
 
     /**
      * String URL of the file on the web site that contains the latest version.

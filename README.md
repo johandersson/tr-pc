@@ -1,9 +1,9 @@
 [![License](https://img.shields.io/github/license/johandersson/tr-pc)](LICENSE)
 [![Build](https://img.shields.io/github/actions/workflow/status/johandersson/tr-pc/build.yml?branch=main)](https://github.com/johandersson/tr-pc/actions?query=branch%3Amain)
 
-# ThinkingRock for Personal Computer (fork)
+# Mind Like Water 1.0
 
-ThinkingRock is a desktop application for managing tasks and projects using the
+Mind Like Water is a desktop application for managing tasks and projects using the
 Getting Things Done methodology.
 
 > **This is a fork.** It is a modified version of
@@ -12,6 +12,14 @@ Getting Things Done methodology.
 > maintained as open source by the ThinkingRock contributors. This fork is
 > maintained by Johan Andersson and is not affiliated with or endorsed by
 > Avente Pty Ltd or the upstream project.
+
+The original program was created by Jeremy Moore at Avente Pty Ltd. We also
+thank Urs Joss, Radek Cap, degrown, selfemp and all ThinkingRock contributors.
+
+The ocean photograph is [Blue ocean surface](https://commons.wikimedia.org/wiki/File:Blue_ocean_surface_(Unsplash).jpg)
+by Lionello DelPiccolo, dedicated to the public domain under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). It has been
+brightened, cropped and resized for the application artwork.
 
 ## What's new in this fork
 
@@ -35,6 +43,8 @@ underline. Select text and click a button, or use Ctrl+B/I/U (Command+B/I/U on
 macOS). Edit mode shows compact `[b]bold[/b]`, `[i]italic[/i]`, and
 `[u]underlined[/u]` markers. Notes open in preview mode; use the Edit/View
 toggle or double-click the preview to edit them inline.
+While editing, Ctrl+Z undoes changes and Ctrl+Y redoes them (Command+Z and
+Command+Shift+Z also work on macOS).
 Web and file links continue to work. This is lightweight formatting, not full
 RTF import/export: notes remain ordinary text in the existing TRX format, with
 no embedded images, objects, or font tables.
@@ -71,7 +81,7 @@ not update or delete existing actions when Google events change. Disconnect
 removes the saved local connection; revoke access in your Google Account if
 you also want to remove Google's authorization.
 
-Both iCalendar files and Google Calendar import recurring series as ThinkingRock
+Both iCalendar files and Google Calendar import recurring series as
 recurring actions, with one unfinished scheduled action per series. Completing it
 creates the next occurrence automatically, following the original calendar dates
 (not the completion date), exceptions and time zones. Future occurrences also
@@ -240,7 +250,7 @@ The About dialog (*Help > About*) shows the same attribution.
 
 ## License
 
-ThinkingRock, including this fork and its modifications, is free software:
+Mind Like Water and the ThinkingRock code it builds on are free software:
 you can redistribute it and/or modify it under the terms of the GNU General
 Public License as published by the Free Software Foundation, either version 3
 of the License, or (at your option) any later version. See [LICENSE](LICENSE).

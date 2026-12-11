@@ -10,7 +10,9 @@ All changes listed below are Copyright (C) 2026 Johan Andersson and are
 licensed under the GNU General Public License v3.0 or later, like the rest of
 ThinkingRock. See [LICENSE](LICENSE).
 
-## 2026
+## Mind Like Water 1.0 (2026)
+
+- Renamed this ThinkingRock fork to Mind Like Water and refreshed its artwork.
 
 ### New features
 

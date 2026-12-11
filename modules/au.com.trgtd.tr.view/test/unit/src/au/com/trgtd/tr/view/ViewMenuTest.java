@@ -10,9 +10,30 @@ import org.junit.Test;
 import org.openide.filesystems.FileObject;
 import org.openide.filesystems.MultiFileSystem;
 import org.openide.filesystems.XMLFileSystem;
+import org.openide.cookies.InstanceCookie;
+import org.openide.loaders.DataObject;
 import static org.junit.Assert.*;
 
 public class ViewMenuTest {
+
+    @Test
+    public void aboutActionReplacesPlatformActionAtTheSameId() throws Exception {
+        ClassLoader loader = getClass().getClassLoader();
+        XMLFileSystem platform = new XMLFileSystem(
+                loader.getResource("org/netbeans/core/ui/resources/layer.xml"));
+        XMLFileSystem application = new XMLFileSystem(
+                loader.getResource("au/com/trgtd/tr/appl/layer.xml"));
+        MultiFileSystem merged = new MultiFileSystem(application, platform);
+        FileObject action = merged.findResource("Actions/Help/org-netbeans-core-actions-AboutAction.instance");
+        assertNotNull(action);
+        assertEquals("au.com.trgtd.tr.appl.AboutAction", action.getAttribute("instanceClass"));
+        assertEquals("Actions/Help/org-netbeans-core-actions-AboutAction.instance",
+                merged.findResource("Menu/Help/org-netbeans-core-actions-AboutAction.shadow")
+                        .getAttribute("originalFile"));
+        InstanceCookie cookie = DataObject.find(action).getLookup().lookup(InstanceCookie.class);
+        assertNotNull(cookie);
+        assertEquals("au.com.trgtd.tr.appl.AboutAction", cookie.instanceCreate().getClass().getName());
+    }
 
     @Test
     public void mergedViewMenuExposesOnlyLogAndToolbarControls() throws Exception {

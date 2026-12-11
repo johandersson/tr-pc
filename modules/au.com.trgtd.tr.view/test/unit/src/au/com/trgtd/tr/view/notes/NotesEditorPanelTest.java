@@ -7,10 +7,14 @@ package au.com.trgtd.tr.view.notes;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.event.MouseEvent;
+import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.text.NumberFormat;
 import javax.swing.AbstractButton;
 import javax.swing.JEditorPane;
 import javax.swing.JLabel;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -106,6 +110,86 @@ public class NotesEditorPanelTest {
             assertEquals("[i]Next[/i]", panel.getText());
             assertFalse(button(panel, "b").isEnabled());
         });
+    }
+
+    @Test
+    public void undoAndRedoRestoreWholeReplacementsAndSurvivePreview() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            NotesEditorPanel panel = new NotesEditorPanel();
+            panel.reset("Original");
+            panel.setTextMode();
+            JEditorPane input = find(panel, JEditorPane.class);
+            input.selectAll();
+            input.replaceSelection("Replacement");
+            assertEquals("Replacement", panel.getText());
+            shortcut(input, KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK);
+            assertEquals("Original", panel.getText());
+            assertCounter(panel, 8);
+            panel.setHTMLMode();
+            panel.setTextMode();
+            shortcut(input, KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK);
+            assertEquals("Replacement", panel.getText());
+            shortcut(input, KeyEvent.VK_Z, InputEvent.META_DOWN_MASK);
+            assertEquals("Original", panel.getText());
+            shortcut(input, KeyEvent.VK_Z, InputEvent.META_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK);
+            assertEquals("Replacement", panel.getText());
+            shortcut(input, KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK);
+            input.setCaretPosition(input.getDocument().getLength());
+            input.replaceSelection("!");
+            shortcut(input, KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK);
+            assertEquals("Original!", panel.getText());
+        });
+    }
+
+    @Test
+    public void loadingAnotherNoteDiscardsUndoHistory() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            NotesEditorPanel panel = new NotesEditorPanel();
+            panel.reset("First");
+            panel.setTextMode();
+            JEditorPane input = find(panel, JEditorPane.class);
+            input.setCaretPosition(input.getDocument().getLength());
+            input.replaceSelection(" changed");
+            panel.reset("Second");
+            panel.setTextMode();
+            shortcut(input, KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK);
+            assertEquals("Second", panel.getText());
+        });
+    }
+
+    @Test
+    public void undoRestoresFormattingAndPreviouslyOversizedNotes() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            NotesEditorPanel panel = new NotesEditorPanel();
+            panel.reset("Text");
+            panel.setTextMode();
+            JEditorPane input = find(panel, JEditorPane.class);
+            input.selectAll();
+            button(panel, "b").doClick(0);
+            assertEquals("[b]Text[/b]", panel.getText());
+            shortcut(input, KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK);
+            assertEquals("Text", panel.getText());
+            shortcut(input, KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK);
+            assertEquals("[b]Text[/b]", panel.getText());
+
+            String oversized = "x".repeat(NotesUtils.MAX_CHARACTERS + 1);
+            panel.reset(oversized);
+            panel.setTextMode();
+            input.selectAll();
+            input.replaceSelection("Short");
+            shortcut(input, KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK);
+            assertEquals(oversized, panel.getText());
+            shortcut(input, KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK);
+            assertEquals("Short", panel.getText());
+        });
+    }
+
+    private static void shortcut(JEditorPane input, int key, int modifiers) {
+        Object action = input.getInputMap().get(KeyStroke.getKeyStroke(key, modifiers));
+        assertNotNull(action);
+        assertNotNull(input.getActionMap().get(action));
+        input.getActionMap().get(action).actionPerformed(
+                new ActionEvent(input, ActionEvent.ACTION_PERFORMED, action.toString()));
     }
 
     private static void assertCounter(NotesEditorPanel panel, int count) {

@@ -36,6 +36,8 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.DocumentFilter;
 import javax.swing.text.EditorKit;
 import javax.swing.text.html.HTMLEditorKit;
+import javax.swing.undo.CompoundEdit;
+import javax.swing.undo.UndoManager;
 
 final class NotesEditorField extends JScrollPane {
 
@@ -46,6 +48,17 @@ final class NotesEditorField extends JScrollPane {
         setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         textField = new NotesTextField();
+        textField.getDocument().addUndoableEditListener(event -> {
+            if (!loading) {
+                if (compoundEdit == null) {
+                    undoManager.addEdit(event.getEdit());
+                } else {
+                    compoundEdit.addEdit(event.getEdit());
+                    compoundHasEdits = true;
+                }
+            }
+        });
+        bindUndoKeys();
         ((AbstractDocument) textField.getDocument()).setDocumentFilter(new DocumentFilter() {
             @Override
             public void insertString(FilterBypass bypass, int offset, String text, AttributeSet attributes)
@@ -59,7 +72,21 @@ final class NotesEditorField extends JScrollPane {
                 int current = bypass.getDocument().getLength();
                 long updated = (long) current - length + (text == null ? 0 : text.length());
                 if (loading || updated <= NotesUtils.MAX_CHARACTERS || updated <= current) {
-                    bypass.replace(offset, length, text, attributes);
+                    if (loading) {
+                        bypass.replace(offset, length, text, attributes);
+                    } else {
+                        compoundEdit = new CompoundEdit();
+                        compoundHasEdits = false;
+                        try {
+                            bypass.replace(offset, length, text, attributes);
+                        } finally {
+                            compoundEdit.end();
+                            if (compoundHasEdits) {
+                                undoManager.addEdit(compoundEdit);
+                            }
+                            compoundEdit = null;
+                        }
+                    }
                 } else {
                     limitRejected = true;
                     firePropertyChange("notesLimitRejected", false, true);
@@ -78,6 +105,32 @@ final class NotesEditorField extends JScrollPane {
             }
         });
         setHTMLMode();
+    }
+
+    private void bindUndoKeys() {
+        InputMap input = textField.getInputMap();
+        ActionMap actions = textField.getActionMap();
+        for (int modifier : new int[]{InputEvent.CTRL_DOWN_MASK, InputEvent.META_DOWN_MASK}) {
+            input.put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, modifier), "notesUndo");
+            input.put(KeyStroke.getKeyStroke(KeyEvent.VK_Y, modifier), "notesRedo");
+            input.put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, modifier | InputEvent.SHIFT_DOWN_MASK), "notesRedo");
+        }
+        actions.put("notesUndo", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                if (textField.isEnabled() && textField.isEditable() && undoManager.canUndo()) {
+                    undoManager.undo();
+                }
+            }
+        });
+        actions.put("notesRedo", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                if (textField.isEnabled() && textField.isEditable() && undoManager.canRedo()) {
+                    undoManager.redo();
+                }
+            }
+        });
     }
 
     @Override
@@ -166,6 +219,7 @@ final class NotesEditorField extends JScrollPane {
             textField.setText(text);
         } finally {
             loading = false;
+            undoManager.discardAllEdits();
         }
         if (isHTMLMode()) {
             htmlField.setText(text);
@@ -343,6 +397,9 @@ final class NotesEditorField extends JScrollPane {
     private final static Color TEXT_FG = Color.BLACK;
     private final NotesTextField textField;
     private final NotesHTMLField htmlField;
+    private final UndoManager undoManager = new UndoManager();
+    private CompoundEdit compoundEdit;
+    private boolean compoundHasEdits;
     private boolean editing;
     private boolean loading;
     private boolean limitRejected;

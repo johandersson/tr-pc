@@ -8,7 +8,11 @@ import au.com.trgtd.tr.view.actn.ActionPanel;
 import au.com.trgtd.tr.view.notes.NotesEditorPanel;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import javax.swing.JEditorPane;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.text.BadLocationException;
 import org.junit.Test;
@@ -91,6 +95,10 @@ public class ActionNotesEditingTest {
             });
             SwingUtilities.invokeAndWait(() -> {
                 assertEquals("Notes updated by the full editor", editor[0].getText());
+                editor[0].setTextMode();
+                JEditorPane input = find(editor[0], JEditorPane.class);
+                input.setCaretPosition(input.getDocument().getLength());
+                input.replaceSelection(" local edit");
                 editor[0].setHTMLMode();
                 current[0].setNotes("[https://example.com/updated|Updated guide]");
             });
@@ -98,6 +106,9 @@ public class ActionNotesEditingTest {
                 assertFalse(editor[0].isEditable());
                 assertEquals(current[0].getNotes(), editor[0].getText());
                 assertTrue(documentText(find(editor[0], JEditorPane.class)).contains("Updated guide"));
+                editor[0].setTextMode();
+                performShortcut(find(editor[0], JEditorPane.class), KeyEvent.VK_Z);
+                assertEquals("[https://example.com/updated|Updated guide]", current[0].getNotes());
             });
         } finally {
             SwingUtilities.invokeAndWait(() -> {
@@ -106,6 +117,40 @@ public class ActionNotesEditingTest {
                 }
             });
         }
+    }
+
+    @Test
+    public void undoAndRedoUpdateTheBoundActionAndDoNotCrossItems() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            Data data = new Data();
+            Action first = new Action(data);
+            Action second = new Action(data);
+            first.setNotes("First");
+            second.setNotes("Second");
+            NotesEditorPanel notes = new NotesEditorPanel();
+            notes.setNotable(first);
+            notes.setTextMode();
+            JEditorPane input = find(notes, JEditorPane.class);
+            input.setCaretPosition(input.getDocument().getLength());
+            input.replaceSelection(" change");
+            performShortcut(input, KeyEvent.VK_Z);
+            assertEquals("First", first.getNotes());
+            performShortcut(input, KeyEvent.VK_Y);
+            assertEquals("First change", first.getNotes());
+            notes.setNotable(second);
+            notes.setTextMode();
+            performShortcut(input, KeyEvent.VK_Z);
+            assertEquals("Second", second.getNotes());
+            assertEquals("First change", first.getNotes());
+            notes.setNotable(null);
+        });
+    }
+
+    private static void performShortcut(JEditorPane input, int key) {
+        Object action = input.getInputMap().get(KeyStroke.getKeyStroke(key, InputEvent.CTRL_DOWN_MASK));
+        assertNotNull(action);
+        input.getActionMap().get(action).actionPerformed(
+                new ActionEvent(input, ActionEvent.ACTION_PERFORMED, action.toString()));
     }
 
     private static String documentText(JEditorPane editor) {

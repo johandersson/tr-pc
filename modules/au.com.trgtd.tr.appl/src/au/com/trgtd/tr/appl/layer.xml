@@ -81,6 +81,11 @@
 
 
     <folder name="Actions">
+        <folder name="Help">
+            <file name="org-netbeans-core-actions-AboutAction.instance">
+                <attr name="instanceClass" stringvalue="au.com.trgtd.tr.appl.AboutAction"/>
+            </file>
+        </folder>
         <folder name="Edit">
             <file name="org-openide-actions-GotoAction.instance_hidden"/>
             <file name="org-openide-actions-ReplaceAction.instance_hidden"/>
