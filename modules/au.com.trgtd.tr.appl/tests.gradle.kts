@@ -9,6 +9,7 @@ plugins {
 dependencies {
     api(libs.netbeans.api.modules.options.api)
 
+    implementation(libs.jasperreports)
     implementation(libs.miglayout.swing)
 
     runtimeOnly(libs.netbeans.api.modules.netbinox)

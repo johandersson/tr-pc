@@ -9,6 +9,7 @@ import java.awt.Container;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.jar.JarFile;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -18,6 +19,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JToggleButton;
 import javax.swing.SwingUtilities;
+import net.sf.jasperreports.engine.JasperReport;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import static org.junit.Assume.assumeFalse;
@@ -30,7 +32,8 @@ public class AboutActionTest {
             AtomicInteger requests = new AtomicInteger();
             JPanel content = AboutAction.createContent(new JButton("Close"), () -> {
                 requests.incrementAndGet();
-                return AboutAction.formatDetails("test-platform", new File("test-user"), new File("test-cache"));
+                return AboutAction.formatDetails("test-platform", "test-jasper",
+                        new File("test-user"), new File("test-cache"));
             });
             content.setSize(content.getPreferredSize());
             layout(content);
@@ -66,7 +69,7 @@ public class AboutActionTest {
             assertTrue(text.getFont().getSize2D() < summary.getFont().getSize2D());
             for (String expected : new String[]{"Jeremy Moore", "Avente", "Urs Joss", "Radek",
                     "degrown", "selfemp", "contributors", "Johan Andersson", "GNU GPL",
-                    "Product:", "Java:", "Runtime:", "NetBeans Platform", "System:",
+                    "Product:", "Java:", "Runtime:", "NetBeans Platform", "JasperReports:", "System:",
                     "Locale:", "Encoding:", "User directory:", "Cache directory:"}) {
                 assertTrue(expected, text.getText().contains(expected));
             }
@@ -74,6 +77,7 @@ public class AboutActionTest {
             assertTrue(text.getText().contains(System.getProperty("java.vm.name")));
             assertTrue(text.getText().contains(System.getProperty("os.name")));
             assertTrue(text.getText().contains("test-platform"));
+            assertTrue(text.getText().contains("JasperReports: test-jasper"));
             assertTrue(text.getText().contains(new File("test-user").getAbsolutePath()));
             assertTrue(text.getText().contains(new File("test-cache").getAbsolutePath()));
             content.setSize(content.getPreferredSize());
@@ -83,6 +87,22 @@ public class AboutActionTest {
             toggle.doClick();
             assertFalse(details.isVisible());
         });
+    }
+
+    @Test
+    public void jasperVersionComesFromTheLoadedLibrary() throws Exception {
+        File jar = new File(JasperReport.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        try (JarFile library = new JarFile(jar)) {
+            String expected = library.getManifest().getMainAttributes().getValue("Implementation-Version");
+            assertNotNull(expected);
+            assertFalse(expected.isBlank());
+            assertEquals(expected, AboutAction.libraryVersion(JasperReport.class));
+        }
+    }
+
+    @Test
+    public void missingLibraryVersionIsExplicit() {
+        assertEquals("Not available", AboutAction.libraryVersion(String.class));
     }
 
     @Test

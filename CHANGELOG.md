@@ -37,7 +37,7 @@ ThinkingRock. See [LICENSE](LICENSE).
 - Opening a project from the dashboard also expands its contents in the project tree.
 - Single-clicking a project folder expands it; double-click still edits it.
 - The About window keeps its ocean image unobscured and offers expandable
-  credits and technical information.
+  credits and technical information, including the loaded JasperReports version.
 - Help and the README link to a third-party license inventory, including
   outstanding verification gaps.
 - Quick Add can capture action and Inbox item notes in parentheses.

@@ -37,6 +37,7 @@ import javax.swing.JTextArea;
 import javax.swing.JToggleButton;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
+import net.sf.jasperreports.engine.JasperReport;
 import org.openide.modules.ModuleInfo;
 import org.openide.modules.Places;
 import org.openide.util.Lookup;
@@ -154,10 +155,19 @@ public final class AboutAction extends AbstractAction {
                 .filter(version -> version != null && !version.isBlank())
                 .findFirst().orElse(unknown);
         File userDirectory = Places.getUserDirectory();
-        return formatDetails(platform, userDirectory, Places.getCacheDirectory());
+        return formatDetails(platform, libraryVersion(JasperReport.class), userDirectory, Places.getCacheDirectory());
     }
 
-    static String formatDetails(String platform, File userDirectory, File cacheDirectory) {
+    static String libraryVersion(Class<?> libraryClass) {
+        Package libraryPackage = libraryClass.getPackage();
+        String version = libraryPackage.getImplementationVersion();
+        if (version == null || version.isBlank()) {
+            version = libraryPackage.getSpecificationVersion();
+        }
+        return version == null || version.isBlank() ? msg("AboutAction.unavailable") : version;
+    }
+
+    static String formatDetails(String platform, String jasperVersion, File userDirectory, File cacheDirectory) {
         String unknown = msg("AboutAction.unavailable");
         return msg("AboutAction.credits") + "\n\n"
                 + msg("AboutAction.technical") + "\n"
@@ -167,6 +177,7 @@ public final class AboutAction extends AbstractAction {
                 + msg("AboutAction.runtime", property("java.runtime.name", unknown),
                         property("java.runtime.version", unknown)) + "\n"
                 + msg("AboutAction.platform", platform) + "\n"
+                + msg("AboutAction.jasper", jasperVersion) + "\n"
                 + msg("AboutAction.system", property("os.name", unknown), property("os.version", unknown),
                         property("os.arch", unknown)) + "\n"
                 + msg("AboutAction.locale", Locale.getDefault(), property("file.encoding", unknown)) + "\n"
