@@ -120,6 +120,52 @@ public class QuickAddNextActionPanelTest {
     }
 
     @Test
+    public void parenthesizedInboxNotesAreSavedWithoutParsingTheirContents() throws Exception {
+        withData(data -> {
+            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> {},
+                    name -> { throw new AssertionError("Unexpected context: " + name); });
+            editor(panel).setText("Buy bread (whole grain)\n"
+                    + "Call (ask @someone -2027-02-29) tomorrow (after lunch (if possible))\n"
+                    + "Leave (unfinished\n"
+                    + "Remember (note)@nobody\n"
+                    + "Check (note)-2027-02-29");
+            shortcut(panel);
+            assertEquals(5, data.getThoughtManager().size());
+            assertEquals("Buy bread", data.getThoughtManager().get(0).getDescription());
+            assertEquals("whole grain", data.getThoughtManager().get(0).getNotes());
+            assertEquals("Call tomorrow", data.getThoughtManager().get(1).getDescription());
+            assertEquals("ask @someone -2027-02-29\nafter lunch (if possible)",
+                    data.getThoughtManager().get(1).getNotes());
+            assertEquals("Leave (unfinished", data.getThoughtManager().get(2).getDescription());
+            assertEquals("", data.getThoughtManager().get(2).getNotes());
+            assertEquals("Remember @nobody", data.getThoughtManager().get(3).getDescription());
+            assertEquals("note", data.getThoughtManager().get(3).getNotes());
+            assertEquals("Check -2027-02-29", data.getThoughtManager().get(4).getDescription());
+            assertEquals("note", data.getThoughtManager().get(4).getNotes());
+            assertEquals(0, data.getRootActions().size());
+            assertEquals("", editor(panel).getText());
+        });
+    }
+
+    @Test
+    public void inboxNotesRequireDescriptionAndDoNotChangeActionParentheses() throws Exception {
+        withData(data -> {
+            QuickAddNextActionPanel panel = new QuickAddNextActionPanel(() -> {});
+            editor(panel).setText("(just a note)");
+            shortcut(panel);
+            assertEquals("(just a note)", editor(panel).getText());
+            assertEquals(NbBundle.getMessage(QuickAddNextActionPanel.class, "quickadd.empty"),
+                    status(panel).getText());
+            assertEquals(0, data.getThoughtManager().size());
+
+            editor(panel).setText("Call (tomorrow) @Home");
+            shortcut(panel);
+            assertEquals("Call (tomorrow)", lastAction(data).getDescription());
+            assertEquals("", lastAction(data).getNotes());
+        });
+    }
+
+    @Test
     public void dateMarkersCreateScheduledActionsAndPreserveContexts() throws Exception {
         withData(data -> {
             int[] refreshes = {0};

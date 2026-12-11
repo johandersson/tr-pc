@@ -3,4 +3,5 @@
 <index version="2.0">
     <indexitem text="Preferences" target="prefs.about"/>    
     <indexitem text="Application" target="tr.prefs.appl"/>    
+    <indexitem text="Third-party licenses" target="tr.third.party.licenses"/>
 </index>

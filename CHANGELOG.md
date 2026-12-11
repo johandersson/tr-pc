@@ -38,6 +38,9 @@ ThinkingRock. See [LICENSE](LICENSE).
 - Single-clicking a project folder expands it; double-click still edits it.
 - The About window keeps its ocean image unobscured and offers expandable
   credits and technical information.
+- Help and the README link to a third-party license inventory, including
+  outstanding verification gaps.
+- Quick Add can capture Inbox item notes in parentheses.
 - Action deletion confirmations show the affected actions and their details.
 - Dashboard links use a subtle hover highlight without changing fonts, preventing
   section cards from shifting when hovering long web addresses.

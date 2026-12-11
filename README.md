@@ -136,7 +136,7 @@ use a full desktop JDK and a graphical display, not a headless-only JDK.
 ### Report templates
 
 Reports use JasperReports 7.1.1 (LGPL 3, compatible with this application's GPL 3
-license). The bundled PDF exporter uses OpenPDF 1.3.43 under LGPL 2.1, and the
+license). The bundled PDF exporter uses OpenPDF 1.3.43 under LGPL 2.1 or MPL 2.0, and the
 spreadsheet exporter uses Apache POI under Apache License 2.0. Upstream license
 and notice files remain inside the bundled dependency JARs.
 
@@ -276,6 +276,11 @@ This program is distributed in the hope that it will be useful, but **WITHOUT
 ANY WARRANTY**; without even the implied warranty of MERCHANTABILITY or
 FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
 details.
+
+For bundled third-party software, see the
+[license inventory and outstanding verification gaps](modules/au.com.trgtd.tr.appl/javahelp/au/com/trgtd/tr/appl/docs/third-party-licenses.html).
+The same information is available in Help under **Third-party licenses**.
+The inventory is not yet a complete redistribution compliance audit.
 
 The JavaHelp runtime is distributed under GPL v2 with the Classpath Exception.
 Its license is included as `META-INF/LICENSE.javahelp` in the packaged NetBeans

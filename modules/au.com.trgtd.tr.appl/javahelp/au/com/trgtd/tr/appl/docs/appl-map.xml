@@ -3,4 +3,5 @@
 <map version="2.0">
     <mapID target="prefs.about" url="prefs-about.html"/>    
     <mapID target="tr.prefs.appl" url="prefs-appl.html"/>
+    <mapID target="tr.third.party.licenses" url="third-party-licenses.html"/>
 </map>
